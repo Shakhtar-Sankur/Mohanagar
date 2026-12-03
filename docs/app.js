@@ -200,7 +200,9 @@
   function lighting() {
     if (mode === "night")
       return new LightingEffect({ amb: new AmbientLight({ color: [150, 165, 210], intensity: 1.25 }),
-        moon: new DirectionalLight({ direction: [0.6, 0.9, -0.8], color: [170, 190, 235], intensity: 0.75 }) });
+        // the moon casts soft shadows: day and night keep the same kind of lights, since deck.gl cannot switch a
+        // shadow-casting light on or off once it has drawn
+        moon: new DirectionalLight({ direction: [0.6, 0.9, -0.8], color: [170, 190, 235], intensity: 0.75, _shadow: true }) });
     const s = sunDir(hour), low = Math.max(0, Math.min(1, s.el / 25));             // warmer, softer light near sunrise and sunset
     const sun = new DirectionalLight({ direction: s.dir, color: [255, 228 + 18 * low, 196 + 34 * low], intensity: 0.9 + 0.8 * low, _shadow: true });
     const eff = new LightingEffect({ amb: new AmbientLight({ color: [255, 250, 242], intensity: 0.95 }), sun });
@@ -385,7 +387,7 @@
     const key = mode + hour;
     const props = { layers: layers(now) };
     if (key !== effectKey) { props.effects = [lighting()]; effectKey = key; if (!liveLight) liveLight = props.effects[0]; }
-    liveLight.shadowColor = [28 / 255, 34 / 255, 60 / 255, shadowAlpha()];   // deck.gl takes 0-1 values here
+    liveLight.shadowColor = [28 / 255, 34 / 255, 60 / 255, shadowAlpha() * (mode === "night" ? 0.6 : 1)];   // deck.gl takes 0-1 values here
     overlay.setProps(props);
   }
   // animate only while a fire engine is on the road; otherwise the scene is redrawn only when something changes
@@ -568,7 +570,9 @@
   }
   document.querySelectorAll("#mode button").forEach((b) => (b.onclick = () => {
     if (mode === b.dataset.v) return; mode = b.dataset.v; store.set("bt-mode", mode); syncControls();
-    map.setStyle(STYLE[mode]); }));
+    // a full style change (not a diff), so "style.load" always fires and the ward lines and water are added back;
+    // the buildings, light and shadows do not wait for the basemap
+    map.setStyle(STYLE[mode], { diff: false }); draw(); }));
   document.querySelectorAll("#lens button").forEach((b) => (b.onclick = () => { lens = b.dataset.v; store.set("bt-lens", lens); syncControls(); draw(); }));
   document.querySelectorAll("#veh button").forEach((b) => (b.onclick = () => {
     if (vehicle === b.dataset.v) return; vehicle = b.dataset.v; store.set("bt-veh", vehicle); render(); draw();
