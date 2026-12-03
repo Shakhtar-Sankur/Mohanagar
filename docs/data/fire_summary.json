@@ -1,0 +1,46 @@
+{
+ "assumptions": {
+  "engine_width_m": 2.5,
+  "pass_width_m": 3.0,
+  "tight_below_m": 3.5,
+  "speeds_kmh": {
+   "motorway": 35,
+   "trunk": 25,
+   "primary": 20,
+   "secondary": 18,
+   "tertiary": 15,
+   "unclassified": 12,
+   "residential": 12,
+   "living_street": 8,
+   "service": 10,
+   "road": 10,
+   "track": 8,
+   "motorway_link": 35,
+   "trunk_link": 25,
+   "primary_link": 20,
+   "secondary_link": 18,
+   "tertiary_link": 15,
+   "unclassified_link": 12,
+   "residential_link": 12,
+   "living_street_link": 8,
+   "service_link": 10,
+   "road_link": 10,
+   "track_link": 8
+  },
+  "hose_bands_m": [
+   30,
+   90
+  ],
+  "stations": "OpenStreetMap only (7)"
+ },
+ "drivable_roads": 72550,
+ "roads_pass": 68875,
+ "roads_tight": 1173,
+ "roads_too_narrow": 2502,
+ "buildings": 213607,
+ "buildings_easy": 201007,
+ "buildings_long_hose": 12358,
+ "buildings_beyond_long_hose": 242,
+ "drive_median_min": 15.5,
+ "drive_p90_min": 25.9
+}

@@ -1,0 +1,6 @@
+# downloaded source data and rebuilt intermediates (re-create with the tools/ scripts)
+/cache/
+/model/
+/data/
+/engine/target/
+__pycache__/

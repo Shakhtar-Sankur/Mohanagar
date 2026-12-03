@@ -1,0 +1,110 @@
+"""Kolkata city model from full-detail OpenStreetMap: buildings, roads, fire stations and wards, in metres (UTM 45N).
+
+Writes model/*.npz and data/*.geojson used by the simulations and the viewer.
+"""
+import collections, glob, json, math, os
+import numpy as np
+from pyproj import Transformer
+from shapely import Polygon, MultiPolygon, LineString, Point, STRtree, polygonize, unary_union, make_valid, transform
+from shapely.geometry import shape, mapping
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+OSM = os.path.join(ROOT, "cache", "osm")
+WARDS = os.path.join(ROOT, "..", "kolkata-ward-map", "data", "wards144.geojson")
+MODEL = os.path.join(ROOT, "model"); os.makedirs(MODEL, exist_ok=True)
+TO_M = Transformer.from_crs(4326, 32645, always_xy=True)
+TO_LL = Transformer.from_crs(32645, 4326, always_xy=True)
+m = lambda g: transform(g, lambda xy: np.column_stack(TO_M.transform(xy[:, 0], xy[:, 1])))
+
+# wards, in metres
+wards = json.load(open(WARDS))["features"]
+wgeo = [m(shape(w["geometry"])) for w in wards]
+wno = [w["properties"]["ward"] for w in wards]
+city = unary_union(wgeo)
+city_zone = city.buffer(150)
+
+# buildings: closed ways and multipolygon relations; the 4x4 requests overlap, so keep each OSM object once
+seen, blds = set(), []
+for path in sorted(glob.glob(os.path.join(OSM, "b_*.json"))):
+    for el in json.load(open(path))["elements"]:
+        key = (el["type"], el["id"])
+        if key in seen: continue
+        seen.add(key)
+        try:
+            if el["type"] == "way":
+                pts = [(p["lon"], p["lat"]) for p in el["geometry"]]
+                if len(pts) < 4 or pts[0] != pts[-1]: continue
+                g = Polygon(pts)
+            else:
+                outer = [LineString([(p["lon"], p["lat"]) for p in mb["geometry"]]) for mb in el.get("members", []) if mb.get("role") != "inner" and mb.get("geometry")]
+                inner = [LineString([(p["lon"], p["lat"]) for p in mb["geometry"]]) for mb in el.get("members", []) if mb.get("role") == "inner" and mb.get("geometry")]
+                o = unary_union(list(polygonize(outer).geoms)); i = unary_union(list(polygonize(inner).geoms)) if inner else None
+                g = o.difference(i) if i is not None and not i.is_empty else o
+            g = make_valid(g)
+            if g.is_empty or g.area == 0: continue
+        except Exception:
+            continue
+        t = el.get("tags", {})
+        lv = t.get("building:levels"); h = t.get("height")
+        try: height = float(str(h).split()[0]) if h else (float(lv) * 3.2 if lv else None)
+        except ValueError: height = None
+        blds.append({"id": f'{el["type"][0]}{el["id"]}', "g": m(g), "h": height, "kind": t.get("building", "yes"), "name": t.get("name", "")})
+
+blds = [b for b in blds if b["g"].intersects(city_zone)]
+btree = STRtree([b["g"].representative_point() for b in blds])
+wtree = STRtree(wgeo)
+pts = [b["g"].representative_point() for b in blds]
+pi, wi = wtree.query(pts, predicate="within")
+bward = np.full(len(blds), -1); bward[pi] = np.array(wno)[wi]
+
+# every wall segment of every building (outer and inner rings), for the clear-width engine
+def rings(g):
+    for p in (g.geoms if hasattr(g, "geoms") else [g]):
+        if isinstance(p, Polygon):
+            yield np.asarray(p.exterior.coords); yield from (np.asarray(r.coords) for r in p.interiors)
+        elif hasattr(p, "geoms"):
+            for q in p.geoms:
+                if isinstance(q, Polygon): yield from rings(q)
+segs = [np.hstack([r[:-1], r[1:]]) for b in blds for r in rings(b["g"]) if len(r) > 1]
+edges = np.vstack(segs)
+
+# roads: every OSM way with a highway tag, as metre polylines
+d = json.load(open(os.path.join(OSM, "roads_topo.json")))
+node = {e["id"]: (e["lon"], e["lat"]) for e in d["elements"] if e["type"] == "node"}
+roads = []
+for e in d["elements"]:
+    if e["type"] != "way" or "highway" not in e.get("tags", {}): continue
+    ll = np.array([node[n] for n in e["nodes"] if n in node])
+    if len(ll) < 2: continue
+    xy = np.column_stack(TO_M.transform(ll[:, 0], ll[:, 1]))
+    t = e["tags"]
+    roads.append({"id": e["id"], "xy": xy, "nodes": e["nodes"], "hw": t["highway"], "name": t.get("name", ""),
+                  "oneway": t.get("oneway", "no"), "width": t.get("width"), "service": t.get("service", "")})
+
+# fire stations (OSM points and buildings), deduplicated within 80 m
+fs = []
+for el in json.load(open(os.path.join(OSM, "fire.json")))["elements"]:
+    c = (el["lon"], el["lat"]) if el["type"] == "node" else (el["center"]["lon"], el["center"]["lat"])
+    xy = TO_M.transform(*c); t = el.get("tags", {})
+    if all(math.dist(xy, s["xy"]) > 80 for s in fs):
+        fs.append({"xy": xy, "name": t.get("name") or t.get("name:en") or "Fire station", "osm": f'{el["type"]}/{el["id"]}'})
+fs = [s for s in fs if city.buffer(3000).contains(Point(s["xy"]))]
+
+np.savez_compressed(os.path.join(MODEL, "walls.npz"), edges=edges)
+json.dump([{"id": r["id"], "nodes": r["nodes"], "hw": r["hw"], "name": r["name"], "oneway": r["oneway"], "width": r["width"], "service": r["service"],
+            "xy": np.round(r["xy"], 2).tolist()} for r in roads], open(os.path.join(MODEL, "roads.json"), "w"))
+json.dump([{"id": b["id"], "ward": int(w), "h": b["h"], "kind": b["kind"], "name": b["name"],
+            "xy": [np.round(np.asarray(r)[:, :2], 2).tolist() for r in rings(b["g"])]} for b, w in zip(blds, bward)], open(os.path.join(MODEL, "buildings.json"), "w"))
+json.dump(fs, open(os.path.join(MODEL, "fire_stations.json"), "w"), indent=1)
+area = sum(b["g"].area for b in blds)
+inside = bward >= 0
+summary = {"osm_snapshot": "2026-12-02", "buildings": int(inside.sum()), "buildings_near_city_edge": int((~inside).sum()),
+           "footprint_km2": round(area / 1e6, 2), "city_km2": round(city.area / 1e6, 1), "wall_segments": int(len(edges)),
+           "roads": len(roads), "road_km": round(sum(LineString(r["xy"]).length for r in roads) / 1000, 1),
+           "roads_with_width_tag": sum(1 for r in roads if r["width"]),
+           "buildings_with_height": sum(1 for b in blds if b["h"]),
+           "fire_stations": len(fs), "fire_station_names": [s["name"] for s in fs],
+           "wards_without_buildings": sorted(set(wno) - set(bward[inside].tolist())),
+           "buildings_per_ward_min_max": [int(x) for x in (min(collections.Counter(bward[inside]).values()), max(collections.Counter(bward[inside]).values()))]}
+json.dump(summary, open(os.path.join(MODEL, "summary.json"), "w"), indent=1)
+print(json.dumps(summary, indent=1))

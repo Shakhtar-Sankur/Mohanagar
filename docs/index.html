@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mohanagar · মহানগর</title>
+<meta name="description" content="Mohanagar (মহানগর): an open digital twin of Kolkata. 213,607 buildings in 3D with real sun shadows; Fire Reach measures every lane's clear width and dispatches a fire engine to any building live.">
+<meta name="theme-color" content="#0d1117">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="day">
+<div id="map" role="application" aria-label="3D digital twin of Kolkata"></div>
+
+<header class="brand glass">
+  <img src="logo.svg" alt="" width="38" height="38">
+  <div><h1 data-t="brand">Mohanagar</h1><p data-t="sub">Open digital twin · Kolkata</p></div>
+</header>
+
+<nav class="modules glass" aria-label="Modules">
+  <button class="mod on" aria-current="true"><span class="dot"></span><span data-t="m1">Fire Reach</span></button>
+  <button class="mod" disabled><span data-t="m2">Puja crowds</span><em data-t="soon">soon</em></button>
+  <button class="mod" disabled><span data-t="m3">Flood &amp; surge</span><em data-t="soon">soon</em></button>
+  <button class="mod" disabled><span data-t="m4">Ground movement</span><em data-t="soon">soon</em></button>
+</nav>
+
+<aside id="panel" class="glass">
+  <button id="grip" class="grip" aria-label="Show or hide the panel"></button>
+  <p class="eyebrow" data-t="eyebrow">Module 1 · Fire Reach</p>
+  <h2 data-t="title">Can a fire engine reach every building?</h2>
+
+  <section id="dispatch" class="dispatch idle">
+    <div class="pulse"></div>
+    <p data-t="idle">Tap any building. The nearest fire engine is dispatched along the real streets, avoiding lanes too narrow for it.</p>
+  </section>
+
+  <div class="kpis">
+    <div class="kpi"><b id="k1">–</b><span data-t="kb">buildings in 3D</span></div>
+    <div class="kpi red"><b id="k2">–</b><span data-t="kn">lanes too narrow</span></div>
+    <div class="kpi amber"><b id="k3">–</b><span data-t="kh">need a long hose</span></div>
+  </div>
+  <div class="bands" id="bands"></div>
+  <ul class="legend">
+    <li><i class="g"></i><span data-t="b0">Within 30 m of a lane an engine can drive</span></li>
+    <li><i class="a"></i><span data-t="b1">30–90 m: long hose run</span></li>
+    <li><i class="r"></i><span data-t="b2">Beyond 90 m</span></li>
+    <li><b class="ln r"></b><span data-t="l0">Lane under 3 m clear: no engine</span></li>
+    <li><b class="ln a"></b><span data-t="l1">Tight lane, 3–3.5 m</span></li>
+  </ul>
+  <div id="ward" class="ward" hidden></div>
+
+  <details class="method">
+    <summary data-t="method">Method, checks and limits</summary>
+    <p id="verify"></p>
+    <p data-t="lim1">Only 7 fire stations are on the open map; the city has more, so drive times are upper limits.</p>
+    <p data-t="lim2">Buildings missing from the open map make lanes look wider. Parked vehicles, stalls, balconies and wires are not measured. Heights are mapped for few buildings; the rest are drawn as 3 floors.</p>
+    <p data-t="lim3">For planning and preparation only. Not a safety certificate for any building or lane.</p>
+    <p class="src" data-t="data">© OpenStreetMap contributors (ODbL), 2 Dec 2026 · Wards: DataMeet (CC BY-SA) · Basemap: OpenFreeMap</p>
+  </details>
+</aside>
+
+<div class="dock glass" role="toolbar">
+  <div class="seg" id="mode"><button data-v="day" data-t="day">Day</button><button data-v="night" data-t="night">Night</button></div>
+  <div class="seg" id="lens"><button data-v="real" data-t="real">Realistic</button><button data-v="risk" data-t="risk">Risk</button></div>
+  <label class="sun" id="sunbox"><span id="sunlabel">☀ 14:30</span><input id="sun" type="range" min="6.25" max="16.75" step="0.25" value="14.5" aria-label="Time of day"></label>
+  <button id="tilt" class="btn on" aria-pressed="true">3D</button>
+  <button id="lang" class="btn">বাংলা</button>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/deck.gl@9.1.14/dist.min.js"></script>
+<script defer src="app.js"></script>
+</body>
+</html>
