@@ -14,11 +14,11 @@ Almost no lane in Kolkata has its width recorded on any open map (269 of 74,015)
 
 | | |
 |---|---|
-| Buildings in the 144 wards | **213,607** |
+| Buildings in the 144 wards | **214,359** |
 | Measuring points along the roads | **2,242,173** (every 2 m) |
-| Lanes too narrow for a fire engine (under 3 m clear) | **2,502** |
-| Tight lanes (3 to 3.5 m clear) | **1,173** |
-| Buildings more than 30 m of hose from a lane an engine can drive | **12,600** |
+| Lanes too narrow for a fire engine (under 3 m clear) | **2,536** |
+| Tight lanes (3 to 3.5 m clear) | **1,178** |
+| Buildings more than 30 m of hose from a lane an engine can drive | **12,699** |
 | Buildings more than 90 m away | **242** |
 
 ### How it works
@@ -26,7 +26,7 @@ Almost no lane in Kolkata has its width recorded on any open map (269 of 74,015)
 1. **City model** (`tools/fetch_osm.py`, `tools/build_model.py`): full-detail OpenStreetMap buildings, roads and fire
    stations, joined to the 144 wards and projected to metres (UTM 45N).
 2. **Clear-width engine** (`engine/`, Rust + WebGPU/WGSL): from a point every 2 m along every road, one ray to the
-   left and one to the right find the nearest building wall. A uniform grid of the 984,550 wall segments is walked
+   left and one to the right find the nearest building wall. A uniform grid of the 995,284 wall segments is walked
    on the GPU (2D DDA) with exact segment intersection. Clear width = left + right.
    Runs on Vulkan, Metal or DirectX 12; 4.5 million rays take about 1.5 s even on a software GPU.
 3. **Fire Reach** (`tools/fire_reach.py`): roads too narrow for a fire engine are removed from the street graph;
@@ -35,15 +35,21 @@ Almost no lane in Kolkata has its width recorded on any open map (269 of 74,015)
 4. **Viewer** (`docs/`): deck.gl (WebGL2) over MapLibre GL.
    * every building in 3D with **real sun shadows** for any hour of the day over Kolkata;
    * **live dispatch**: tap a building and the nearest fire engine drives there along the real streets, routed in
-     the browser (Dijkstra on 440,781 street points) around the lanes too narrow for it, with the hose run to the door;
+     the browser (Dijkstra on 440,691 street points) around the lanes too narrow for it, with the hose run to the door;
    * move freely in every direction: forward, back and sideways, turn, tilt, rise and drop, from the on-screen pad
      or the keyboard (W A S D move, Q E turn, R F tilt, Z X up and down), and an orbit around any view;
+   * a skyline view, tilting up to 85 degrees;
+   * trees: the 629 OpenStreetMap maps at their real spots, plus trees spread evenly through mapped woods and parks;
+   * water that shimmers (1,615 water bodies, 19.4 km²), and lit windows at night drawn by a GPU shader (a visual effect);
+   * real heights for the 1,052 buildings whose height is mapped; the rest are drawn as 3 floors (no invented heights);
    * Day and Night, Realistic and Risk lenses, English and Bengali, shareable camera links.
 
 ### How it is checked
 
 50,000 rays picked at random are measured again on the CPU with exact double-precision maths against the same walls.
-**All 50,000 agree: the GPU never places a wall more than 1.9 mm from where it is** (`model/verify.json`).
+**49,999 agree to within 1.9 mm.** The other one passes through a gap of about 2 mm between two walls, right on
+the 2 mm touching rule, where 32-bit (GPU) and 64-bit (CPU) arithmetic round the rule differently; the check reports it
+by name (`model/verify.json`).
 Agreement is measured across the wall, because a ray almost parallel to a wall moves a long way along it for a
 sub-millimetre change. Both use the same written rule: a ray passing within 2 mm of a wall's end touches it.
 
@@ -69,6 +75,7 @@ python3 tools/build_model.py          # city model into model/
 cargo build --release --manifest-path engine/Cargo.toml
 python3 tools/clearance.py            # GPU clear width + exact check
 python3 tools/fire_reach.py           # Fire Reach into data/, viewer files into docs/data/
+python3 tools/fetch_green.py && python3 tools/build_scene.py   # trees and water for the scene
 ```
 
 ## Next modules

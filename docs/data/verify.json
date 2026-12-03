@@ -1,10 +1,13 @@
 {
  "rays_checked": 50000,
  "reference": "float64 exact segment intersection on the CPU, same walls, same 2 mm corner rule",
- "along_ray_max_m": 0.10792941538238221,
- "along_ray_within_1cm": 49903,
- "wall_position_error_max_mm": 1.872747413095352,
- "wall_position_error_p99_mm": 0.8428813907003514,
- "rays_with_error_over_2mm": 0,
+ "along_ray_max_m": 2.589572476406577,
+ "along_ray_within_1cm": 49899,
+ "wall_position_error_max_mm": 2566.005543165385,
+ "wall_position_error_p99_mm": 0.843675177741779,
+ "rays_with_error_over_2mm": 1,
+ "of_which_on_the_2mm_rule": 1,
+ "agree_within_2mm": 49999,
+ "wall_position_error_max_mm_excluding_rule_cases": 1.9076035406862801,
  "note": "rays nearly parallel to a wall move far along it for a sub-millimetre shift, so agreement is measured across the wall"
 }

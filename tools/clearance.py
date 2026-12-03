@@ -71,21 +71,29 @@ from shapely import linestrings
 rng = np.random.default_rng(2026)
 pick = rng.choice(np.flatnonzero(~np.repeat(inside, 2)), 50000, replace=False)
 wtree = STRtree(linestrings(edges.reshape(-1, 2, 2)))
-ref = np.full(len(pick), MAXD); sinang = np.ones(len(pick))
+ref = np.full(len(pick), MAXD); sinang = np.ones(len(pick)); near_rule = []   # candidates just outside the 2 mm rule
 for j, i in enumerate(pick):
+    near_rule.append([])
     x, y, dx, dy = rays[i]
     for e in wtree.query(LineString([(x, y), (x + dx * MAXD, y + dy * MAXD)]), predicate="dwithin", distance=0.003):
         x0, y0, x1, y1 = edges[e]; ex, ey = x1 - x0, y1 - y0; den = dx * ey - dy * ex
         if abs(den) < 1e-15: continue
         wx, wy = x0 - x, y0 - y; t = (wx * ey - wy * ex) / den; u = (wx * dy - wy * dx) / den
         eps = 0.002 / max(np.hypot(ex, ey), 1e-6)  # same rule as the GPU: passing within 2 mm of a wall's end touches it
+        over = max(-u, u - 1, 0) * np.hypot(ex, ey)
+        if t >= 0 and 0.0015 <= over <= 0.0025: near_rule[j].append(t)
         if t >= 0 and -eps <= u <= 1 + eps and t < ref[j]: ref[j] = t; sinang[j] = abs(den) / np.hypot(ex, ey)
 dt = np.abs(hits[pick] - ref)
 side = dt * sinang  # how far the GPU placed the wall from where it really is, measured across the wall
+# a ray that passes a wall's end at 1.5-2.5 mm sits on the 2 mm rule itself: 32-bit and 64-bit rounding can decide it differently
+on_rule = np.array([side[j] > 0.002 and any(abs(t - hits[pick[j]]) < 0.01 for t in near_rule[j]) for j in range(len(pick))])
 v = {"rays_checked": int(len(pick)), "reference": "float64 exact segment intersection on the CPU, same walls, same 2 mm corner rule",
      "along_ray_max_m": float(dt.max()), "along_ray_within_1cm": int((dt <= 0.01).sum()),
      "wall_position_error_max_mm": float(side.max() * 1000), "wall_position_error_p99_mm": float(np.quantile(side, .99) * 1000),
      "rays_with_error_over_2mm": int((side > 0.002).sum()),
+     "of_which_on_the_2mm_rule": int(on_rule.sum()),
+     "agree_within_2mm": int((side <= 0.002).sum()),
+     "wall_position_error_max_mm_excluding_rule_cases": float(side[~on_rule].max() * 1000),
      "note": "rays nearly parallel to a wall move far along it for a sub-millimetre shift, so agreement is measured across the wall"}
 json.dump(v, open(os.path.join(MODEL, "verify.json"), "w"), indent=1)
 print(json.dumps(v, indent=1))

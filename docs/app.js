@@ -1,7 +1,59 @@
 /* Mohanagar viewer: deck.gl (WebGL2) city with real sun shadows, over MapLibre; live fire-engine dispatch. */
 (() => {
   const { MapboxOverlay, SolidPolygonLayer, PathLayer, ScatterplotLayer, TripsLayer, TextLayer, LightingEffect, AmbientLight,
-          DirectionalLight, COORDINATE_SYSTEM, PathStyleExtension } = deck;
+          DirectionalLight, COORDINATE_SYSTEM, PathStyleExtension, SimpleMeshLayer, LayerExtension } = deck;
+
+  /* ---------- windows: a GPU shader draws a window grid into every wall, floor by floor (a visual effect) ---------- */
+  class Windows extends LayerExtension {
+    getShaders(ext) {                                     // deck.gl passes the extension itself; "this" is the layer
+      const night = ext.opts.night ? "1.0" : "0.0";
+      return { inject: {
+        "vs:#decl": "out vec3 vWinPos; out vec3 vWinNorm;",
+        // after lighting: the vertex's real position (metres) and the wall's direction are both known here
+        "vs:DECKGL_FILTER_COLOR": "vWinPos = geometry.position.xyz / project.commonUnitsPerMeter; vWinNorm = geometry.normal;",
+        "fs:#decl": "in vec3 vWinPos; in vec3 vWinNorm;",
+        "fs:DECKGL_FILTER_COLOR": `
+          vec3 wn = normalize(vWinNorm);
+          if (abs(wn.z) < 0.3 && vWinPos.z > 0.6) {
+            float along = dot(vWinPos.xy, normalize(vec2(-wn.y, wn.x)));
+            vec2 g = vec2(along / 2.7, vWinPos.z / 3.2);                          // a window every 2.7 m, a floor every 3.2 m
+            vec2 cell = floor(g), f = fract(g);
+            float win = step(0.22, f.x) * step(f.x, 0.78) * step(0.28, f.y) * step(f.y, 0.78);
+            float r = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+            color.rgb *= 1.0 - 0.28 * win;                                        // glass is darker than plaster
+            if (${night} > 0.5) {
+              float lit = step(0.52, r) * win;
+              vec3 warm = mix(vec3(1.0, 0.74, 0.40), vec3(1.0, 0.92, 0.70), fract(r * 7.0));
+              color.rgb = mix(color.rgb, warm, lit * 0.92);
+            }
+          }` } };
+    }
+  }
+  Windows.extensionName = "Windows";
+  const WIN = { day: new Windows({ night: false }), night: new Windows({ night: true }) };
+
+  /* ---------- a low-poly tree: a crown and a trunk, one metre tall, scaled per tree ---------- */
+  function treeMeshes() {
+    const crown = [], cn = [], trunk = [], tn = [];
+    const t = (1 + Math.sqrt(5)) / 2;
+    let v = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]]
+      .map((p) => { const l = Math.hypot(...p); return p.map((c) => c / l); });
+    let f = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
+             [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+    const mid = (a, b) => { const p = a.map((c, i) => (c + b[i]) / 2), l = Math.hypot(...p); return p.map((c) => c / l); };
+    f = f.flatMap(([a, b, c]) => { const ab = mid(v[a], v[b]), bc = mid(v[b], v[c]), ca = mid(v[c], v[a]); const k = v.length; v.push(ab, bc, ca);
+      return [[a, k, k + 2], [b, k + 1, k], [c, k + 2, k + 1], [k, k + 1, k + 2]]; });
+    for (const tri of f) for (const i of tri) { const p = v[i]; crown.push(p[0] * 0.36, p[1] * 0.36, 0.64 + p[2] * 0.33); cn.push(p[0], p[1], p[2]); }
+    const N = 7;
+    for (let i = 0; i < N; i++) {
+      const a0 = i / N * 2 * Math.PI, a1 = (i + 1) / N * 2 * Math.PI, r = 0.045;
+      const p = (a, z) => [Math.cos(a) * r, Math.sin(a) * r, z], q = (a) => [Math.cos(a), Math.sin(a), 0];
+      for (const [pp, nn] of [[p(a0, 0), q(a0)], [p(a1, 0), q(a1)], [p(a1, 0.42), q(a1)], [p(a0, 0), q(a0)], [p(a1, 0.42), q(a1)], [p(a0, 0.42), q(a0)]]) { trunk.push(...pp); tn.push(...nn); }
+    }
+    const mesh = (p, n) => ({ attributes: { positions: { value: new Float32Array(p), size: 3 }, normals: { value: new Float32Array(n), size: 3 } } });
+    return { crown: mesh(crown, cn), trunk: mesh(trunk, tn) };
+  }
+  const TREE = treeMeshes();
   const O = [88.24, 22.42];
   const $ = (s) => document.querySelector(s);
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -23,10 +75,10 @@
       b0: "Within 30 m of a lane an engine can drive", b1: "30–90 m: long hose run", b2: "Beyond 90 m", l0: "Lane under 3 m clear: no engine", l1: "Tight lane, 3–3.5 m",
       method: "Method, checks and limits", day: "Day", night: "Night", real: "Realistic", risk: "Risk",
       lim1: "Only 7 fire stations are on the open map; the city has more, so drive times are upper limits.",
-      lim2: "Buildings missing from the open map make lanes look wider. Parked vehicles, stalls, balconies and wires are not measured. Heights are mapped for few buildings; the rest are drawn as 3 floors.",
+      lim2: "Buildings missing from the open map make lanes look wider. Parked vehicles, stalls, balconies and wires are not measured. Real heights are mapped for 1,052 buildings; the rest are drawn as 3 floors. Windows are a visual effect, not mapped. Trees: 629 stand where OpenStreetMap maps them; the others are spread evenly through mapped woods and parks to show green areas.",
       lim3: "For planning and preparation only. Not a safety certificate for any building or lane.",
       data: "© OpenStreetMap contributors (ODbL), 2 Dec 2026 · Wards: DataMeet (CC BY-SA) · Basemap: OpenFreeMap",
-      verify: (v) => `Every lane is measured by 4.5 million GPU rays between the mapped walls. ${v.n} rays picked at random were measured again with exact double-precision maths: all ${v.n} agree, the largest wall-position difference ${v.mm} mm.`,
+      verify: (v) => `Every lane is measured by 4.5 million GPU rays between the mapped walls. ${v.n} rays picked at random were measured again with exact double-precision maths: ${v.a} agree to within ${v.mm} mm` + (v.r ? `; the other ${v.r} passed through a gap of about 2 mm between two walls, right on the 2 mm touching rule, where 32-bit and 64-bit arithmetic round differently.` : "."),
       dispatch: (w) => `Dispatch · Ward ${w}`, min: "min", from: "From", route: "Route", hose: "Hose to the door", height: "Height", m: "m", km: "km",
       hUnknown: "not mapped (3 floors shown)", s0: "Engine reaches within 30 m", s1: "Long hose run needed", s2: "Beyond 90 m of hose", noRoute: "No drivable route found",
       loading: "Loading the street network…", skyline: "Skyline", keys: "W A S D move · Q E turn · R F tilt · Z X up/down",
@@ -38,10 +90,10 @@
       b0: "দমকলের গাড়ি চলার রাস্তা থেকে ৩০ মিটারের মধ্যে", b1: "৩০–৯০ মিটার: লম্বা হোস", b2: "৯০ মিটারের বেশি", l0: "৩ মিটারের কম ফাঁকা গলি: গাড়ি ঢুকবে না", l1: "আঁটসাঁট গলি, ৩–৩.৫ মিটার",
       method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", real: "বাস্তব", risk: "ঝুঁকি",
       lim1: "উন্মুক্ত মানচিত্রে মাত্র ৭টি দমকল কেন্দ্র আছে; শহরে আরও আছে, তাই পৌঁছোনোর সময় সর্বোচ্চ সীমা।",
-      lim2: "মানচিত্রে না থাকা বাড়ির জন্য গলি চওড়া দেখাতে পারে। দাঁড়িয়ে থাকা গাড়ি, দোকান, বারান্দা ও তার মাপা হয়নি। অল্প বাড়ির উচ্চতা মানচিত্রে আছে; বাকিগুলি ৩ তলা ধরে আঁকা।",
+      lim2: "মানচিত্রে না থাকা বাড়ির জন্য গলি চওড়া দেখাতে পারে। দাঁড়িয়ে থাকা গাড়ি, দোকান, বারান্দা ও তার মাপা হয়নি। ১,০৫২টি বাড়ির আসল উচ্চতা মানচিত্রে আছে; বাকিগুলি ৩ তলা ধরে আঁকা। জানালাগুলি দৃশ্যের জন্য, মানচিত্রের তথ্য নয়। গাছ: ৬২৯টি OpenStreetMap-এ যেখানে আছে সেখানেই; বাকিগুলি সবুজ এলাকা বোঝাতে মানচিত্রের বন ও পার্কে সমানভাবে ছড়ানো।",
       lim3: "শুধু পরিকল্পনা ও প্রস্তুতির জন্য। কোনও বাড়ি বা গলির নিরাপত্তা শংসাপত্র নয়।",
       data: "© OpenStreetMap অবদানকারীরা (ODbL), ২ ডিসেম্বর ২০২৬ · ওয়ার্ড: DataMeet (CC BY-SA) · মানচিত্র: OpenFreeMap",
-      verify: (v) => `মানচিত্রের দেওয়ালের মাঝে ৪৫ লক্ষ জিপিইউ রশ্মি দিয়ে প্রতিটি গলি মাপা হয়েছে। এলোমেলোভাবে বাছা ${v.n}টি রশ্মি আবার নিখুঁত ডাবল-প্রিসিশন গণিতে মাপা হয়েছে: ${v.n}টিই মিলেছে, দেওয়ালের অবস্থানে সবচেয়ে বড় পার্থক্য ${v.mm} মিলিমিটার।`,
+      verify: (v) => `মানচিত্রের দেওয়ালের মাঝে ৪৫ লক্ষ জিপিইউ রশ্মি দিয়ে প্রতিটি গলি মাপা হয়েছে। এলোমেলোভাবে বাছা ${v.n}টি রশ্মি আবার নিখুঁত ডাবল-প্রিসিশন গণিতে মাপা হয়েছে: ${v.a}টি ${v.mm} মিলিমিটারের মধ্যে মিলেছে` + (v.r ? `; বাকি ${v.r}টি দুই দেওয়ালের মাঝে প্রায় ২ মিলিমিটারের ফাঁক দিয়ে গেছে, ঠিক ২ মিলিমিটারের নিয়মের সীমায়, যেখানে ৩২-বিট ও ৬৪-বিট গণিত আলাদাভাবে গোল করে।` : "।"),
       dispatch: (w) => `রওনা · ওয়ার্ড ${w}`, min: "মিনিট", from: "যেখান থেকে", route: "পথ", hose: "দরজা পর্যন্ত হোস", height: "উচ্চতা", m: "মিটার", km: "কিমি",
       hUnknown: "মানচিত্রে নেই (৩ তলা দেখানো)", s0: "৩০ মিটারের মধ্যে গাড়ি পৌঁছোয়", s1: "লম্বা হোস লাগবে", s2: "৯০ মিটারের বেশি হোস", noRoute: "গাড়ি চলার পথ পাওয়া যায়নি",
       loading: "রাস্তার জাল লোড হচ্ছে…", skyline: "আকাশরেখা", keys: "W A S D চলা · Q E ঘোরা · R F কাত · Z X ওঠা/নামা",
@@ -52,7 +104,7 @@
   /* ---------- state ---------- */
   let mode = store.get("bt-mode") || "day", lens = store.get("bt-lens") || "real", tilted = true, hour = 14.5;
   const chunks = [];            // loaded building chunks
-  let lanes = null, stations = null, wardsGeo = null, graph = null, graphLoading = null;
+  let lanes = null, stations = null, wardsGeo = null, graph = null, graphLoading = null, trees = null, glints = null;
   let trip = null, sel = null;  // current dispatch, selected building
   const data = {};
 
@@ -106,7 +158,23 @@
       map.addLayer({ id: "ward-line", type: "line", source: "wards", paint: { "line-color": mode === "day" ? "#5a4a3a" : "#8fa3c4", "line-opacity": .35, "line-width": 1 } });
     }
   }
-  map.on("style.load", () => { styleBase(); draw(); });
+  function addWater() {
+    if (!glints || !map.getStyle() || map.getSource("glints")) return;   // the style can be ready while tiles still stream in
+    for (const l of map.getStyle().layers) if (l.type === "fill" && l["source-layer"] === "water")
+      try { map.setPaintProperty(l.id, "fill-color", mode === "day" ? "#6fa6cf" : "#0d2740"); } catch {}
+    map.addSource("glints", { type: "geojson", data: glints });
+    map.addLayer({ id: "glints", type: "circle", source: "glints", minzoom: 12, paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, ["*", ["get", "s"], 0.8], 16, ["*", ["get", "s"], 2.6], 18, ["*", ["get", "s"], 4]],
+      "circle-color": mode === "day" ? "#ffffff" : "#ffcf7a", "circle-blur": 0.7, "circle-opacity": 0 } });
+  }
+  let shimmerT = 0;
+  setInterval(() => {
+    if (document.hidden || !map.getLayer("glints") || map.getZoom() < 12) return;
+    shimmerT += 0.35;
+    const wave = ["max", 0, ["sin", ["+", ["get", "ph"], ["*", shimmerT, ["get", "s"]]]]];
+    map.setPaintProperty("glints", "circle-opacity", ["*", mode === "day" ? 0.9 : 0.75, ["^", wave, 6]]);
+  }, 90);
+  map.on("style.load", () => { styleBase(); addWater(); draw(); });
 
   /* ---------- building chunks ---------- */
   function parseChunk(buf) {
@@ -155,8 +223,18 @@
       L.push(new SolidPolygonLayer({ id: "b" + c.k, data: c.data, _normalize: false, _windingOrder: "CCW", extruded: tilted, wireframe: false,
         coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS, coordinateOrigin: [O[0], O[1], 0],
         getElevation: ELEV(c), getFillColor: buildingColor(c), pickable: true, autoHighlight: true,
+        extensions: lens === "real" && tilted ? [WIN[mode]] : [],
         highlightColor: [255, 106, 61, 200], material: { ambient: .55, diffuse: .6, shininess: 18, specularColor: [36, 36, 36] }, visible: street(),
         updateTriggers: { getFillColor: [lens, mode] } }));
+    }
+    if (trees && tilted) {
+      const T = trees, at = (_, { index: i }) => [T.pos[2 * i], T.pos[2 * i + 1], 0], size = (_, { index: i }) => [T.h[i], T.h[i], T.h[i]];
+      const leaf = mode === "night" ? (_, { index: i }) => [28 + (i * 37) % 18, 52 + (i * 53) % 22, 44 + (i * 29) % 16]
+                                    : (_, { index: i }) => [62 + (i * 37) % 40, 118 + (i * 53) % 45, 58 + (i * 29) % 30];
+      const common = { data: T.data, coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS, coordinateOrigin: [O[0], O[1], 0], getPosition: at, getScale: size,
+        visible: street(), material: { ambient: .5, diffuse: .6, shininess: 8, specularColor: [20, 30, 20] } };
+      L.push(new SimpleMeshLayer({ id: "trunks", mesh: TREE.trunk, getColor: mode === "night" ? [40, 32, 26] : [110, 82, 58], ...common }));
+      L.push(new SimpleMeshLayer({ id: "crowns", mesh: TREE.crown, getColor: leaf, updateTriggers: { getColor: mode }, ...common }));
     }
     if (lanes) {
       const glow = lens === "risk" || mode === "night";
@@ -380,7 +458,9 @@
     const tot = s.buildings_easy + s.buildings_long_hose + s.buildings_beyond_long_hose;
     $("#bands").innerHTML = [[s.buildings_easy, "var(--g)"], [s.buildings_long_hose, "var(--a)"], [s.buildings_beyond_long_hose, "var(--r)"]]
       .map(([v, c]) => `<i style="width:${Math.max(.6, v / tot * 100)}%;background:${c}"></i>`).join("");
-    $("#verify").textContent = t("verify")({ n: fmt(data.verify.rays_checked), mm: num(data.verify.wall_position_error_max_mm.toFixed(1)) });
+    const V = data.verify;
+    $("#verify").textContent = t("verify")({ n: fmt(V.rays_checked), a: fmt(V.agree_within_2mm ?? V.rays_checked), r: V.of_which_on_the_2mm_rule ? fmt(V.of_which_on_the_2mm_rule) : 0,
+      mm: num((V.wall_position_error_max_mm_excluding_rule_cases ?? V.wall_position_error_max_mm).toFixed(1)) });
     if (sel && trip) renderDispatch(sel.c, sel.i, trip);
   }
 
@@ -393,6 +473,10 @@
         new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -16] }).setLngLat(s.c).addTo(map); });
       wardsGeo = wg; if (map.isStyleLoaded()) styleBase();
       render(); loadVisible();
+      gunzip("data/trees.bin.gz").then((buf) => {
+        const n = new Uint32Array(buf, 0, 1)[0], pos = new Float32Array(buf, 4, n * 2), h = new Uint8Array(buf, 4 + n * 8, n), kind = new Uint8Array(buf, 4 + n * 9, n);
+        trees = { n, pos, h, kind, data: Array.from({ length: n }, (_, i) => i) }; draw(); });
+      gunzip("data/glints.geojson.gz").then((buf) => { glints = JSON.parse(new TextDecoder().decode(buf)); addWater(); });
       gunzip("data/lanes.geojson.gz").then((buf) => { lanes = JSON.parse(new TextDecoder().decode(buf)).features.map((f) => ({ path: f.geometry.coordinates, ...f.properties })); draw(); });
       const fly = () => map.flyTo({ center: [88.3548, 22.5822], zoom: 16.3, pitch: 60, bearing: -28, duration: 5200, essential: true });
       if (!linked) { if (map.loaded()) setTimeout(fly, 400); else map.once("load", () => setTimeout(fly, 400)); }

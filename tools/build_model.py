@@ -2,7 +2,7 @@
 
 Writes model/*.npz and data/*.geojson used by the simulations and the viewer.
 """
-import collections, glob, json, math, os
+import collections, glob, json, math, os, re
 import numpy as np
 from pyproj import Transformer
 from shapely import Polygon, MultiPolygon, LineString, Point, STRtree, polygonize, unary_union, make_valid, transform
@@ -23,11 +23,27 @@ wno = [w["properties"]["ward"] for w in wards]
 city = unary_union(wgeo)
 city_zone = city.buffer(150)
 
+def num(v):
+    """A tag value as a number: "12", "5.5m" and "12 m" read as metres; lists such as "2, 4, 6" give their largest value."""
+    vals = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", str(v))]
+    return max(vals) if vals else None
+
+
+def real_height(t):
+    """Height in metres from the building's own tags only (height, or floors x 3.2 m plus roof floors); None when unmapped."""
+    h = num(t.get("height") or t.get("building:height") or "")
+    if h: return h
+    lv = num(t.get("building:levels") or "")
+    if lv: return lv * 3.2 + (num(t.get("roof:levels") or "") or 0) * 1.6
+    return None
+
+
 # buildings: closed ways and multipolygon relations; the 4x4 requests overlap, so keep each OSM object once
 seen, blds = set(), []
 for path in sorted(glob.glob(os.path.join(OSM, "b_*.json"))):
     for el in json.load(open(path))["elements"]:
         key = (el["type"], el["id"])
+        if el["type"] == "relation" and not el.get("members"): continue   # an outline-less copy; the full one is in b_rel.json
         if key in seen: continue
         seen.add(key)
         try:
@@ -45,9 +61,7 @@ for path in sorted(glob.glob(os.path.join(OSM, "b_*.json"))):
         except Exception:
             continue
         t = el.get("tags", {})
-        lv = t.get("building:levels"); h = t.get("height")
-        try: height = float(str(h).split()[0]) if h else (float(lv) * 3.2 if lv else None)
-        except ValueError: height = None
+        height = real_height(t)
         blds.append({"id": f'{el["type"][0]}{el["id"]}', "g": m(g), "h": height, "kind": t.get("building", "yes"), "name": t.get("name", "")})
 
 blds = [b for b in blds if b["g"].intersects(city_zone)]
