@@ -14,6 +14,8 @@
         "fs:#decl": "in vec3 vWinPos; in vec3 vWinNorm;",
         "fs:DECKGL_FILTER_COLOR": `
           vec3 wn = normalize(vWinNorm);
+          if (abs(wn.z) < 0.3) color.rgb *= mix(0.84, 1.0, smoothstep(0.0, 4.0, vWinPos.z));   // the lowest floors are a little darker, as in shaded lanes
+          else if (wn.z > 0.7) color.rgb = min(color.rgb * 1.06 + 0.015, vec3(1.0));            // roofs catch a little more light
           if (abs(wn.z) < 0.3 && vWinPos.z > 0.6) {
             float along = dot(vWinPos.xy, normalize(vec2(-wn.y, wn.x)));
             vec2 g = vec2(along / 2.7, vWinPos.z / 3.2);                          // a window every 2.7 m, a floor every 3.2 m
@@ -70,9 +72,15 @@
   const T = {
     en: { brand: "Mohanagar", sub: "Open digital twin · Kolkata", m1: "Fire Reach", m2: "Puja crowds", m3: "Flood & surge", m4: "Ground movement", soon: "soon",
       eyebrow: "Module 1 · Fire Reach", title: "Can a fire engine reach every building?",
-      idle: "Tap any building. The nearest fire engine is dispatched along the real streets, avoiding lanes too narrow for it.",
+      idle: "Choose a vehicle, then tap any building. The nearest station sends it along the real streets, avoiding lanes too narrow for it.",
       kb: "buildings in 3D", kn: "lanes too narrow", kh: "need a long hose",
-      b0: "Within 30 m of a lane an engine can drive", b1: "30–90 m: long hose run", b2: "Beyond 90 m", l0: "Lane under 3 m clear: no engine", l1: "Tight lane, 3–3.5 m",
+      b0: "Within 30 m of where the vehicle can reach", b1: "30–90 m: long hose run", b2: "Beyond 90 m",
+      l0: (n) => `Lane under ${n} m clear: this vehicle cannot pass`, l1: (a, b) => `Tight lane, ${a}–${b} m`,
+      veh: "Vehicle", vengine: "Fire engine", vtender: "Small tender", vbike: "Fire bike",
+      vnote: (w, n, foot) => `About ${w} m wide · needs ${n} m of clear lane` + (foot ? " · may also use footpaths" : ""),
+      water: "Nearest water", wk1: "pond or lake", wk2: "river or canal", wk3: "fire hydrant", wk4: "water tank", wn: "typical distance to water",
+      lim4: "Vehicle widths are typical values, not a particular model: a standard engine about 2.5 m wide needs 3.0 m of clear lane, a small tender about 2.0 m wide needs 2.5 m, and a fire bike needs 1.5 m and may also use footpaths at 8 km/h. Road speeds are the same for all three.",
+      lim5: "Water: the nearest mapped pond, lake, tank, river or canal, or one of the 12 fire hydrants and 3 water tanks on the open map for this area, measured in a straight line from the walls. Whether a pump can draw from it is not checked.",
       method: "Method, checks and limits", day: "Day", night: "Night", real: "Realistic", risk: "Risk",
       lim1: "Only 7 fire stations are on the open map; the city has more, so drive times are upper limits.",
       lim2: "Buildings missing from the open map make lanes look wider. Parked vehicles, stalls, balconies and wires are not measured. Real heights are mapped for 1,052 buildings; the rest are drawn as 3 floors. Windows are a visual effect, not mapped. Trees: 629 stand where OpenStreetMap maps them; the others are spread evenly through mapped woods and parks to show green areas.",
@@ -80,14 +88,20 @@
       data: "© OpenStreetMap contributors (ODbL), 2 Dec 2026 · Wards: DataMeet (CC BY-SA) · Basemap: OpenFreeMap",
       verify: (v) => `Every lane is measured by 4.5 million GPU rays between the mapped walls. ${v.n} rays picked at random were measured again with exact double-precision maths: ${v.a} agree to within ${v.mm} mm` + (v.r ? `; the other ${v.r} passed through a gap of about 2 mm between two walls, right on the 2 mm touching rule, where 32-bit and 64-bit arithmetic round differently.` : "."),
       dispatch: (w) => `Dispatch · Ward ${w}`, min: "min", from: "From", route: "Route", hose: "Hose to the door", height: "Height", m: "m", km: "km",
-      hUnknown: "not mapped (3 floors shown)", s0: "Engine reaches within 30 m", s1: "Long hose run needed", s2: "Beyond 90 m of hose", noRoute: "No drivable route found",
+      hUnknown: "not mapped (3 floors shown)", s0: "Reaches within 30 m", s1: "Long hose run needed", s2: "Beyond 90 m of hose", noRoute: "No drivable route found",
       loading: "Loading the street network…", skyline: "Skyline", keys: "W A S D move · Q E turn · R F tilt · Z X up/down",
       nav: { fwd: "Forward", back: "Back", left: "Left", right: "Right", turnL: "Turn left", turnR: "Turn right", tiltU: "Look up", tiltD: "Look down", up: "Rise", down: "Drop", orbit: "Orbit around", north: "Face north" }, ward: "Ward", wb: "buildings", wl: "need 30–90 m of hose", wf: "beyond 90 m", wd: "typical drive", lane: "Lane", clear: "clear" },
     bn: { brand: "মহানগর", sub: "উন্মুক্ত ডিজিটাল টুইন · কলকাতা", m1: "দমকলের নাগাল", m2: "পুজোর ভিড়", m3: "বন্যা ও জলোচ্ছ্বাস", m4: "মাটির নড়াচড়া", soon: "শীঘ্রই",
       eyebrow: "মডিউল ১ · দমকলের নাগাল", title: "দমকলের গাড়ি কি প্রতিটি বাড়িতে পৌঁছোতে পারে?",
-      idle: "যে কোনও বাড়িতে ট্যাপ করুন। নিকটতম দমকলের গাড়ি আসল রাস্তা ধরে রওনা দেবে, খুব সরু গলি এড়িয়ে।",
+      idle: "একটি গাড়ি বেছে নিন, তারপর যে কোনও বাড়িতে ট্যাপ করুন। নিকটতম কেন্দ্র থেকে গাড়িটি আসল রাস্তা ধরে রওনা দেবে, তার পক্ষে খুব সরু গলি এড়িয়ে।",
       kb: "বাড়ি ৩ডি-তে", kn: "খুব সরু গলি", kh: "লম্বা হোস লাগবে",
-      b0: "দমকলের গাড়ি চলার রাস্তা থেকে ৩০ মিটারের মধ্যে", b1: "৩০–৯০ মিটার: লম্বা হোস", b2: "৯০ মিটারের বেশি", l0: "৩ মিটারের কম ফাঁকা গলি: গাড়ি ঢুকবে না", l1: "আঁটসাঁট গলি, ৩–৩.৫ মিটার",
+      b0: "গাড়ি যেখানে পৌঁছোয় তার ৩০ মিটারের মধ্যে", b1: "৩০–৯০ মিটার: লম্বা হোস", b2: "৯০ মিটারের বেশি",
+      l0: (n) => `${n} মিটারের কম ফাঁকা গলি: এই গাড়ি ঢুকবে না`, l1: (a, b) => `আঁটসাঁট গলি, ${a}–${b} মিটার`,
+      veh: "গাড়ি", vengine: "দমকলের গাড়ি", vtender: "ছোট টেন্ডার", vbike: "ফায়ার বাইক",
+      vnote: (w, n, foot) => `প্রায় ${w} মিটার চওড়া · ${n} মিটার ফাঁকা গলি লাগে` + (foot ? " · ফুটপাথেও চলতে পারে" : ""),
+      water: "নিকটতম জল", wk1: "পুকুর বা জলাশয়", wk2: "নদী বা খাল", wk3: "ফায়ার হাইড্রেন্ট", wk4: "জলের ট্যাঙ্ক", wn: "জলের সাধারণ দূরত্ব",
+      lim4: "গাড়ির মাপগুলি সাধারণ মান, কোনও নির্দিষ্ট মডেল নয়: প্রায় ২.৫ মিটার চওড়া সাধারণ দমকলের গাড়ির ৩.০ মিটার ফাঁকা গলি লাগে, প্রায় ২.০ মিটার চওড়া ছোট টেন্ডারের ২.৫ মিটার, আর ফায়ার বাইকের ১.৫ মিটার; বাইক ঘণ্টায় ৮ কিমি বেগে ফুটপাথেও চলতে পারে। রাস্তায় তিনটির গতি একই ধরা হয়েছে।",
+      lim5: "জল: মানচিত্রে থাকা নিকটতম পুকুর, জলাশয়, ট্যাঙ্ক, নদী বা খাল, অথবা এই এলাকার উন্মুক্ত মানচিত্রে থাকা ১২টি ফায়ার হাইড্রেন্ট ও ৩টি জলের ট্যাঙ্কের একটি, দেওয়াল থেকে সোজা লাইনে মাপা। সেখান থেকে পাম্প জল টানতে পারবে কি না, তা যাচাই করা হয়নি।",
       method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", real: "বাস্তব", risk: "ঝুঁকি",
       lim1: "উন্মুক্ত মানচিত্রে মাত্র ৭টি দমকল কেন্দ্র আছে; শহরে আরও আছে, তাই পৌঁছোনোর সময় সর্বোচ্চ সীমা।",
       lim2: "মানচিত্রে না থাকা বাড়ির জন্য গলি চওড়া দেখাতে পারে। দাঁড়িয়ে থাকা গাড়ি, দোকান, বারান্দা ও তার মাপা হয়নি। ১,০৫২টি বাড়ির আসল উচ্চতা মানচিত্রে আছে; বাকিগুলি ৩ তলা ধরে আঁকা। জানালাগুলি দৃশ্যের জন্য, মানচিত্রের তথ্য নয়। গাছ: ৬২৯টি OpenStreetMap-এ যেখানে আছে সেখানেই; বাকিগুলি সবুজ এলাকা বোঝাতে মানচিত্রের বন ও পার্কে সমানভাবে ছড়ানো।",
@@ -106,6 +120,19 @@
   const chunks = [];            // loaded building chunks
   let lanes = null, stations = null, wardsGeo = null, graph = null, graphLoading = null, trees = null, glints = null;
   let trip = null, sel = null;  // current dispatch, selected building
+  // the three vehicles, as in tools/vehicles.py: width, clear lane needed, tight below, may use footpaths
+  const VEH = { engine: { w: 2.5, need: 3.0, tight: 3.5, foot: false }, tender: { w: 2.0, need: 2.5, tight: 3.0, foot: false }, bike: { w: 0.9, need: 1.5, tight: 2.0, foot: true } };
+  let vehicle = VEH[store.get("bt-veh")] ? store.get("bt-veh") : "engine";
+  const V = (c) => c.V[vehicle];
+  let laneCache = { key: "", data: null };
+  function laneData() {                               // the lanes that are narrow or tight for the chosen vehicle
+    if (!lanes) return null;
+    if (laneCache.key !== vehicle) {
+      const v = VEH[vehicle];
+      laneCache = { key: vehicle, data: vehicle === "engine" ? lanes : lanes.filter((d) => d.w < v.tight).map((d) => ({ ...d, state: d.w < v.need ? "narrow" : "tight" })) };
+    }
+    return laneCache.data;
+  }
   const data = {};
 
   const gunzip = (url) => fetch(url).then((r) => new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
@@ -140,7 +167,6 @@
     const s = sunDir(hour), low = Math.max(0, Math.min(1, s.el / 25));             // warmer, softer light near sunrise and sunset
     const sun = new DirectionalLight({ direction: s.dir, color: [255, 228 + 18 * low, 196 + 34 * low], intensity: 0.9 + 0.8 * low, _shadow: true });
     const eff = new LightingEffect({ amb: new AmbientLight({ color: [255, 250, 242], intensity: 0.95 }), sun });
-    eff.shadowColor = [28 / 255, 34 / 255, 60 / 255, 0.5];   // deck.gl takes 0-1 values here
     return eff;
   }
 
@@ -189,7 +215,17 @@
     const band = new Uint8Array(buf, o, n); o += n;
     const st = new Uint8Array(buf, o, n);
     const tone = new Uint8Array(n); for (let i = 0; i < n; i++) tone[i] = ((i * 2654435761) >>> 0) % PLASTER.length;
-    return { n, pos, starts, H, hose, drive, hend, ward, band, st, tone, data: { length: n, startIndices: starts, attributes: { getPolygon: { value: pos, size: 2 } } } };
+    return { n, pos, starts, H, ward, tone, V: { engine: { hose, drive, hend, band, st } }, data: { length: n, startIndices: starts, attributes: { getPolygon: { value: pos, size: 2 } } } };
+  }
+  // the small tender, the fire bike and the nearest water, in the same building order (tools/vehicles.py)
+  function parseExtra(buf, c) {
+    const n = new Uint32Array(buf, 0, 1)[0]; let o = 4;
+    const f = (k) => { const a = new Float32Array(buf, o, k); o += k * 4; return a; };
+    const tender = { hose: f(n), drive: f(n), hend: f(2 * n) }, bike = { hose: f(n), drive: f(n), hend: f(2 * n) };
+    c.wm = f(n); c.wpt = f(2 * n);
+    tender.st = new Uint8Array(buf, o, n); o += n; bike.st = new Uint8Array(buf, o, n); o += n; c.wk = new Uint8Array(buf, o, n);
+    for (const v of [tender, bike]) { v.band = new Uint8Array(n); for (let i = 0; i < n; i++) v.band[i] = v.hose[i] <= 30 ? 0 : v.hose[i] <= 90 ? 1 : 2; }
+    Object.assign(c.V, { tender, bike }); return c;
   }
   const street = () => map.getZoom() >= 13.5;   // buildings are drawn from street level up
   function loadVisible() {
@@ -200,16 +236,19 @@
       const [w, s, e, n] = c.bbox;
       if (e < b.getWest() - pad || w > b.getEast() + pad || n < b.getSouth() - pad || s > b.getNorth() + pad) return;
       chunks[k] = null;
-      gunzip("data/" + c.file + ".gz").then((buf) => { chunks[k] = Object.assign(parseChunk(buf), { k }); draw(); });
+      Promise.all([gunzip("data/" + c.file + ".gz"), gunzip("data/" + c.file.replace("b", "v") + ".gz")])
+        .then(([a, x]) => { chunks[k] = Object.assign(parseExtra(x, parseChunk(a)), { k }); draw(); });
     });
   }
   let wasStreet = false;
-  map.on("moveend", () => { loadVisible(); if (street() !== wasStreet) { wasStreet = street(); draw(); } });
+  let wasNear = null;
+  map.on("moveend", () => { loadVisible(); const near = map.getZoom() >= 15;
+    if (street() !== wasStreet || near !== wasNear) { wasStreet = street(); wasNear = near; draw(); } });
 
   /* ---------- layers ---------- */
   const ELEV = (c) => (_, { index }) => (c.H[index] > 0 ? c.H[index] : 9.6);
   function buildingColor(c) {
-    if (lens === "risk") return (_, { index }) => [...BAND[c.band[index]], 255];
+    if (lens === "risk") { const b = V(c).band; return (_, { index }) => [...BAND[b[index]], 255]; }
     if (mode === "night") return (_, { index }) => { const p = PLASTER[c.tone[index]]; return [p[0] * .26 + 14, p[1] * .26 + 16, p[2] * .26 + 24, 255]; };
     return (_, { index }) => [...PLASTER[c.tone[index]], 255];
   }
@@ -225,7 +264,7 @@
         getElevation: ELEV(c), getFillColor: buildingColor(c), pickable: true, autoHighlight: true,
         extensions: lens === "real" && tilted ? [WIN[mode]] : [],
         highlightColor: [255, 106, 61, 200], material: { ambient: .55, diffuse: .6, shininess: 18, specularColor: [36, 36, 36] }, visible: street(),
-        updateTriggers: { getFillColor: [lens, mode] } }));
+        updateTriggers: { getFillColor: [lens, mode, vehicle] } }));
     }
     if (trees && tilted) {
       const T = trees, at = (_, { index: i }) => [T.pos[2 * i], T.pos[2 * i + 1], 0], size = (_, { index: i }) => [T.h[i], T.h[i], T.h[i]];
@@ -236,11 +275,12 @@
       L.push(new SimpleMeshLayer({ id: "trunks", mesh: TREE.trunk, getColor: mode === "night" ? [40, 32, 26] : [110, 82, 58], ...common }));
       L.push(new SimpleMeshLayer({ id: "crowns", mesh: TREE.crown, getColor: leaf, updateTriggers: { getColor: mode }, ...common }));
     }
-    if (lanes) {
+    const lanesV = laneData();
+    if (lanesV) {
       const glow = lens === "risk" || mode === "night";
-      L.push(new PathLayer({ id: "lanes-glow", data: lanes, getPath: (d) => d.path, getColor: (d) => d.state === "narrow" ? [255, 77, 61, glow ? 90 : 45] : [255, 181, 71, glow ? 70 : 30],
+      L.push(new PathLayer({ id: "lanes-glow", data: lanesV, getPath: (d) => d.path, getColor: (d) => d.state === "narrow" ? [255, 77, 61, glow ? 90 : 45] : [255, 181, 71, glow ? 70 : 30],
         getWidth: 9, widthUnits: "pixels", capRounded: true, jointRounded: true, parameters: { depthTest: false }, shadowEnabled: false }));
-      L.push(new PathLayer({ id: "lanes", data: lanes, getPath: (d) => d.path, getColor: (d) => d.state === "narrow" ? [255, 92, 70, 255] : [255, 190, 90, 235],
+      L.push(new PathLayer({ id: "lanes", data: lanesV, getPath: (d) => d.path, getColor: (d) => d.state === "narrow" ? [255, 92, 70, 255] : [255, 190, 90, 235],
         getWidth: 2.6, widthUnits: "pixels", capRounded: true, pickable: true, getDashArray: (d) => d.state === "narrow" ? [0, 0] : [3, 2],
         extensions: [new PathStyleExtension({ dash: true })], parameters: { depthTest: false }, shadowEnabled: false }));
     }
@@ -248,6 +288,16 @@
       L.push(new ScatterplotLayer({ id: "st-halo", data: stations, getPosition: (d) => d.c, getRadius: 22, radiusUnits: "pixels", getFillColor: [255, 106, 61, 55], parameters: { depthTest: false }, shadowEnabled: false }));
       L.push(new ScatterplotLayer({ id: "st", data: stations, getPosition: (d) => d.c, getRadius: 7, radiusUnits: "pixels", getFillColor: [255, 106, 61], stroked: true,
         getLineColor: [255, 255, 255], lineWidthMinPixels: 2.5, parameters: { depthTest: false }, shadowEnabled: false }));
+    }
+    if (data.veh && street()) {
+      L.push(new ScatterplotLayer({ id: "hydrants", data: data.veh.water.points, getPosition: (d) => [d[0], d[1]], getRadius: 4, radiusUnits: "pixels",
+        getFillColor: (d) => d[2] === 3 ? [70, 170, 255] : [40, 120, 230], stroked: true, getLineColor: [255, 255, 255], lineWidthMinPixels: 1.5, parameters: { depthTest: false }, shadowEnabled: false }));
+    }
+    if (sel && sel.water) {
+      L.push(new PathLayer({ id: "water-line", data: [sel.water], getPath: (d) => d.path, getColor: [70, 170, 255, 230], getWidth: 3, widthUnits: "pixels",
+        getDashArray: [1.2, 1.2], extensions: [new PathStyleExtension({ dash: true })], capRounded: true, parameters: { depthTest: false }, shadowEnabled: false }));
+      L.push(new ScatterplotLayer({ id: "water-pt", data: [sel.water], getPosition: (d) => d.path[1], getRadius: 7, radiusUnits: "pixels", getFillColor: [70, 170, 255],
+        stroked: true, getLineColor: [255, 255, 255], lineWidthMinPixels: 2, parameters: { depthTest: false }, shadowEnabled: false }));
     }
     if (sel) {
       L.push(new SolidPolygonLayer({ id: "sel", data: [sel], getPolygon: (d) => d.ring, extruded: tilted, getElevation: (d) => d.h + 0.4,
@@ -266,11 +316,15 @@
     }
     return L;
   }
-  let effectKey = "";
+  // deck.gl keeps the first lighting effect it is given and copies only the lights from later ones into it, so the
+  // shadow colour is set on that first effect. Shadows show from street level in: one shadow map stretched over the
+  // whole city turns blotchy in the distance (switching shadows off at run time breaks deck.gl, so they are made clear).
+  let effectKey = "", liveLight = null;
   function draw(now = performance.now()) {
-    const key = mode + hour;
+    const near = map.getZoom() >= 15, key = mode + hour + near;
     const props = { layers: layers(now) };
-    if (key !== effectKey) { props.effects = [lighting()]; effectKey = key; }
+    if (key !== effectKey) { props.effects = [lighting()]; effectKey = key; if (!liveLight) liveLight = props.effects[0]; }
+    liveLight.shadowColor = [28 / 255, 34 / 255, 60 / 255, near ? 0.5 : 0];   // deck.gl takes 0-1 values here
     overlay.setProps(props);
   }
   // animate only while a fire engine is on the road; otherwise the scene is redrawn only when something changes
@@ -292,18 +346,26 @@
       const start = new Uint32Array(buf, o, N + 1); o += (N + 1) * 4;
       const dst = new Uint32Array(buf, o, E); o += E * 4;
       const tt = new Float32Array(buf, o, E); o += E * 4;
-      const st = new Uint32Array(buf, o, S);
-      graph = { N, xy, start, dst, tt, st, isSt: new Int16Array(N).fill(-1) };
+      const st = new Uint32Array(buf, o, S); o += S * 4;
+      const wd = new Uint8Array(buf, o, E); o += E; const ft = new Uint8Array(buf, o, E);   // clear width in decimetres; footway or not
+      graph = { N, xy, start, dst, tt, st, wd, ft, ok: {}, isSt: new Int16Array(N).fill(-1) };
       st.forEach((v, i) => (graph.isSt[v] = i)); toast(null); return graph; }); }
     return graphLoading;
   }
-  function nearestNode(g, lon, lat) {
+  const usableEdge = (g, e, v) => g.wd[e] >= Math.round(v.need * 10) && (v.foot || !g.ft[e]);
+  function usableNodes(g, key) {                      // nodes with at least one street this vehicle can use
+    if (!g.ok[key]) { const v = VEH[key], m = new Uint8Array(g.N);
+      for (let a = 0; a < g.N; a++) for (let e = g.start[a]; e < g.start[a + 1]; e++) if (usableEdge(g, e, v)) { m[a] = 1; break; }
+      g.ok[key] = m; }
+    return g.ok[key];
+  }
+  function nearestNode(g, lon, lat, mask) {
     const x = lon - O[0], y = lat - O[1], k = Math.cos(22.55 * Math.PI / 180); let best = -1, bd = Infinity;
-    for (let i = 0; i < g.N; i++) { const dx = (g.xy[2 * i] - x) * k, dy = g.xy[2 * i + 1] - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+    for (let i = 0; i < g.N; i++) { if (!mask[i]) continue; const dx = (g.xy[2 * i] - x) * k, dy = g.xy[2 * i + 1] - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
     return best;
   }
   // Dijkstra outward from the building until the first fire station is reached; the path back is the engine's route
-  function route(g, target) {
+  function route(g, target, v) {
     const dist = new Float64Array(g.N).fill(Infinity), prev = new Int32Array(g.N).fill(-1);
     const heapN = new Int32Array(g.N * 2 + 16), heapD = new Float64Array(g.N * 2 + 16); let hs = 0;
     const push = (n, d) => { let i = hs++; while (i > 0) { const p = (i - 1) >> 1; if (heapD[p] <= d) break; heapN[i] = heapN[p]; heapD[i] = heapD[p]; i = p; } heapN[i] = n; heapD[i] = d; };
@@ -314,7 +376,7 @@
     while (hs) {
       const [a, d] = pop(); if (d > dist[a]) continue;
       if (g.isSt[a] >= 0) { const path = []; for (let v = a; v !== -1; v = prev[v]) path.push(v); return { path, secs: d, station: g.isSt[a] }; }
-      for (let e = g.start[a]; e < g.start[a + 1]; e++) { const b = g.dst[e], nd = d + g.tt[e]; if (nd < dist[b]) { dist[b] = nd; prev[b] = a; push(b, nd); } }
+      for (let e = g.start[a]; e < g.start[a + 1]; e++) { if (!usableEdge(g, e, v)) continue; const b = g.dst[e], nd = d + g.tt[e]; if (nd < dist[b]) { dist[b] = nd; prev[b] = a; push(b, nd); } }
     }
     return null;
   }
@@ -330,12 +392,15 @@
   function dispatch(c, i) {
     const s0 = c.starts[i], s1 = c.starts[i + 1], ring = [];
     for (let k = s0; k < s1; k++) ring.push([c.pos[2 * k] + O[0], c.pos[2 * k + 1] + O[1]]);
-    const he = [c.hend[2 * i] + O[0], c.hend[2 * i + 1] + O[1]];
-    sel = { ring, h: c.H[i] > 0 ? c.H[i] : 9.6, c, i };
-    let door = ring[0], bd = Infinity; ring.forEach((p) => { const d = meters(p, he); if (d < bd) { bd = d; door = p; } });
-    trip = null; renderDispatch(c, i, null);
+    const vk = vehicle, v = c.V[vk];
+    const he = [v.hend[2 * i] + O[0], v.hend[2 * i + 1] + O[1]];
+    const nearestOnRing = (p) => { let best = ring[0], bd = Infinity; ring.forEach((q) => { const d = meters(q, p); if (d < bd) { bd = d; best = q; } }); return best; };
+    const door = nearestOnRing(he), wp = [c.wpt[2 * i] + O[0], c.wpt[2 * i + 1] + O[1]];
+    sel = { ring, h: c.H[i] > 0 ? c.H[i] : 9.6, c, i, water: { path: [nearestOnRing(wp), wp] } };
+    trip = null; renderDispatch(c, i, null); draw();
     loadGraph().then((g) => {
-      const tgt = nearestNode(g, he[0], he[1]), r = route(g, tgt);
+      if (vk !== vehicle || !sel || sel.c !== c || sel.i !== i) return;        // the choice changed while the streets loaded
+      const tgt = nearestNode(g, he[0], he[1], usableNodes(g, vk)), r = route(g, tgt, VEH[vk]);
       if (!r) { renderDispatch(c, i, false); return; }
       const path = r.path.map((v) => [g.xy[2 * v] + O[0], g.xy[2 * v + 1] + O[1]]);
       const times = [0]; let len = 0;
@@ -349,17 +414,20 @@
         pitch: tilted ? 58 : 0, bearing: map.getBearing(), duration: 1400, maxZoom: 16.8 });
     });
   }
+  window.btDispatch = (k, i) => chunks[k] && dispatch(chunks[k], i);   // open a building's dispatch by chunk and index
   function finish() { toast(null); draw(); }
   function renderDispatch(c, i, tr) {
     const el = $("#dispatch"); el.classList.remove("idle");
-    const band = c.band[i], chip = ["g", "a", "r"][band];
+    const v = V(c), band = v.band[i], chip = ["g", "a", "r"][band];
     const stName = tr && stations ? stations[tr.station].name : "…";
     el.innerHTML = `<h3>${t("dispatch")(num(c.ward[i]))}</h3>
       <div class="eta"><b id="eta">${tr === false ? "—" : num("0.0")}</b><span>${tr === false ? t("noRoute") : "/ " + (tr ? num((tr.total / 60).toFixed(1)) : "…") + " " + t("min")}</span></div>
       <div class="rows">
+        <div><span>${t("veh")}</span><b>${t("v" + vehicle)}</b></div>
         <div><span>${t("from")}</span><b>${stName}</b></div>
         <div><span>${t("route")}</span><b>${tr ? num((tr.len / 1000).toFixed(2)) + " " + t("km") : "…"}</b></div>
-        <div><span>${t("hose")}</span><b>${num(c.hose[i].toFixed(0))} ${t("m")}</b></div>
+        <div><span>${t("hose")}</span><b>${num(v.hose[i].toFixed(0))} ${t("m")}</b></div>
+        <div><span>${t("water")}</span><b>${t("wk" + c.wk[i])} · ${num(Math.round(c.wm[i]))} ${t("m")}</b></div>
         <div><span>${t("height")}</span><b>${c.H[i] > 0 ? num(Math.round(c.H[i])) + " " + t("m") : t("hUnknown")}</b></div>
       </div>
       <span class="chip ${chip}">${t("s" + band)}</span>`;
@@ -373,11 +441,13 @@
     if (w.length) showWard(w[0].properties.ward);
   });
   function showWard(w) {
-    const v = data.wards && data.wards[String(w)], el = $("#ward"); if (!v) { el.hidden = true; return; }
-    el.hidden = false;
-    el.innerHTML = `<h4>${t("ward")} ${num(w)}</h4><div class="rows">
-      <div><span>${t("wb")}</span><b>${fmt(v.buildings)}</b></div><div><span>${t("wl")}</span><b>${fmt(v.long_hose)}</b></div>
-      <div><span>${t("wf")}</span><b>${fmt(v.beyond)}</b></div><div><span>${t("wd")}</span><b>${num(v.drive_median_min)} ${t("min")}</b></div></div>`;
+    const v = data.veh && data.veh.vehicles[vehicle].wards[String(w)], wa = data.veh && data.veh.water.wards[String(w)], el = $("#ward");
+    if (!v) { el.hidden = true; return; }
+    el.hidden = false; el.dataset.w = w;
+    el.innerHTML = `<h4>${t("ward")} ${num(w)} · ${t("v" + vehicle)}</h4><div class="rows">
+      <div><span>${t("wb")}</span><b>${fmt(v[0])}</b></div><div><span>${t("wl")}</span><b>${fmt(v[1])}</b></div>
+      <div><span>${t("wf")}</span><b>${fmt(v[2])}</b></div><div><span>${t("wd")}</span><b>${num(v[3])} ${t("min")}</b></div>
+      <div><span>${t("wn")}</span><b>${fmt(wa[0])} ${t("m")}</b></div></div>`;
   }
 
 
@@ -429,6 +499,7 @@
     document.body.dataset.mode = mode;
     document.querySelectorAll("#mode button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === mode));
     document.querySelectorAll("#lens button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === lens));
+    document.querySelectorAll("#veh button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === vehicle));
     const hh = Math.floor(hour), mm = Math.round((hour - hh) * 60);
     $("#sunlabel").textContent = "☀ " + num(String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0"));
   }
@@ -436,6 +507,10 @@
     if (mode === b.dataset.v) return; mode = b.dataset.v; store.set("bt-mode", mode); syncControls();
     map.setStyle(STYLE[mode]); }));
   document.querySelectorAll("#lens button").forEach((b) => (b.onclick = () => { lens = b.dataset.v; store.set("bt-lens", lens); syncControls(); draw(); }));
+  document.querySelectorAll("#veh button").forEach((b) => (b.onclick = () => {
+    if (vehicle === b.dataset.v) return; vehicle = b.dataset.v; store.set("bt-veh", vehicle); render(); draw();
+    if (!$("#ward").hidden) showWard(+$("#ward").dataset.w);
+    if (sel && chunks[sel.c.k]) dispatch(sel.c, sel.i); }));
   $("#sun").oninput = (e) => { hour = +e.target.value; syncControls(); draw(); };
   $("#tilt").onclick = () => { tilted = !tilted; $("#tilt").classList.toggle("on", tilted); $("#tilt").setAttribute("aria-pressed", tilted);
     map.easeTo({ pitch: tilted ? 58 : 0, duration: 800 }); draw(); };
@@ -453,7 +528,10 @@
     $("#lang").textContent = lang === "bn" ? "EN" : "বাংলা";
     document.querySelectorAll("#nav button[data-a]").forEach((b) => { const l = t("nav")[b.dataset.a] + (b.dataset.k ? ` (${b.dataset.k})` : ""); b.title = l; b.setAttribute("aria-label", l); });
     syncControls();
-    const s = data.summary; if (!s) return;
+    const v = VEH[vehicle];
+    $("#l0").textContent = t("l0")(num(v.need.toFixed(1))); $("#l1").textContent = t("l1")(num(v.need.toFixed(1)), num(v.tight.toFixed(1)));
+    $("#vnote").textContent = t("vnote")(num(v.w.toFixed(1)), num(v.need.toFixed(1)), v.foot);
+    const s = data.veh ? data.veh.vehicles[vehicle] : data.summary; if (!s) return;
     $("#k1").textContent = fmt(s.buildings); $("#k2").textContent = fmt(s.roads_too_narrow); $("#k3").textContent = fmt(s.buildings_long_hose + s.buildings_beyond_long_hose);
     const tot = s.buildings_easy + s.buildings_long_hose + s.buildings_beyond_long_hose;
     $("#bands").innerHTML = [[s.buildings_easy, "var(--g)"], [s.buildings_long_hose, "var(--a)"], [s.buildings_beyond_long_hose, "var(--r)"]]
@@ -465,9 +543,9 @@
   }
 
   /* ---------- start ---------- */
-  Promise.all(["buildings.json", "fire_summary.json", "verify.json", "fire_wards.json", "fire_stations.geojson", "wards.geojson"].map(json))
-    .then(([idx, s, v, w, st, wg]) => {
-      Object.assign(data, { index: idx, summary: s, verify: v, wards: w });
+  Promise.all(["buildings.json", "fire_summary.json", "verify.json", "vehicles.json", "fire_stations.geojson", "wards.geojson"].map(json))
+    .then(([idx, s, v, vh, st, wg]) => {
+      Object.assign(data, { index: idx, summary: s, verify: v, veh: vh });
       stations = st.features.map((f) => ({ c: f.geometry.coordinates, name: f.properties.name }));
       stations.forEach((s) => { const el = document.createElement("div"); el.className = "stlabel"; el.textContent = s.name;
         new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -16] }).setLngLat(s.c).addTo(map); });

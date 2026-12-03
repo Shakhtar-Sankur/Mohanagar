@@ -1,4 +1,4 @@
-"""OpenStreetMap trees, parks, woods and water for Kolkata, for the 3D scene (geometry clipped to the city box)."""
+"""OpenStreetMap trees, parks, woods, water, fire hydrants and emergency water tanks for Kolkata (geometry clipped to the city box)."""
 import json, os, sys, time, urllib.parse, urllib.request
 API = "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
 S, W, N, E = 22.42, 88.23, 22.645, 88.47
@@ -8,6 +8,7 @@ Q = {
     "green.json": '(way["natural"~"^(wood|scrub)$"];rel["natural"~"^(wood|scrub)$"];way["landuse"~"^(forest|orchard)$"];rel["landuse"~"^(forest|orchard)$"];'
                   'way["leisure"~"^(park|garden)$"];rel["leisure"~"^(park|garden)$"];);',
     "water.json": '(way["natural"="water"];rel["natural"="water"];way["waterway"="riverbank"];rel["waterway"="riverbank"];);',
+    "hydrants.json": 'node["emergency"~"^(fire_hydrant|water_tank|suction_point)$"];',
 }
 for name, body in Q.items():
     path = os.path.join(OUT, name)

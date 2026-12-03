@@ -137,38 +137,21 @@ worst = sorted(wards.items(), key=lambda kv: -(kv[1]["beyond"] + kv[1]["long_hos
 for w, v in worst: print("ward", w, v)
 
 # ---------- exports for the 3D viewer ----------
-# 1. the drivable street graph (too-narrow lanes already removed), for routing a fire engine live in the browser
+# (the street graph for live routing is written by vehicles.py, with every vehicle's streets)
 import struct
 WEB = os.path.join(ROOT, "docs", "data"); os.makedirs(WEB, exist_ok=True)
-used = np.flatnonzero(ok)
-remap = -np.ones(len(nodes), np.int64); remap[used] = np.arange(len(used))
-lon, lat = TO_LL.transform(node_xy[used, 0], node_xy[used, 1])
 O = (88.24, 22.42)                                        # offsets from here keep float32 at centimetre precision
-src_l, dst_l, tt_l = [], [], []
-for a_, nb in adj.items():
-    for b_, t in nb:
-        if remap[a_] >= 0 and remap[b_] >= 0: src_l.append(remap[a_]); dst_l.append(remap[b_]); tt_l.append(t)
-src_a, dst_a, tt_a = np.array(src_l), np.array(dst_l, np.uint32), np.array(tt_l, np.float32)
-order_ = np.argsort(src_a, kind="stable")
-start_ = np.zeros(len(used) + 1, np.uint32); start_[1:] = np.cumsum(np.bincount(src_a, minlength=len(used)))
-st_nodes = []
-for s in stations:
-    _, j_ = kd_nodes.query(s["xy"]); st_nodes.append(int(remap[node_ids[j_]]))
-with open(os.path.join(WEB, "graph.bin"), "wb") as fh:
-    fh.write(struct.pack("<4I", len(used), len(dst_a), len(st_nodes), 0))
-    fh.write(np.column_stack([np.asarray(lon) - O[0], np.asarray(lat) - O[1]]).astype(np.float32).tobytes())
-    fh.write(start_.tobytes()); fh.write(dst_a[order_].tobytes()); fh.write(tt_a[order_].tobytes())
-    fh.write(np.array(st_nodes, np.uint32).tobytes())
 
-# 2. buildings in 16 binary chunks: outer ring (offsets), height, risk band, hose, drive, station, ward, hose end point
+# buildings in 16 binary chunks: outer ring (offsets), height, risk band, hose, drive, station, ward, hose end point
 hx, hy = TO_LL.transform(px[at], py[at])
 ids = [i for i, b in enumerate(blds) if b["ward"] >= 0]
 cx_, cy_ = cent[ids, 0], cent[ids, 1]
 gx_ = np.clip(((cx_ - cx_.min()) / (np.ptp(cx_) + 1) * 4).astype(int), 0, 3); gy_ = np.clip(((cy_ - cy_.min()) / (np.ptp(cy_) + 1) * 4).astype(int), 0, 3)
-index = []
+index = []; chunk_sel = {}
 for c in range(16):
     sel = [ids[k] for k in np.flatnonzero(gx_ + 4 * gy_ == c)]
     if not sel: continue
+    chunk_sel[f"c{c:02d}"] = np.array(sel)
     rings_, starts_ = [], [0]
     for i in sel:
         r = np.asarray(blds[i]["xy"][0])
@@ -188,12 +171,13 @@ for c in range(16):
     lo_b, la_b = TO_LL.transform([cx_[gx_ + 4 * gy_ == c].min() - 200, cx_[gx_ + 4 * gy_ == c].max() + 200], [cy_[gx_ + 4 * gy_ == c].min() - 200, cy_[gx_ + 4 * gy_ == c].max() + 200])
     index.append({"file": fname, "n": len(sel), "bbox": [round(lo_b[0], 5), round(la_b[0], 5), round(lo_b[1], 5), round(la_b[1], 5)]})
 json.dump({"origin": O, "chunks": index}, open(os.path.join(WEB, "buildings.json"), "w"), indent=1)
-print("graph nodes", len(used), "edges", len(dst_a), "| chunks", len(index), "buildings", sum(c["n"] for c in index))
+np.savez(os.path.join(MODEL, "chunks.npz"), **chunk_sel)   # which buildings are in which chunk, in order (used by vehicles.py)
+print("chunks", len(index), "buildings", sum(c["n"] for c in index))
 
 # compress the viewer files; the browser unpacks them with DecompressionStream
 import gzip, shutil
 json.dump({"type": "FeatureCollection", "features": lanes}, open(os.path.join(WEB, "lanes.geojson"), "w"), separators=(",", ":"))
-for f in ["graph.bin", "lanes.geojson"] + [c["file"] for c in index]:
+for f in ["lanes.geojson"] + [c["file"] for c in index]:
     pth = os.path.join(WEB, f)
     with open(pth, "rb") as a, gzip.GzipFile(pth + ".gz", "wb", compresslevel=9, mtime=0) as b: shutil.copyfileobj(a, b)
     os.remove(pth)

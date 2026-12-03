@@ -88,3 +88,8 @@ body[data-mode="night"] .sun{display:none}
   .nav{right:8px;bottom:calc(46vh + 78px);padding:6px;gap:5px}
   .pad{grid-template-columns:repeat(3,32px);gap:4px} .nav button{width:32px;height:32px}
 }
+
+.veh{margin:10px 0 4px}
+.veh button{flex:1;padding:7px 6px}
+.vnote{margin:0 0 10px;font-size:12px;color:var(--muted)}
+.legend i.w{background:#46aaff;border-radius:50%}

@@ -32,10 +32,12 @@
   <button id="grip" class="grip" aria-label="Show or hide the panel"></button>
   <p class="eyebrow" data-t="eyebrow">Module 1 · Fire Reach</p>
   <h2 data-t="title">Can a fire engine reach every building?</h2>
+  <div class="seg veh" id="veh" role="group" aria-label="Vehicle"><button data-v="engine" data-t="vengine">Fire engine</button><button data-v="tender" data-t="vtender">Small tender</button><button data-v="bike" data-t="vbike">Fire bike</button></div>
+  <p class="vnote" id="vnote"></p>
 
   <section id="dispatch" class="dispatch idle">
     <div class="pulse"></div>
-    <p data-t="idle">Tap any building. The nearest fire engine is dispatched along the real streets, avoiding lanes too narrow for it.</p>
+    <p data-t="idle">Choose a vehicle, then tap any building. The nearest station sends it along the real streets, avoiding lanes too narrow for it.</p>
   </section>
 
   <div class="kpis">
@@ -45,11 +47,12 @@
   </div>
   <div class="bands" id="bands"></div>
   <ul class="legend">
-    <li><i class="g"></i><span data-t="b0">Within 30 m of a lane an engine can drive</span></li>
+    <li><i class="g"></i><span data-t="b0">Within 30 m of where the vehicle can reach</span></li>
     <li><i class="a"></i><span data-t="b1">30–90 m: long hose run</span></li>
     <li><i class="r"></i><span data-t="b2">Beyond 90 m</span></li>
-    <li><b class="ln r"></b><span data-t="l0">Lane under 3 m clear: no engine</span></li>
-    <li><b class="ln a"></b><span data-t="l1">Tight lane, 3–3.5 m</span></li>
+    <li><b class="ln r"></b><span id="l0">Lane under 3.0 m clear: this vehicle cannot pass</span></li>
+    <li><b class="ln a"></b><span id="l1">Tight lane, 3.0–3.5 m</span></li>
+    <li><i class="w"></i><span data-t="water">Nearest water</span></li>
   </ul>
   <div id="ward" class="ward" hidden></div>
 
@@ -58,6 +61,8 @@
     <p id="verify"></p>
     <p data-t="lim1">Only 7 fire stations are on the open map; the city has more, so drive times are upper limits.</p>
     <p data-t="lim2">Buildings missing from the open map make lanes look wider. Parked vehicles, stalls, balconies and wires are not measured. Real heights are mapped for 1,052 buildings; the rest are drawn as 3 floors. Windows are a visual effect, not mapped. Trees: 629 stand where OpenStreetMap maps them; the others are spread evenly through mapped woods and parks to show green areas.</p>
+    <p data-t="lim4"></p>
+    <p data-t="lim5"></p>
     <p data-t="lim3">For planning and preparation only. Not a safety certificate for any building or lane.</p>
     <p class="src" data-t="data">© OpenStreetMap contributors (ODbL), 2 Dec 2026 · Wards: DataMeet (CC BY-SA) · Basemap: OpenFreeMap</p>
   </details>

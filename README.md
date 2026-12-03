@@ -21,6 +21,19 @@ Almost no lane in Kolkata has its width recorded on any open map (269 of 74,015)
 | Buildings more than 30 m of hose from a lane an engine can drive | **12,699** |
 | Buildings more than 90 m away | **242** |
 
+**Three vehicles.** The same model, run for a standard engine, a small tender and a fire bike:
+
+| | Fire engine | Small tender | Fire bike |
+|---|---|---|---|
+| Width (typical) / clear lane needed | 2.5 m / 3.0 m | 2.0 m / 2.5 m | 0.9 m / 1.5 m (also footpaths) |
+| Lanes too narrow for it | 2,536 | 1,466 | 241 |
+| Buildings more than 30 m of hose away | 12,699 | 8,535 | 5,866 |
+| Buildings more than 90 m away | 242 | 141 | 96 |
+
+**Nearest water.** For every building, the closest mapped pond, lake, tank, river or canal, or mapped fire hydrant
+or emergency water tank: half of all buildings are within **178 m** of one, 9 in 10 within 494 m.
+Only 12 hydrants and 3 water tanks are on the open map for this area.
+
 ### How it works
 
 1. **City model** (`tools/fetch_osm.py`, `tools/build_model.py`): full-detail OpenStreetMap buildings, roads and fire
@@ -32,10 +45,14 @@ Almost no lane in Kolkata has its width recorded on any open map (269 of 74,015)
 3. **Fire Reach** (`tools/fire_reach.py`): roads too narrow for a fire engine are removed from the street graph;
    drive times run from every mapped fire station; every building gets the hose run from the nearest point a fire
    engine can reach.
-4. **Viewer** (`docs/`): deck.gl (WebGL2) over MapLibre GL.
+4. **Vehicles and water** (`tools/vehicles.py`): the same for the small tender and the fire bike, on one street graph
+   that keeps each segment's clear width; the standard engine is computed again here and must match step 3 exactly
+   (it does: 201,660 / 12,457 / 242 buildings, 2,536 narrow lanes). Then the nearest water source for every building.
+5. **Viewer** (`docs/`): deck.gl (WebGL2) over MapLibre GL.
    * every building in 3D with **real sun shadows** for any hour of the day over Kolkata;
-   * **live dispatch**: tap a building and the nearest fire engine drives there along the real streets, routed in
-     the browser (Dijkstra on 440,691 street points) around the lanes too narrow for it, with the hose run to the door;
+   * **live dispatch**: choose a vehicle, tap a building, and it drives there from the nearest station along the real
+     streets, routed in the browser (Dijkstra on 457,038 street points) around the lanes too narrow for that vehicle,
+     with the hose run to the door and a line to the nearest water;
    * move freely in every direction: forward, back and sideways, turn, tilt, rise and drop, from the on-screen pad
      or the keyboard (W A S D move, Q E turn, R F tilt, Z X up and down), and an orbit around any view;
    * a skyline view, tilting up to 85 degrees;
@@ -53,12 +70,15 @@ by name (`model/verify.json`).
 Agreement is measured across the wall, because a ray almost parallel to a wall moves a long way along it for a
 sub-millimetre change. Both use the same written rule: a ray passing within 2 mm of a wall's end touches it.
 
-### Assumptions (all in `tools/fire_reach.py`)
+### Assumptions (in `tools/fire_reach.py` and `tools/vehicles.py`)
 
 * A standard fire engine is 2.5 m wide and needs 3.0 m of clear width; 3.0 to 3.5 m is "tight".
+  A small tender, about 2.0 m wide, needs 2.5 m (tight below 3.0 m); a fire bike needs 1.5 m (tight below 2.0 m) and
+  may also use footways and paths at 8 km/h. These are typical widths, not a particular model (`tools/vehicles.py`).
 * A lane is marked too narrow only where two measuring points in a row (4 m) are narrow.
 * Speeds by road type, 8 to 35 km/h; one-way rules are not applied to fire engines.
 * Hose bands: within 30 m, 30 to 90 m, beyond 90 m.
+* Water distance is a straight line from the building's walls; whether a pump can draw from that water is not checked.
 
 ### What it cannot see
 
@@ -75,7 +95,9 @@ python3 tools/build_model.py          # city model into model/
 cargo build --release --manifest-path engine/Cargo.toml
 python3 tools/clearance.py            # GPU clear width + exact check
 python3 tools/fire_reach.py           # Fire Reach into data/, viewer files into docs/data/
-python3 tools/fetch_green.py && python3 tools/build_scene.py   # trees and water for the scene
+cp data/fire_summary.json data/fire_wards.json data/fire_stations.geojson docs/data/
+python3 tools/fetch_green.py && python3 tools/build_scene.py   # trees, water and hydrants; the 3D scene
+python3 tools/vehicles.py             # three vehicles, nearest water, the street graph for the viewer
 ```
 
 ## Next modules
