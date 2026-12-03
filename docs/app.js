@@ -29,7 +29,7 @@
       verify: (v) => `Every lane is measured by 4.5 million GPU rays between the mapped walls. ${v.n} rays picked at random were measured again with exact double-precision maths: all ${v.n} agree, the largest wall-position difference ${v.mm} mm.`,
       dispatch: (w) => `Dispatch · Ward ${w}`, min: "min", from: "From", route: "Route", hose: "Hose to the door", height: "Height", m: "m", km: "km",
       hUnknown: "not mapped (3 floors shown)", s0: "Engine reaches within 30 m", s1: "Long hose run needed", s2: "Beyond 90 m of hose", noRoute: "No drivable route found",
-      loading: "Loading the street network…", keys: "W A S D move · Q E turn · R F tilt · Z X up/down",
+      loading: "Loading the street network…", skyline: "Skyline", keys: "W A S D move · Q E turn · R F tilt · Z X up/down",
       nav: { fwd: "Forward", back: "Back", left: "Left", right: "Right", turnL: "Turn left", turnR: "Turn right", tiltU: "Look up", tiltD: "Look down", up: "Rise", down: "Drop", orbit: "Orbit around", north: "Face north" }, ward: "Ward", wb: "buildings", wl: "need 30–90 m of hose", wf: "beyond 90 m", wd: "typical drive", lane: "Lane", clear: "clear" },
     bn: { brand: "মহানগর", sub: "উন্মুক্ত ডিজিটাল টুইন · কলকাতা", m1: "দমকলের নাগাল", m2: "পুজোর ভিড়", m3: "বন্যা ও জলোচ্ছ্বাস", m4: "মাটির নড়াচড়া", soon: "শীঘ্রই",
       eyebrow: "মডিউল ১ · দমকলের নাগাল", title: "দমকলের গাড়ি কি প্রতিটি বাড়িতে পৌঁছোতে পারে?",
@@ -44,7 +44,7 @@
       verify: (v) => `মানচিত্রের দেওয়ালের মাঝে ৪৫ লক্ষ জিপিইউ রশ্মি দিয়ে প্রতিটি গলি মাপা হয়েছে। এলোমেলোভাবে বাছা ${v.n}টি রশ্মি আবার নিখুঁত ডাবল-প্রিসিশন গণিতে মাপা হয়েছে: ${v.n}টিই মিলেছে, দেওয়ালের অবস্থানে সবচেয়ে বড় পার্থক্য ${v.mm} মিলিমিটার।`,
       dispatch: (w) => `রওনা · ওয়ার্ড ${w}`, min: "মিনিট", from: "যেখান থেকে", route: "পথ", hose: "দরজা পর্যন্ত হোস", height: "উচ্চতা", m: "মিটার", km: "কিমি",
       hUnknown: "মানচিত্রে নেই (৩ তলা দেখানো)", s0: "৩০ মিটারের মধ্যে গাড়ি পৌঁছোয়", s1: "লম্বা হোস লাগবে", s2: "৯০ মিটারের বেশি হোস", noRoute: "গাড়ি চলার পথ পাওয়া যায়নি",
-      loading: "রাস্তার জাল লোড হচ্ছে…", keys: "W A S D চলা · Q E ঘোরা · R F কাত · Z X ওঠা/নামা",
+      loading: "রাস্তার জাল লোড হচ্ছে…", skyline: "আকাশরেখা", keys: "W A S D চলা · Q E ঘোরা · R F কাত · Z X ওঠা/নামা",
       nav: { fwd: "সামনে", back: "পিছনে", left: "বাঁয়ে", right: "ডাইনে", turnL: "বাঁদিকে ঘোরা", turnR: "ডানদিকে ঘোরা", tiltU: "উপরে তাকানো", tiltD: "নিচে তাকানো", up: "উপরে ওঠা", down: "নিচে নামা", orbit: "চারপাশে ঘোরা", north: "উত্তর দিকে মুখ" }, ward: "ওয়ার্ড", wb: "বাড়ি", wl: "৩০–৯০ মিটার হোস লাগবে", wf: "৯০ মিটারের বেশি", wd: "সাধারণ সময়", lane: "গলি", clear: "ফাঁকা" },
   };
   const t = (k) => T[lang][k];
@@ -62,7 +62,7 @@
   /* ---------- map + deck ---------- */
   const linked = /view=/.test(location.hash);   // checked before the map writes its own view into the address
   const map = new maplibregl.Map({ container: "map", style: STYLE[mode], center: [88.355, 22.565], zoom: 12.2, pitch: 35, bearing: -12,
-    maxPitch: 75, maxBounds: [[87.9, 22.2], [88.8, 22.9]], attributionControl: { compact: true }, hash: "view" });
+    maxPitch: 85, maxBounds: [[87.9, 22.2], [88.8, 22.9]], attributionControl: { compact: true }, hash: "view" });
   window.btMap = map;
   map.keyboard.disable();   // the movement controls below handle the keyboard
   const overlay = new MapboxOverlay({ interleaved: false, layers: [], pickingRadius: 4,
@@ -319,7 +319,7 @@
     const cam = { bearing: map.getBearing(), pitch: map.getPitch(), zoom: map.getZoom() };
     if (held.has("turnL")) cam.bearing -= 70 * dt; if (held.has("turnR")) cam.bearing += 70 * dt;
     if (orbiting) cam.bearing += 9 * dt;
-    if (held.has("tiltU")) cam.pitch = Math.min(75, cam.pitch + 45 * dt); if (held.has("tiltD")) cam.pitch = Math.max(0, cam.pitch - 45 * dt);
+    if (held.has("tiltU")) cam.pitch = Math.min(85, cam.pitch + 45 * dt); if (held.has("tiltD")) cam.pitch = Math.max(0, cam.pitch - 45 * dt);
     if (held.has("up")) cam.zoom -= 1.3 * dt; if (held.has("down")) cam.zoom += 1.3 * dt;
     if (dx || dy) map.panBy([dx, dy], { duration: 0 });
     map.jumpTo(cam);
@@ -361,6 +361,11 @@
   $("#sun").oninput = (e) => { hour = +e.target.value; syncControls(); draw(); };
   $("#tilt").onclick = () => { tilted = !tilted; $("#tilt").classList.toggle("on", tilted); $("#tilt").setAttribute("aria-pressed", tilted);
     map.easeTo({ pitch: tilted ? 58 : 0, duration: 800 }); draw(); };
+  // skyline: drop to street height and look across the city to the horizon
+  $("#skyline").onclick = () => {
+    if (!tilted) { tilted = true; $("#tilt").classList.add("on"); $("#tilt").setAttribute("aria-pressed", true); draw(); }
+    map.easeTo({ pitch: 84, zoom: Math.max(map.getZoom(), 16.6), duration: 1600 });
+  };
   $("#lang").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("bt-lang", lang); render(); };
   $("#grip").onclick = () => $("#panel").classList.toggle("min");
 
