@@ -36,6 +36,8 @@ Almost no lane in Kolkata has its width recorded on any open map (269 of 74,015)
    * every building in 3D with **real sun shadows** for any hour of the day over Kolkata;
    * **live dispatch**: tap a building and the nearest fire engine drives there along the real streets, routed in
      the browser (Dijkstra on 440,781 street points) around the lanes too narrow for it, with the hose run to the door;
+   * move freely in every direction: forward, back and sideways, turn, tilt, rise and drop, from the on-screen pad
+     or the keyboard (W A S D move, Q E turn, R F tilt, Z X up and down), and an orbit around any view;
    * Day and Night, Realistic and Risk lenses, English and Bengali, shareable camera links.
 
 ### How it is checked

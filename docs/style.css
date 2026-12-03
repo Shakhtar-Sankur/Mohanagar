@@ -60,8 +60,18 @@ i.g{background:var(--g)} i.a{background:var(--a)} i.r{background:var(--r)}
 .sun input{width:130px;accent-color:#ffb547}
 body[data-mode="night"] .sun{display:none}
 .stlabel{font:600 11.5px var(--head);color:#fff;background:rgba(13,17,23,.78);border:1px solid rgba(255,106,61,.6);padding:2px 8px;border-radius:99px;white-space:nowrap;pointer-events:none}
+.nav{position:fixed;right:14px;bottom:84px;padding:8px;z-index:6;display:grid;grid-template-columns:auto auto;gap:8px;align-items:start}
+.pad{display:grid;grid-template-columns:repeat(3,36px);gap:5px}
+.tiltc{display:flex;flex-direction:column;gap:5px}
+.nav button{width:36px;height:36px;border:0;border-radius:10px;background:rgba(255,255,255,.07);color:#eef2f6;cursor:pointer;display:grid;place-items:center;touch-action:none;-webkit-user-select:none;user-select:none;font:700 13px var(--head)}
+.nav button svg{width:19px;height:19px;fill:currentColor;stroke:currentColor;stroke-width:0;stroke-linejoin:round}
+.nav button[data-a^="turn"] svg,.nav button[data-a="orbit"] svg,.nav button[data-a^="tilt"] svg{fill:none;stroke-width:2.2;stroke-linecap:round}
+.nav button:hover{background:rgba(255,255,255,.14)} .nav button.on,.nav button:active{background:var(--fire);color:#fff}
+.nav .orb[aria-pressed="true"]{background:var(--fire);color:#fff}
+.keys{grid-column:1/-1;max-width:166px;justify-self:center;margin:0;text-align:center;font-size:10.5px;line-height:1.35;color:var(--muted)}
+@media (hover:none){.keys{display:none}}
 .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);padding:9px 16px;border-radius:99px;background:var(--glass);border:1px solid var(--line);z-index:9;font:600 13px var(--head)}
-.maplibregl-ctrl-bottom-right{bottom:70px}
+.maplibregl-ctrl-bottom-right{bottom:0}
 .maplibregl-ctrl-attrib{font-size:10.5px}
 @media (max-width:1320px) and (min-width:861px){.modules{left:326px;transform:none}}
 @media (max-width:860px){
@@ -75,4 +85,6 @@ body[data-mode="night"] .sun{display:none}
   .seg button,.btn{padding:6px 9px;font-size:12px}
   .sun{padding:0 4px;font-size:12px} .sun input{width:74px}
   .maplibregl-ctrl-bottom-right{display:none}
+  .nav{right:8px;bottom:calc(46vh + 78px);padding:6px;gap:5px}
+  .pad{grid-template-columns:repeat(3,32px);gap:4px} .nav button{width:32px;height:32px}
 }

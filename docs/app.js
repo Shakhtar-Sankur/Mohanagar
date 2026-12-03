@@ -29,7 +29,8 @@
       verify: (v) => `Every lane is measured by 4.5 million GPU rays between the mapped walls. ${v.n} rays picked at random were measured again with exact double-precision maths: all ${v.n} agree, the largest wall-position difference ${v.mm} mm.`,
       dispatch: (w) => `Dispatch · Ward ${w}`, min: "min", from: "From", route: "Route", hose: "Hose to the door", height: "Height", m: "m", km: "km",
       hUnknown: "not mapped (3 floors shown)", s0: "Engine reaches within 30 m", s1: "Long hose run needed", s2: "Beyond 90 m of hose", noRoute: "No drivable route found",
-      loading: "Loading the street network…", ward: "Ward", wb: "buildings", wl: "need 30–90 m of hose", wf: "beyond 90 m", wd: "typical drive", lane: "Lane", clear: "clear" },
+      loading: "Loading the street network…", keys: "W A S D move · Q E turn · R F tilt · Z X up/down",
+      nav: { fwd: "Forward", back: "Back", left: "Left", right: "Right", turnL: "Turn left", turnR: "Turn right", tiltU: "Look up", tiltD: "Look down", up: "Rise", down: "Drop", orbit: "Orbit around", north: "Face north" }, ward: "Ward", wb: "buildings", wl: "need 30–90 m of hose", wf: "beyond 90 m", wd: "typical drive", lane: "Lane", clear: "clear" },
     bn: { brand: "মহানগর", sub: "উন্মুক্ত ডিজিটাল টুইন · কলকাতা", m1: "দমকলের নাগাল", m2: "পুজোর ভিড়", m3: "বন্যা ও জলোচ্ছ্বাস", m4: "মাটির নড়াচড়া", soon: "শীঘ্রই",
       eyebrow: "মডিউল ১ · দমকলের নাগাল", title: "দমকলের গাড়ি কি প্রতিটি বাড়িতে পৌঁছোতে পারে?",
       idle: "যে কোনও বাড়িতে ট্যাপ করুন। নিকটতম দমকলের গাড়ি আসল রাস্তা ধরে রওনা দেবে, খুব সরু গলি এড়িয়ে।",
@@ -43,7 +44,8 @@
       verify: (v) => `মানচিত্রের দেওয়ালের মাঝে ৪৫ লক্ষ জিপিইউ রশ্মি দিয়ে প্রতিটি গলি মাপা হয়েছে। এলোমেলোভাবে বাছা ${v.n}টি রশ্মি আবার নিখুঁত ডাবল-প্রিসিশন গণিতে মাপা হয়েছে: ${v.n}টিই মিলেছে, দেওয়ালের অবস্থানে সবচেয়ে বড় পার্থক্য ${v.mm} মিলিমিটার।`,
       dispatch: (w) => `রওনা · ওয়ার্ড ${w}`, min: "মিনিট", from: "যেখান থেকে", route: "পথ", hose: "দরজা পর্যন্ত হোস", height: "উচ্চতা", m: "মিটার", km: "কিমি",
       hUnknown: "মানচিত্রে নেই (৩ তলা দেখানো)", s0: "৩০ মিটারের মধ্যে গাড়ি পৌঁছোয়", s1: "লম্বা হোস লাগবে", s2: "৯০ মিটারের বেশি হোস", noRoute: "গাড়ি চলার পথ পাওয়া যায়নি",
-      loading: "রাস্তার জাল লোড হচ্ছে…", ward: "ওয়ার্ড", wb: "বাড়ি", wl: "৩০–৯০ মিটার হোস লাগবে", wf: "৯০ মিটারের বেশি", wd: "সাধারণ সময়", lane: "গলি", clear: "ফাঁকা" },
+      loading: "রাস্তার জাল লোড হচ্ছে…", keys: "W A S D চলা · Q E ঘোরা · R F কাত · Z X ওঠা/নামা",
+      nav: { fwd: "সামনে", back: "পিছনে", left: "বাঁয়ে", right: "ডাইনে", turnL: "বাঁদিকে ঘোরা", turnR: "ডানদিকে ঘোরা", tiltU: "উপরে তাকানো", tiltD: "নিচে তাকানো", up: "উপরে ওঠা", down: "নিচে নামা", orbit: "চারপাশে ঘোরা", north: "উত্তর দিকে মুখ" }, ward: "ওয়ার্ড", wb: "বাড়ি", wl: "৩০–৯০ মিটার হোস লাগবে", wf: "৯০ মিটারের বেশি", wd: "সাধারণ সময়", lane: "গলি", clear: "ফাঁকা" },
   };
   const t = (k) => T[lang][k];
 
@@ -58,11 +60,11 @@
   const json = (f) => fetch("data/" + f).then((r) => r.json());
 
   /* ---------- map + deck ---------- */
+  const linked = /view=/.test(location.hash);   // checked before the map writes its own view into the address
   const map = new maplibregl.Map({ container: "map", style: STYLE[mode], center: [88.355, 22.565], zoom: 12.2, pitch: 35, bearing: -12,
     maxPitch: 75, maxBounds: [[87.9, 22.2], [88.8, 22.9]], attributionControl: { compact: true }, hash: "view" });
-  const linked = /view=/.test(location.hash);
   window.btMap = map;
-  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+  map.keyboard.disable();   // the movement controls below handle the keyboard
   const overlay = new MapboxOverlay({ interleaved: false, layers: [], pickingRadius: 4,
     getTooltip: ({ layer, object }) => layer && layer.id === "lanes" && object ? `${object.name || t("lane")} · ${num(object.w)} ${t("m")} ${t("clear")}` : null });
   map.addControl(overlay);
@@ -300,6 +302,49 @@
       <div><span>${t("wf")}</span><b>${fmt(v.beyond)}</b></div><div><span>${t("wd")}</span><b>${num(v.drive_median_min)} ${t("min")}</b></div></div>`;
   }
 
+
+  /* ---------- free movement: forward, back, sideways, turn, tilt, up and down ---------- */
+  const held = new Set();
+  const KEYS = { w: "fwd", arrowup: "fwd", s: "back", arrowdown: "back", a: "left", arrowleft: "left", d: "right", arrowright: "right",
+                 q: "turnL", e: "turnR", r: "tiltU", f: "tiltD", z: "down", x: "up", "+": "down", "=": "down", "-": "up", "_": "up" };
+  let orbiting = false, last = 0, moving = false;
+  function setOrbit(on) { orbiting = on; const b = document.querySelector('#nav [data-a="orbit"]'); b.setAttribute("aria-pressed", on); if (on) kick(); }
+  function step(now) {
+    const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
+    if (!held.size && !orbiting) { moving = false; last = 0; return; }
+    const px = 520 * dt;                                          // screen pixels a second: the same feel at every zoom
+    let dx = 0, dy = 0;
+    if (held.has("fwd")) dy -= px; if (held.has("back")) dy += px;
+    if (held.has("left")) dx -= px; if (held.has("right")) dx += px;
+    const cam = { bearing: map.getBearing(), pitch: map.getPitch(), zoom: map.getZoom() };
+    if (held.has("turnL")) cam.bearing -= 70 * dt; if (held.has("turnR")) cam.bearing += 70 * dt;
+    if (orbiting) cam.bearing += 9 * dt;
+    if (held.has("tiltU")) cam.pitch = Math.min(75, cam.pitch + 45 * dt); if (held.has("tiltD")) cam.pitch = Math.max(0, cam.pitch - 45 * dt);
+    if (held.has("up")) cam.zoom -= 1.3 * dt; if (held.has("down")) cam.zoom += 1.3 * dt;
+    if (dx || dy) map.panBy([dx, dy], { duration: 0 });
+    map.jumpTo(cam);
+    requestAnimationFrame(step);
+  }
+  function kick() { if (!moving) { moving = true; requestAnimationFrame(step); } }
+  document.querySelectorAll("#nav button[data-a]").forEach((b) => {
+    const a = b.dataset.a;
+    if (a === "orbit") { b.onclick = () => setOrbit(!orbiting); return; }
+    if (a === "north") { b.onclick = () => map.easeTo({ bearing: 0, duration: 700 }); return; }
+    const start = (e) => { e.preventDefault(); held.add(a); b.classList.add("on"); try { b.setPointerCapture(e.pointerId); } catch {} kick(); };
+    const stop = () => { held.delete(a); b.classList.remove("on"); };
+    b.addEventListener("pointerdown", start); ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => b.addEventListener(ev, stop));
+  });
+  addEventListener("keydown", (e) => {
+    if (e.target.closest && e.target.closest("input, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+    const a = KEYS[e.key.toLowerCase()]; if (!a) return;
+    e.preventDefault(); held.add(a); const b = document.querySelector(`#nav [data-a="${a}"]`); if (b) b.classList.add("on"); kick();
+  });
+  addEventListener("keyup", (e) => { const a = KEYS[e.key.toLowerCase()]; if (!a) return; held.delete(a); const b = document.querySelector(`#nav [data-a="${a}"]`); if (b) b.classList.remove("on"); });
+  addEventListener("blur", () => { held.clear(); document.querySelectorAll("#nav .on").forEach((b) => b.classList.remove("on")); });
+  // any hand on the map stops the orbit
+  ["mousedown", "touchstart", "wheel"].forEach((ev) => map.getCanvasContainer().addEventListener(ev, () => orbiting && setOrbit(false), { passive: true }));
+  window.btMove = { held, kick, setOrbit };
+
   /* ---------- controls ---------- */
   function toast(msg) { const el = $("#toast"); el.hidden = !msg; if (msg) el.textContent = msg; }
   function syncControls() {
@@ -323,6 +368,7 @@
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-t]").forEach((el) => { const v = t(el.dataset.t); if (typeof v === "string") el.textContent = v; });
     $("#lang").textContent = lang === "bn" ? "EN" : "বাংলা";
+    document.querySelectorAll("#nav button[data-a]").forEach((b) => { const l = t("nav")[b.dataset.a] + (b.dataset.k ? ` (${b.dataset.k})` : ""); b.title = l; b.setAttribute("aria-label", l); });
     syncControls();
     const s = data.summary; if (!s) return;
     $("#k1").textContent = fmt(s.buildings); $("#k2").textContent = fmt(s.roads_too_narrow); $("#k3").textContent = fmt(s.buildings_long_hose + s.buildings_beyond_long_hose);

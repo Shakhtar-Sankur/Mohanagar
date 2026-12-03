@@ -70,6 +70,25 @@
   <button id="tilt" class="btn on" aria-pressed="true">3D</button>
   <button id="lang" class="btn">বাংলা</button>
 </div>
+<div id="nav" class="nav glass" role="group" aria-label="Move around the city">
+  <div class="pad">
+    <button data-a="turnL" data-k="Q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4V2M4.5 7A8 8 0 1 1 4 13"/></svg></button>
+    <button data-a="fwd" data-k="W"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l-6 7h4v7h4v-7h4z"/></svg></button>
+    <button data-a="turnR" data-k="E"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 7h5V2M19.5 7A8 8 0 1 0 20 13"/></svg></button>
+    <button data-a="left" data-k="A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-6v4h7v4h-7v4z"/></svg></button>
+    <button data-a="orbit" class="orb" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0M3 12a9 4 0 1 0 18 0a9 4 0 1 0-18 0"/></svg></button>
+    <button data-a="right" data-k="D"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12l-7-6v4H5v4h7v4z"/></svg></button>
+    <button data-a="up" data-k="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l-5 5h3v5h4V8h3zM5 19h14v2H5z"/></svg></button>
+    <button data-a="back" data-k="S"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19l-6-7h4V5h4v7h4z"/></svg></button>
+    <button data-a="down" data-k="Z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15l-5-5h3V5h4v5h3zM5 19h14v2H5z"/></svg></button>
+  </div>
+  <div class="tiltc">
+    <button data-a="tiltU" data-k="R"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button data-a="north" class="north">N</button>
+    <button data-a="tiltD" data-k="F"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  </div>
+  <p class="keys" data-t="keys">W A S D move · Q E turn · R F tilt · Z X up/down</p>
+</div>
 <div id="toast" class="toast" hidden></div>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
