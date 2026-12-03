@@ -78,7 +78,7 @@
       l0: (n) => `Lane under ${n} m clear: this vehicle cannot pass`, l1: (a, b) => `Tight lane, ${a}–${b} m`,
       veh: "Vehicle", vengine: "Fire engine", vtender: "Small tender", vbike: "Fire bike",
       vnote: (w, n, foot) => `About ${w} m wide · needs ${n} m of clear lane` + (foot ? " · may also use footpaths" : ""),
-      water: "Nearest water", wk1: "pond or lake", wk2: "river or canal", wk3: "fire hydrant", wk4: "water tank", wn: "typical distance to water",
+      water: "Nearest water", wk1: "pond or lake", wk2: "river or canal", wk3: "fire hydrant", wk4: "water tank", wn: "typical distance to water", wmap: "Ward details on the Kolkata Ward Map",
       lim4: "Vehicle widths are typical values, not a particular model: a standard engine about 2.5 m wide needs 3.0 m of clear lane, a small tender about 2.0 m wide needs 2.5 m, and a fire bike needs 1.5 m and may also use footpaths at 8 km/h. Road speeds are the same for all three.",
       lim5: "Water: the nearest mapped pond, lake, tank, river or canal, or one of the 12 fire hydrants and 3 water tanks on the open map for this area, measured in a straight line from the walls. Whether a pump can draw from it is not checked.",
       method: "Method, checks and limits", day: "Day", night: "Night", real: "Realistic", risk: "Risk",
@@ -99,7 +99,7 @@
       l0: (n) => `${n} মিটারের কম ফাঁকা গলি: এই গাড়ি ঢুকবে না`, l1: (a, b) => `আঁটসাঁট গলি, ${a}–${b} মিটার`,
       veh: "গাড়ি", vengine: "দমকলের গাড়ি", vtender: "ছোট টেন্ডার", vbike: "ফায়ার বাইক",
       vnote: (w, n, foot) => `প্রায় ${w} মিটার চওড়া · ${n} মিটার ফাঁকা গলি লাগে` + (foot ? " · ফুটপাথেও চলতে পারে" : ""),
-      water: "নিকটতম জল", wk1: "পুকুর বা জলাশয়", wk2: "নদী বা খাল", wk3: "ফায়ার হাইড্রেন্ট", wk4: "জলের ট্যাঙ্ক", wn: "জলের সাধারণ দূরত্ব",
+      water: "নিকটতম জল", wk1: "পুকুর বা জলাশয়", wk2: "নদী বা খাল", wk3: "ফায়ার হাইড্রেন্ট", wk4: "জলের ট্যাঙ্ক", wn: "জলের সাধারণ দূরত্ব", wmap: "কলকাতা ওয়ার্ড ম্যাপে ওয়ার্ডের বিবরণ",
       lim4: "গাড়ির মাপগুলি সাধারণ মান, কোনও নির্দিষ্ট মডেল নয়: প্রায় ২.৫ মিটার চওড়া সাধারণ দমকলের গাড়ির ৩.০ মিটার ফাঁকা গলি লাগে, প্রায় ২.০ মিটার চওড়া ছোট টেন্ডারের ২.৫ মিটার, আর ফায়ার বাইকের ১.৫ মিটার; বাইক ঘণ্টায় ৮ কিমি বেগে ফুটপাথেও চলতে পারে। রাস্তায় তিনটির গতি একই ধরা হয়েছে।",
       lim5: "জল: মানচিত্রে থাকা নিকটতম পুকুর, জলাশয়, ট্যাঙ্ক, নদী বা খাল, অথবা এই এলাকার উন্মুক্ত মানচিত্রে থাকা ১২টি ফায়ার হাইড্রেন্ট ও ৩টি জলের ট্যাঙ্কের একটি, দেওয়াল থেকে সোজা লাইনে মাপা। সেখান থেকে পাম্প জল টানতে পারবে কি না, তা যাচাই করা হয়নি।",
       method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", real: "বাস্তব", risk: "ঝুঁকি",
@@ -447,7 +447,8 @@
     el.innerHTML = `<h4>${t("ward")} ${num(w)} · ${t("v" + vehicle)}</h4><div class="rows">
       <div><span>${t("wb")}</span><b>${fmt(v[0])}</b></div><div><span>${t("wl")}</span><b>${fmt(v[1])}</b></div>
       <div><span>${t("wf")}</span><b>${fmt(v[2])}</b></div><div><span>${t("wd")}</span><b>${num(v[3])} ${t("min")}</b></div>
-      <div><span>${t("wn")}</span><b>${fmt(wa[0])} ${t("m")}</b></div></div>`;
+      <div><span>${t("wn")}</span><b>${fmt(wa[0])} ${t("m")}</b></div></div>
+      <a class="wlink" href="https://shakhtar-sankur.github.io/kolkata-ward-map/#ward=${w}" target="_blank" rel="noopener">${t("wmap")} →</a>`;
   }
 
 
