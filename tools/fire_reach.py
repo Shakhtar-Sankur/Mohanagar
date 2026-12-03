@@ -21,6 +21,7 @@ SPEED = {"motorway": 35, "trunk": 25, "primary": 20, "secondary": 18, "tertiary"
          "living_street": 8, "service": 10, "road": 10, "track": 8}
 SPEED.update({k + "_link": v for k, v in list(SPEED.items())})
 HOSE = (30, 90)  # metres: within easy reach / needs a long hose run / beyond that
+SRC, HSRC = {"osm": 0, "google": 1, "microsoft": 2}, {"none": 0, "osm": 1, "satellite": 2}
 TO_LL = Transformer.from_crs(32645, 4326, always_xy=True)
 
 roads = json.load(open(os.path.join(MODEL, "roads.json")))
@@ -168,6 +169,9 @@ for c in range(16):
         fh.write(h_.tobytes()); fh.write(hose_m[sel].astype(np.float32).tobytes()); fh.write(drive_min[sel].astype(np.float32).tobytes())
         fh.write(np.column_stack([np.asarray(hx)[sel] - O[0], np.asarray(hy)[sel] - O[1]]).astype(np.float32).tobytes())
         fh.write(np.array([blds[i]["ward"] for i in sel], np.uint16).tobytes()); fh.write(band_.tobytes()); fh.write(station[sel].astype(np.uint8).tobytes())
+        # where the outline (0 OpenStreetMap, 1 Google, 2 Microsoft) and the height (0 none, 1 mapped, 2 satellite) come from
+        fh.write(np.array([SRC.get(blds[i].get("src", "osm"), 0) for i in sel], np.uint8).tobytes())
+        fh.write(np.array([HSRC.get(blds[i].get("hs", "none"), 0) for i in sel], np.uint8).tobytes())
     lo_b, la_b = TO_LL.transform([cx_[gx_ + 4 * gy_ == c].min() - 200, cx_[gx_ + 4 * gy_ == c].max() + 200], [cy_[gx_ + 4 * gy_ == c].min() - 200, cy_[gx_ + 4 * gy_ == c].max() + 200])
     index.append({"file": fname, "n": len(sel), "bbox": [round(lo_b[0], 5), round(la_b[0], 5), round(lo_b[1], 5), round(la_b[1], 5)]})
 json.dump({"origin": O, "chunks": index}, open(os.path.join(WEB, "buildings.json"), "w"), indent=1)

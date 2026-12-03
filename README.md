@@ -14,32 +14,40 @@ Almost no lane in Kolkata has its width recorded on any open map (269 of 74,015)
 
 | | |
 |---|---|
-| Buildings in the 144 wards | **214,359** |
+| Buildings in the 144 wards | **340,581** (214,359 from OpenStreetMap; 126,222 machine-traced where the open map had none) |
+| Buildings with a height | **325,840** (about 1,000 mapped, the rest satellite estimates) |
 | Measuring points along the roads | **2,242,173** (every 2 m) |
-| Lanes too narrow for a fire engine (under 3 m clear) | **2,536** |
-| Tight lanes (3 to 3.5 m clear) | **1,178** |
-| Buildings more than 30 m of hose from a lane an engine can drive | **12,699** |
-| Buildings more than 90 m away | **242** |
+| Lanes too narrow for a fire engine (under 3 m clear) | **4,156** |
+| Tight lanes (3 to 3.5 m clear) | **1,808** |
+| Buildings more than 30 m of hose from a lane an engine can drive | **44,882** |
+| Buildings more than 90 m away | **4,558** |
 
 **Three vehicles.** The same model, run for a standard engine, a small tender and a fire bike:
 
 | | Fire engine | Small tender | Fire bike |
 |---|---|---|---|
 | Width (typical) / clear lane needed | 2.5 m / 3.0 m | 2.0 m / 2.5 m | 0.9 m / 1.5 m (also footpaths) |
-| Lanes too narrow for it | 2,536 | 1,466 | 241 |
-| Buildings more than 30 m of hose away | 12,699 | 8,535 | 5,866 |
-| Buildings more than 90 m away | 242 | 141 | 96 |
+| Lanes too narrow for it | 4,156 | 2,533 | 494 |
+| Buildings more than 30 m of hose away | 44,882 | 30,278 | 18,037 |
+| Buildings more than 90 m away | 4,558 | 1,915 | 576 |
 
 **Nearest water.** For every building, the closest mapped pond, lake, tank, river or canal, or mapped fire hydrant
-or emergency water tank: half of all buildings are within **178 m** of one, 9 in 10 within 494 m.
+or emergency water tank: half of all buildings are within **183 m** of one, 9 in 10 within 507 m.
 Only 12 hydrants and 3 water tanks are on the open map for this area.
 
 ### How it works
 
 1. **City model** (`tools/fetch_osm.py`, `tools/build_model.py`): full-detail OpenStreetMap buildings, roads and fire
    stations, joined to the 144 wards and projected to metres (UTM 45N).
+   **Filling the gaps** (`tools/fetch_ai_buildings.py`, `tools/fetch_heights.py`, `tools/ext_buildings.py`): where the
+   open map has no building, machine-traced outlines are added from Google Open Buildings v3 (only detections above
+   Google's published cut-off for 90% precision) and then Microsoft Building Footprints. One is added only if at most
+   10% of it overlaps a building already kept, and dropped if a mapped street runs more than 2 m through it (34,489
+   dropped), so a false building cannot close a lane. Heights: mapped heights first; otherwise the 75th percentile of
+   Google Open Buildings 2.5D (2023) over the outline. On the 1,635 buildings in the model area with a mapped height,
+   that estimate is within 3 m for 57% (median error 2.6 m); the old 3-floor guess was within 3 m for 18%.
 2. **Clear-width engine** (`engine/`, Rust + WebGPU/WGSL): from a point every 2 m along every road, one ray to the
-   left and one to the right find the nearest building wall. A uniform grid of the 995,284 wall segments is walked
+   left and one to the right find the nearest building wall. A uniform grid of the 1,606,187 wall segments is walked
    on the GPU (2D DDA) with exact segment intersection. Clear width = left + right.
    Runs on Vulkan, Metal or DirectX 12; 4.5 million rays take about 1.5 s even on a software GPU.
 3. **Fire Reach** (`tools/fire_reach.py`): roads too narrow for a fire engine are removed from the street graph;
@@ -51,22 +59,23 @@ Only 12 hydrants and 3 water tanks are on the open map for this area.
 5. **Viewer** (`docs/`): deck.gl (WebGL2) over MapLibre GL.
    * every building in 3D with **real sun shadows** for any hour of the day over Kolkata;
    * **live dispatch**: choose a vehicle, tap a building, and it drives there from the nearest station along the real
-     streets, routed in the browser (Dijkstra on 457,038 street points) around the lanes too narrow for that vehicle,
+     streets, routed in the browser (Dijkstra on 455,501 street points) around the lanes too narrow for that vehicle,
      with the hose run to the door and a line to the nearest water;
    * move freely in every direction: forward, back and sideways, turn, tilt, rise and drop, from the on-screen pad
      or the keyboard (W A S D move, Q E turn, R F tilt, Z X up and down), and an orbit around any view;
    * a skyline view, tilting up to 85 degrees;
    * trees: the 629 OpenStreetMap maps at their real spots, plus trees spread evenly through mapped woods and parks;
    * water that shimmers (1,615 water bodies, 19.4 km²), and lit windows at night drawn by a GPU shader (a visual effect);
-   * real heights for the 1,052 buildings whose height is mapped; the rest are drawn as 3 floors (no invented heights);
+   * heights: mapped where OpenStreetMap has them, satellite estimates elsewhere, 3 floors only where neither exists;
+     each building's card says where its outline and height come from;
    * Day and Night, Realistic and Risk lenses, English and Bengali, shareable camera links.
 
 ### How it is checked
 
 50,000 rays picked at random are measured again on the CPU with exact double-precision maths against the same walls.
-**49,999 agree to within 1.9 mm.** The other one passes through a gap of about 2 mm between two walls, right on
-the 2 mm touching rule, where 32-bit (GPU) and 64-bit (CPU) arithmetic round the rule differently; the check reports it
-by name (`model/verify.json`).
+**49,996 agree to within 2 mm.** The other 4 pass within about 2 mm of a wall's corner, right on the 2 mm touching
+rule: there 32-bit (GPU) and 64-bit (CPU) arithmetic can decide "touching" differently, since 32-bit numbers are spaced
+up to about 2 mm apart 20 km from the grid origin. The check names every such case (`model/verify.json`).
 Agreement is measured across the wall, because a ray almost parallel to a wall moves a long way along it for a
 sub-millimetre change. Both use the same written rule: a ray passing within 2 mm of a wall's end touches it.
 
@@ -83,7 +92,8 @@ sub-millimetre change. Both use the same written rule: a ray passing within 2 mm
 ### What it cannot see
 
 * Only **7 fire stations** are on the open map; the city has more, so drive times are upper limits.
-* Buildings missing from the open map make a lane look wider than it is; some wards are barely mapped.
+* Buildings missing from both the open map and the machine-traced sets make a lane look wider than it is; a ward whose
+  streets are thinly mapped can make hose runs look longer than they are (the Kolkata Ward Map flags those wards).
   Parked vehicles, stalls, balconies and overhead wires are not measured.
 * **For planning and preparation only. It is not a safety certificate for any building or lane.**
 
@@ -91,9 +101,12 @@ sub-millimetre change. Both use the same written rule: a ray passing within 2 mm
 
 ```sh
 python3 tools/fetch_osm.py            # OpenStreetMap snapshot into cache/
+python3 tools/fetch_ai_buildings.py   # Google and Microsoft building outlines for the city box (streamed)
+python3 tools/fetch_heights.py        # Google Open Buildings 2.5D heights, 2023, at 4 m
 python3 tools/build_model.py          # city model into model/
 cargo build --release --manifest-path engine/Cargo.toml
 python3 tools/clearance.py            # GPU clear width + exact check
+cp model/verify.json docs/data/
 python3 tools/fire_reach.py           # Fire Reach into data/, viewer files into docs/data/
 cp data/fire_summary.json data/fire_wards.json data/fire_stations.geojson docs/data/
 python3 tools/fetch_green.py && python3 tools/build_scene.py   # trees, water and hydrants; the 3D scene
@@ -106,5 +119,7 @@ Crowd flow for Durga Puja lanes · flood and storm surge · ground movement from
 
 ## Data and licence
 
-Map data © OpenStreetMap contributors, ODbL (snapshot 2 December 2026). Ward boundaries: DataMeet, CC BY-SA.
+Map data © OpenStreetMap contributors, ODbL (snapshot 2 December 2026). Machine-traced buildings and heights:
+Google Open Buildings v3 and 2.5D Temporal (CC BY 4.0; W. Sirko et al., arXiv:2107.12283 and arXiv:2310.11622) and
+Microsoft Global ML Building Footprints (CDLA Permissive 2.0). Ward boundaries: DataMeet, CC BY-SA.
 Basemap: OpenFreeMap. Code: MIT, © 2026 Sankur Kundu.

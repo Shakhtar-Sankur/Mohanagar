@@ -72,6 +72,10 @@ rng = np.random.default_rng(2026)
 pick = rng.choice(np.flatnonzero(~np.repeat(inside, 2)), 50000, replace=False)
 wtree = STRtree(linestrings(edges.reshape(-1, 2, 2)))
 ref = np.full(len(pick), MAXD); sinang = np.ones(len(pick)); near_rule = []   # candidates just outside the 2 mm rule
+# 32-bit numbers (GPU) are spaced up to about 2 mm apart at 20 km from the grid origin, so a wall end 1-3 mm away from
+# a ray is within rounding of the 2 mm rule: there the GPU and the CPU may decide "touching" differently
+RULE_LO, RULE_HI = 0.001, 0.003
+ref_over = np.zeros(len(pick))   # how far past a wall's end the exact (CPU) hit is: within 2 mm counts as touching
 for j, i in enumerate(pick):
     near_rule.append([])
     x, y, dx, dy = rays[i]
@@ -81,12 +85,14 @@ for j, i in enumerate(pick):
         wx, wy = x0 - x, y0 - y; t = (wx * ey - wy * ex) / den; u = (wx * dy - wy * dx) / den
         eps = 0.002 / max(np.hypot(ex, ey), 1e-6)  # same rule as the GPU: passing within 2 mm of a wall's end touches it
         over = max(-u, u - 1, 0) * np.hypot(ex, ey)
-        if t >= 0 and 0.0015 <= over <= 0.0025: near_rule[j].append(t)
-        if t >= 0 and -eps <= u <= 1 + eps and t < ref[j]: ref[j] = t; sinang[j] = abs(den) / np.hypot(ex, ey)
+        if t >= 0 and RULE_LO <= over <= RULE_HI: near_rule[j].append(t)
+        if t >= 0 and -eps <= u <= 1 + eps and t < ref[j]: ref[j] = t; sinang[j] = abs(den) / np.hypot(ex, ey); ref_over[j] = over
 dt = np.abs(hits[pick] - ref)
 side = dt * sinang  # how far the GPU placed the wall from where it really is, measured across the wall
-# a ray that passes a wall's end at 1.5-2.5 mm sits on the 2 mm rule itself: 32-bit and 64-bit rounding can decide it differently
-on_rule = np.array([side[j] > 0.002 and any(abs(t - hits[pick[j]]) < 0.01 for t in near_rule[j]) for j in range(len(pick))])
+# a ray that passes a wall's end at 1-3 mm sits on the 2 mm rule itself: 32-bit and 64-bit rounding can decide it
+# differently, either way round (the GPU touches a wall end the CPU passes, or the CPU touches one the GPU passes)
+on_rule = np.array([side[j] > 0.002 and (any(abs(t - hits[pick[j]]) < 0.01 for t in near_rule[j]) or RULE_LO <= ref_over[j] <= RULE_HI)
+                    for j in range(len(pick))])
 v = {"rays_checked": int(len(pick)), "reference": "float64 exact segment intersection on the CPU, same walls, same 2 mm corner rule",
      "along_ray_max_m": float(dt.max()), "along_ray_within_1cm": int((dt <= 0.01).sum()),
      "wall_position_error_max_mm": float(side.max() * 1000), "wall_position_error_p99_mm": float(np.quantile(side, .99) * 1000),

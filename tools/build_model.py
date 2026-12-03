@@ -1,4 +1,5 @@
-"""Kolkata city model from full-detail OpenStreetMap: buildings, roads, fire stations and wards, in metres (UTM 45N).
+"""Kolkata city model from full-detail OpenStreetMap, filled in with machine-traced buildings and satellite heights where
+the open map has none (tools/ext_buildings.py): buildings, roads, fire stations and wards, in metres (UTM 45N).
 
 Writes model/*.npz and data/*.geojson used by the simulations and the viewer.
 """
@@ -64,6 +65,24 @@ for path in sorted(glob.glob(os.path.join(OSM, "b_*.json"))):
         height = real_height(t)
         blds.append({"id": f'{el["type"][0]}{el["id"]}', "g": m(g), "h": height, "kind": t.get("building", "yes"), "name": t.get("name", "")})
 
+# roads: every OSM way with a highway tag, as metre polylines
+d = json.load(open(os.path.join(OSM, "roads_topo.json")))
+node = {e["id"]: (e["lon"], e["lat"]) for e in d["elements"] if e["type"] == "node"}
+roads = []
+for e in d["elements"]:
+    if e["type"] != "way" or "highway" not in e.get("tags", {}): continue
+    ll = np.array([node[n] for n in e["nodes"] if n in node])
+    if len(ll) < 2: continue
+    xy = np.column_stack(TO_M.transform(ll[:, 0], ll[:, 1]))
+    t = e["tags"]
+    roads.append({"id": e["id"], "xy": xy, "nodes": e["nodes"], "hw": t["highway"], "name": t.get("name", ""),
+                  "oneway": t.get("oneway", "no"), "width": t.get("width"), "service": t.get("service", "")})
+
+# machine-traced buildings (Google Open Buildings, then Microsoft) only where OpenStreetMap has none
+from ext_buildings import add_machine_buildings, assign_heights   # noqa: E402
+blds, ext_report = add_machine_buildings(blds, roads, city_zone, m)
+height_report = assign_heights(blds)
+
 blds = [b for b in blds if b["g"].intersects(city_zone)]
 btree = STRtree([b["g"].representative_point() for b in blds])
 wtree = STRtree(wgeo)
@@ -82,19 +101,6 @@ def rings(g):
 segs = [np.hstack([r[:-1], r[1:]]) for b in blds for r in rings(b["g"]) if len(r) > 1]
 edges = np.vstack(segs)
 
-# roads: every OSM way with a highway tag, as metre polylines
-d = json.load(open(os.path.join(OSM, "roads_topo.json")))
-node = {e["id"]: (e["lon"], e["lat"]) for e in d["elements"] if e["type"] == "node"}
-roads = []
-for e in d["elements"]:
-    if e["type"] != "way" or "highway" not in e.get("tags", {}): continue
-    ll = np.array([node[n] for n in e["nodes"] if n in node])
-    if len(ll) < 2: continue
-    xy = np.column_stack(TO_M.transform(ll[:, 0], ll[:, 1]))
-    t = e["tags"]
-    roads.append({"id": e["id"], "xy": xy, "nodes": e["nodes"], "hw": t["highway"], "name": t.get("name", ""),
-                  "oneway": t.get("oneway", "no"), "width": t.get("width"), "service": t.get("service", "")})
-
 # fire stations (OSM points and buildings), deduplicated within 80 m
 fs = []
 for el in json.load(open(os.path.join(OSM, "fire.json")))["elements"]:
@@ -107,7 +113,7 @@ fs = [s for s in fs if city.buffer(3000).contains(Point(s["xy"]))]
 np.savez_compressed(os.path.join(MODEL, "walls.npz"), edges=edges)
 json.dump([{"id": r["id"], "nodes": r["nodes"], "hw": r["hw"], "name": r["name"], "oneway": r["oneway"], "width": r["width"], "service": r["service"],
             "xy": np.round(r["xy"], 2).tolist()} for r in roads], open(os.path.join(MODEL, "roads.json"), "w"))
-json.dump([{"id": b["id"], "ward": int(w), "h": b["h"], "kind": b["kind"], "name": b["name"],
+json.dump([{"id": b["id"], "ward": int(w), "h": b["h"], "hs": b.get("hs", "none"), "src": b.get("src", "osm"), "kind": b["kind"], "name": b["name"],
             "xy": [np.round(np.asarray(r)[:, :2], 2).tolist() for r in rings(b["g"])]} for b, w in zip(blds, bward)], open(os.path.join(MODEL, "buildings.json"), "w"))
 json.dump(fs, open(os.path.join(MODEL, "fire_stations.json"), "w"), indent=1)
 area = sum(b["g"].area for b in blds)
@@ -117,6 +123,9 @@ summary = {"osm_snapshot": "2026-12-02", "buildings": int(inside.sum()), "buildi
            "roads": len(roads), "road_km": round(sum(LineString(r["xy"]).length for r in roads) / 1000, 1),
            "roads_with_width_tag": sum(1 for r in roads if r["width"]),
            "buildings_with_height": sum(1 for b in blds if b["h"]),
+           "buildings_by_source": dict(collections.Counter(b.get("src", "osm") for b, w in zip(blds, bward) if w >= 0)),
+           "heights_by_source": dict(collections.Counter(b.get("hs", "none") for b, w in zip(blds, bward) if w >= 0)),
+           "machine_buildings": ext_report, "heights": height_report,
            "fire_stations": len(fs), "fire_station_names": [s["name"] for s in fs],
            "wards_without_buildings": sorted(set(wno) - set(bward[inside].tolist())),
            "buildings_per_ward_min_max": [int(x) for x in (min(collections.Counter(bward[inside]).values()), max(collections.Counter(bward[inside]).values()))]}

@@ -34,13 +34,13 @@
   "stations": "OpenStreetMap only (7)"
  },
  "drivable_roads": 72550,
- "roads_pass": 68836,
- "roads_tight": 1178,
- "roads_too_narrow": 2536,
- "buildings": 214359,
- "buildings_easy": 201660,
- "buildings_long_hose": 12457,
- "buildings_beyond_long_hose": 242,
- "drive_median_min": 15.5,
- "drive_p90_min": 25.8
+ "roads_pass": 66586,
+ "roads_tight": 1808,
+ "roads_too_narrow": 4156,
+ "buildings": 340581,
+ "buildings_easy": 295699,
+ "buildings_long_hose": 40324,
+ "buildings_beyond_long_hose": 4558,
+ "drive_median_min": 17.1,
+ "drive_p90_min": 29.6
 }

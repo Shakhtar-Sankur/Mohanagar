@@ -83,12 +83,12 @@
       lim5: "Water: the nearest mapped pond, lake, tank, river or canal, or one of the 12 fire hydrants and 3 water tanks on the open map for this area, measured in a straight line from the walls. Whether a pump can draw from it is not checked.",
       method: "Method, checks and limits", day: "Day", night: "Night", real: "Realistic", risk: "Risk",
       lim1: "Only 7 fire stations are on the open map; the city has more, so drive times are upper limits.",
-      lim2: "Buildings missing from the open map make lanes look wider. Parked vehicles, stalls, balconies and wires are not measured. Real heights are mapped for 1,052 buildings; the rest are drawn as 3 floors. Windows are a visual effect, not mapped. Trees: 629 stand where OpenStreetMap maps them; the others are spread evenly through mapped woods and parks to show green areas.",
+      lim2: "Buildings: 214,359 from OpenStreetMap; where the open map had none, 52,261 traced by machine from satellite images by Google Open Buildings (high-confidence only) and 73,961 by Microsoft. A machine-traced building that a mapped street runs through is left out, so it cannot close a lane by mistake. Heights: about 1,000 mapped; the rest are satellite estimates (Google Open Buildings 2.5D, 2023), which on Kolkata's mapped buildings are within 3 m for 57 per cent; buildings with no clear signal are drawn as 3 floors. Parked vehicles, stalls, balconies and wires are not measured. Windows are a visual effect, not mapped. Trees: 629 stand where OpenStreetMap maps them; the others are spread evenly through mapped woods and parks to show green areas.",
       lim3: "For planning and preparation only. Not a safety certificate for any building or lane.",
-      data: "© OpenStreetMap contributors (ODbL), 2 Dec 2026 · Wards: DataMeet (CC BY-SA) · Basemap: OpenFreeMap",
-      verify: (v) => `Every lane is measured by 4.5 million GPU rays between the mapped walls. ${v.n} rays picked at random were measured again with exact double-precision maths: ${v.a} agree to within ${v.mm} mm` + (v.r ? `; the other ${v.r} passed through a gap of about 2 mm between two walls, right on the 2 mm touching rule, where 32-bit and 64-bit arithmetic round differently.` : "."),
+      data: "© OpenStreetMap contributors (ODbL), 2 Dec 2026 · Google Open Buildings v3 and 2.5D (CC BY 4.0) · Microsoft Building Footprints (CDLA Permissive 2.0) · Wards: DataMeet (CC BY-SA) · Basemap: OpenFreeMap",
+      verify: (v) => `Every lane is measured by 4.5 million GPU rays between the mapped walls. ${v.n} rays picked at random were measured again with exact double-precision maths: ${v.a} agree to within ${v.mm} mm` + (v.r ? `; the other ${v.r} pass within about 2 mm of a wall's corner, right on the 2 mm touching rule, where 32-bit and 64-bit arithmetic round differently.` : "."),
       dispatch: (w) => `Dispatch · Ward ${w}`, min: "min", from: "From", route: "Route", hose: "Hose to the door", height: "Height", m: "m", km: "km",
-      hUnknown: "not mapped (3 floors shown)", s0: "Reaches within 30 m", s1: "Long hose run needed", s2: "Beyond 90 m of hose", noRoute: "No drivable route found",
+      hUnknown: "not known (3 floors shown)", hMapped: "mapped", hSat: "satellite estimate", outline: "Outline", srcs: ["OpenStreetMap", "Google (machine-traced)", "Microsoft (machine-traced)"], s0: "Reaches within 30 m", s1: "Long hose run needed", s2: "Beyond 90 m of hose", noRoute: "No drivable route found",
       loading: "Loading the street network…", skyline: "Skyline", keys: "W A S D move · Q E turn · R F tilt · Z X up/down",
       nav: { fwd: "Forward", back: "Back", left: "Left", right: "Right", turnL: "Turn left", turnR: "Turn right", tiltU: "Look up", tiltD: "Look down", up: "Rise", down: "Drop", orbit: "Orbit around", north: "Face north" }, ward: "Ward", wb: "buildings", wl: "need 30–90 m of hose", wf: "beyond 90 m", wd: "typical drive", lane: "Lane", clear: "clear" },
     bn: { brand: "মহানগর", sub: "উন্মুক্ত ডিজিটাল টুইন · কলকাতা", m1: "দমকলের নাগাল", m2: "পুজোর ভিড়", m3: "বন্যা ও জলোচ্ছ্বাস", m4: "মাটির নড়াচড়া", soon: "শীঘ্রই",
@@ -104,12 +104,12 @@
       lim5: "জল: মানচিত্রে থাকা নিকটতম পুকুর, জলাশয়, ট্যাঙ্ক, নদী বা খাল, অথবা এই এলাকার উন্মুক্ত মানচিত্রে থাকা ১২টি ফায়ার হাইড্রেন্ট ও ৩টি জলের ট্যাঙ্কের একটি, দেওয়াল থেকে সোজা লাইনে মাপা। সেখান থেকে পাম্প জল টানতে পারবে কি না, তা যাচাই করা হয়নি।",
       method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", real: "বাস্তব", risk: "ঝুঁকি",
       lim1: "উন্মুক্ত মানচিত্রে মাত্র ৭টি দমকল কেন্দ্র আছে; শহরে আরও আছে, তাই পৌঁছোনোর সময় সর্বোচ্চ সীমা।",
-      lim2: "মানচিত্রে না থাকা বাড়ির জন্য গলি চওড়া দেখাতে পারে। দাঁড়িয়ে থাকা গাড়ি, দোকান, বারান্দা ও তার মাপা হয়নি। ১,০৫২টি বাড়ির আসল উচ্চতা মানচিত্রে আছে; বাকিগুলি ৩ তলা ধরে আঁকা। জানালাগুলি দৃশ্যের জন্য, মানচিত্রের তথ্য নয়। গাছ: ৬২৯টি OpenStreetMap-এ যেখানে আছে সেখানেই; বাকিগুলি সবুজ এলাকা বোঝাতে মানচিত্রের বন ও পার্কে সমানভাবে ছড়ানো।",
+      lim2: "বাড়ি: ২,১৪,৩৫৯টি OpenStreetMap থেকে; যেখানে উন্মুক্ত মানচিত্রে বাড়ি ছিল না, সেখানে উপগ্রহচিত্র থেকে যন্ত্রে আঁকা ৫২,২৬১টি Google Open Buildings (শুধু উচ্চ আস্থার) ও ৭৩,৯৬১টি Microsoft থেকে। যে যন্ত্রে-আঁকা বাড়ির মধ্য দিয়ে মানচিত্রের রাস্তা গেছে, সেটি বাদ, যাতে ভুল করে কোনও গলি বন্ধ না হয়। উচ্চতা: প্রায় ১,০০০টি মানচিত্রে মাপা; বাকিগুলি উপগ্রহ থেকে অনুমান (Google Open Buildings 2.5D, ২০২৩), যা কলকাতার মাপা বাড়িগুলির ৫৭ শতাংশে ৩ মিটারের মধ্যে মেলে; স্পষ্ট সংকেত না থাকলে ৩ তলা ধরে আঁকা। দাঁড়িয়ে থাকা গাড়ি, দোকান, বারান্দা ও তার মাপা হয়নি। জানালাগুলি দৃশ্যের জন্য, মানচিত্রের তথ্য নয়। গাছ: ৬২৯টি OpenStreetMap-এ যেখানে আছে সেখানেই; বাকিগুলি সবুজ এলাকা বোঝাতে মানচিত্রের বন ও পার্কে সমানভাবে ছড়ানো।",
       lim3: "শুধু পরিকল্পনা ও প্রস্তুতির জন্য। কোনও বাড়ি বা গলির নিরাপত্তা শংসাপত্র নয়।",
-      data: "© OpenStreetMap অবদানকারীরা (ODbL), ২ ডিসেম্বর ২০২৬ · ওয়ার্ড: DataMeet (CC BY-SA) · মানচিত্র: OpenFreeMap",
+      data: "© OpenStreetMap অবদানকারীরা (ODbL), ২ ডিসেম্বর ২০২৬ · Google Open Buildings v3 ও 2.5D (CC BY 4.0) · Microsoft Building Footprints (CDLA Permissive 2.0) · ওয়ার্ড: DataMeet (CC BY-SA) · মানচিত্র: OpenFreeMap",
       verify: (v) => `মানচিত্রের দেওয়ালের মাঝে ৪৫ লক্ষ জিপিইউ রশ্মি দিয়ে প্রতিটি গলি মাপা হয়েছে। এলোমেলোভাবে বাছা ${v.n}টি রশ্মি আবার নিখুঁত ডাবল-প্রিসিশন গণিতে মাপা হয়েছে: ${v.a}টি ${v.mm} মিলিমিটারের মধ্যে মিলেছে` + (v.r ? `; বাকি ${v.r}টি দুই দেওয়ালের মাঝে প্রায় ২ মিলিমিটারের ফাঁক দিয়ে গেছে, ঠিক ২ মিলিমিটারের নিয়মের সীমায়, যেখানে ৩২-বিট ও ৬৪-বিট গণিত আলাদাভাবে গোল করে।` : "।"),
       dispatch: (w) => `রওনা · ওয়ার্ড ${w}`, min: "মিনিট", from: "যেখান থেকে", route: "পথ", hose: "দরজা পর্যন্ত হোস", height: "উচ্চতা", m: "মিটার", km: "কিমি",
-      hUnknown: "মানচিত্রে নেই (৩ তলা দেখানো)", s0: "৩০ মিটারের মধ্যে গাড়ি পৌঁছোয়", s1: "লম্বা হোস লাগবে", s2: "৯০ মিটারের বেশি হোস", noRoute: "গাড়ি চলার পথ পাওয়া যায়নি",
+      hUnknown: "জানা নেই (৩ তলা দেখানো)", hMapped: "মানচিত্রে মাপা", hSat: "উপগ্রহ থেকে অনুমান", outline: "নকশা", srcs: ["OpenStreetMap", "Google (যন্ত্রে আঁকা)", "Microsoft (যন্ত্রে আঁকা)"], s0: "৩০ মিটারের মধ্যে গাড়ি পৌঁছোয়", s1: "লম্বা হোস লাগবে", s2: "৯০ মিটারের বেশি হোস", noRoute: "গাড়ি চলার পথ পাওয়া যায়নি",
       loading: "রাস্তার জাল লোড হচ্ছে…", skyline: "আকাশরেখা", keys: "W A S D চলা · Q E ঘোরা · R F কাত · Z X ওঠা/নামা",
       nav: { fwd: "সামনে", back: "পিছনে", left: "বাঁয়ে", right: "ডাইনে", turnL: "বাঁদিকে ঘোরা", turnR: "ডানদিকে ঘোরা", tiltU: "উপরে তাকানো", tiltD: "নিচে তাকানো", up: "উপরে ওঠা", down: "নিচে নামা", orbit: "চারপাশে ঘোরা", north: "উত্তর দিকে মুখ" }, ward: "ওয়ার্ড", wb: "বাড়ি", wl: "৩০–৯০ মিটার হোস লাগবে", wf: "৯০ মিটারের বেশি", wd: "সাধারণ সময়", lane: "গলি", clear: "ফাঁকা" },
   };
@@ -213,9 +213,10 @@
     const hend = new Float32Array(buf, o, n * 2); o += n * 8;
     const ward = new Uint16Array(buf, o, n); o += n * 2;
     const band = new Uint8Array(buf, o, n); o += n;
-    const st = new Uint8Array(buf, o, n);
+    const st = new Uint8Array(buf, o, n); o += n;
+    const src = new Uint8Array(buf, o, n); o += n; const hs = new Uint8Array(buf, o, n);   // outline source; height source
     const tone = new Uint8Array(n); for (let i = 0; i < n; i++) tone[i] = ((i * 2654435761) >>> 0) % PLASTER.length;
-    return { n, pos, starts, H, ward, tone, V: { engine: { hose, drive, hend, band, st } }, data: { length: n, startIndices: starts, attributes: { getPolygon: { value: pos, size: 2 } } } };
+    return { n, pos, starts, H, ward, tone, src, hs, V: { engine: { hose, drive, hend, band, st } }, data: { length: n, startIndices: starts, attributes: { getPolygon: { value: pos, size: 2 } } } };
   }
   // the small tender, the fire bike and the nearest water, in the same building order (tools/vehicles.py)
   function parseExtra(buf, c) {
@@ -428,7 +429,8 @@
         <div><span>${t("route")}</span><b>${tr ? num((tr.len / 1000).toFixed(2)) + " " + t("km") : "…"}</b></div>
         <div><span>${t("hose")}</span><b>${num(v.hose[i].toFixed(0))} ${t("m")}</b></div>
         <div><span>${t("water")}</span><b>${t("wk" + c.wk[i])} · ${num(Math.round(c.wm[i]))} ${t("m")}</b></div>
-        <div><span>${t("height")}</span><b>${c.H[i] > 0 ? num(Math.round(c.H[i])) + " " + t("m") : t("hUnknown")}</b></div>
+        <div><span>${t("height")}</span><b>${c.H[i] > 0 ? num(Math.round(c.H[i])) + " " + t("m") + " · " + t(c.hs[i] === 1 ? "hMapped" : "hSat") : t("hUnknown")}</b></div>
+        <div><span>${t("outline")}</span><b>${t("srcs")[c.src[i]] || ""}</b></div>
       </div>
       <span class="chip ${chip}">${t("s" + band)}</span>`;
   }
