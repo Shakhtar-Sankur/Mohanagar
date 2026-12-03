@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>html,body,#m{margin:0;height:100%;width:100%}</style></head><body><div id="m"></div>
+<script>
+const R = new URLSearchParams(location.search).get("r");
+fetch("../fieldcheck/points.json").then(r => r.json()).then(all => {
+  const P = all.filter(p => p.id[0] === R);
+  const pts = { type: "FeatureCollection", features: P.map(p => ({ type: "Feature", properties: { n: String(+p.id.slice(1)) }, geometry: { type: "Point", coordinates: [+p.lon, +p.lat] } })) };
+  const line = { type: "Feature", geometry: { type: "LineString", coordinates: P.map(p => [+p.lon, +p.lat]) } };
+  const map = new maplibregl.Map({ container: "m", style: "https://tiles.openfreemap.org/styles/liberty", center: [+P[0].lon, +P[0].lat], zoom: 16, attributionControl: false, preserveDrawingBuffer: true });
+  map.on("load", () => {
+    map.addSource("l", { type: "geojson", data: line }); map.addSource("p", { type: "geojson", data: pts });
+    map.addLayer({ id: "l", type: "line", source: "l", paint: { "line-color": "#c2410c", "line-width": 3, "line-dasharray": [2, 1.5], "line-opacity": .8 } });
+    map.addLayer({ id: "c", type: "circle", source: "p", paint: { "circle-radius": 13, "circle-color": "#c2410c", "circle-stroke-color": "#fff", "circle-stroke-width": 3 } });
+    map.addLayer({ id: "t", type: "symbol", source: "p", layout: { "text-field": ["get", "n"], "text-size": 14, "text-font": ["Noto Sans Bold"], "text-allow-overlap": true }, paint: { "text-color": "#fff" } });
+    const b = new maplibregl.LngLatBounds(); P.forEach(p => b.extend([+p.lon, +p.lat]));
+    map.fitBounds(b, { padding: 70, duration: 0, maxZoom: 17.5 });
+    map.once("idle", () => { document.title = "ready"; });
+  });
+});
+</script></body></html>

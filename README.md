@@ -97,6 +97,16 @@ sub-millimetre change. Both use the same written rule: a ray passing within 2 mm
   Parked vehicles, stalls, balconies and overhead wires are not measured.
 * **For planning and preparation only. It is not a safety certificate for any building or lane.**
 
+## Field check (ground truth)
+
+[`fieldcheck/Field-Check-Sheet.pdf`](fieldcheck/Field-Check-Sheet.pdf) is a printable A4 sheet in English and Bengali
+for measuring 30 real lanes with a tape, on three walking routes: Topsia (ward 66), Burrabazar (wards 42-43) and
+ward 129. Points are chosen by `tools/field_check.py pick`: public lanes with a wall on both sides, away from junctions,
+about 4 under 3 m, 3 of 3-4 m and 3 of 4-7 m per route. Each point is measured twice: wall to wall (what the model
+measures) and the usable width past stalls, steps and parked vehicles (what a fire crew meets). The check is blind: the
+sheet and `fieldcheck/points.csv` carry no model widths; those stay out of the repository until all lanes are
+measured. Then `tools/field_check.py score` reports how close the model is.
+
 ## Rebuild
 
 ```sh

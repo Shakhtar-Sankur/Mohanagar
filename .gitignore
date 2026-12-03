@@ -4,3 +4,5 @@
 /data/
 /engine/target/
 __pycache__/
+/fieldcheck/model_widths.json
+/fieldcheck/sheet.html
