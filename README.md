@@ -57,7 +57,10 @@ Only 12 hydrants and 3 water tanks are on the open map for this area.
    that keeps each segment's clear width; the standard engine is computed again here and must match step 3 exactly
    (it does: 201,660 / 12,457 / 242 buildings, 2,536 narrow lanes). Then the nearest water source for every building.
 5. **Viewer** (`docs/`): deck.gl (WebGL2) over MapLibre GL.
-   * every building in 3D with **real sun shadows** for any hour of the day over Kolkata;
+   * every building in 3D with **real sun shadows** for any hour of the day over Kolkata, from the whole city's skyline
+     down to one lane: buildings stream in nearest first; windows, wall shading and shadows fade in as you come closer
+     (only the buildings in and next to the view cast shadows, so the shadow map stays sharp);
+   * flat concrete roofs with rooftop water tanks on about half the houses (a visual effect, like the windows);
    * **live dispatch**: choose a vehicle, tap a building, and it drives there from the nearest station along the real
      streets, routed in the browser (Dijkstra on 455,501 street points) around the lanes too narrow for that vehicle,
      with the hose run to the door and a line to the nearest water;

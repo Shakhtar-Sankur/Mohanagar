@@ -15,7 +15,14 @@
         "fs:DECKGL_FILTER_COLOR": `
           vec3 wn = normalize(vWinNorm);
           if (abs(wn.z) < 0.3) color.rgb *= mix(0.84, 1.0, smoothstep(0.0, 4.0, vWinPos.z));   // the lowest floors are a little darker, as in shaded lanes
-          else if (wn.z > 0.7) color.rgb = min(color.rgb * 1.06 + 0.015, vec3(1.0));            // roofs catch a little more light
+          else if (wn.z > 0.7) {                                                                    // flat concrete roofs, weathered in patches
+            vec2 q = vWinPos.xy / 4.0, i0 = floor(q), fq = fract(q), u = fq * fq * (3.0 - 2.0 * fq);   // smooth value noise
+            float n00 = fract(sin(dot(i0, vec2(41.3, 289.1))) * 15731.7), n10 = fract(sin(dot(i0 + vec2(1.0, 0.0), vec2(41.3, 289.1))) * 15731.7);
+            float n01 = fract(sin(dot(i0 + vec2(0.0, 1.0), vec2(41.3, 289.1))) * 15731.7), n11 = fract(sin(dot(i0 + vec2(1.0, 1.0), vec2(41.3, 289.1))) * 15731.7);
+            float stain = mix(mix(n00, n10, u.x), mix(n01, n11, u.x), u.y);
+            vec3 concrete = vec3(0.70, 0.68, 0.64) * (0.93 + 0.09 * stain);
+            color.rgb = mix(color.rgb * 1.04, concrete * (${night} > 0.5 ? 0.35 : 1.0) * length(color.rgb) / 1.25, 0.55);
+          }
           if (abs(wn.z) < 0.3 && vWinPos.z > 0.6) {
             float along = dot(vWinPos.xy, normalize(vec2(-wn.y, wn.x)));
             vec2 g = vec2(along / 2.7, vWinPos.z / 3.2);                          // a window every 2.7 m, a floor every 3.2 m
@@ -56,6 +63,36 @@
     return { crown: mesh(crown, cn), trunk: mesh(trunk, tn) };
   }
   const TREE = treeMeshes();
+  // a rooftop water tank: a cylinder one metre across and one metre tall, scaled per tank (a visual effect)
+  function tankMesh() {
+    const P = [], N = [], K = 12;
+    for (let i = 0; i < K; i++) {
+      const a0 = i / K * 2 * Math.PI, a1 = (i + 1) / K * 2 * Math.PI, c0 = [Math.cos(a0), Math.sin(a0)], c1 = [Math.cos(a1), Math.sin(a1)];
+      for (const [x, y, z, nx, ny, nz] of [[c0[0], c0[1], 0, c0[0], c0[1], 0], [c1[0], c1[1], 0, c1[0], c1[1], 0], [c1[0], c1[1], 1, c1[0], c1[1], 0],
+                                          [c0[0], c0[1], 0, c0[0], c0[1], 0], [c1[0], c1[1], 1, c1[0], c1[1], 0], [c0[0], c0[1], 1, c0[0], c0[1], 0],
+                                          [0, 0, 1.08, 0, 0, 1], [c0[0], c0[1], 1, 0, 0, 1], [c1[0], c1[1], 1, 0, 0, 1]]) { P.push(x * .5, y * .5, z); N.push(nx, ny, nz); }
+    }
+    return { attributes: { positions: { value: new Float32Array(P), size: 3 }, normals: { value: new Float32Array(N), size: 3 } } };
+  }
+  const TANK = tankMesh();
+  // tanks on about half the houses three floors or taller: at the middle of the roof when that point is on the roof
+  function tanksFor(c) {
+    const xs = [], hs = [], col = [];
+    for (let i = 0; i < c.n; i++) {
+      const h = c.H[i] > 0 ? c.H[i] : 9.6, r = ((i * 2654435761) >>> 0) / 4294967296;
+      if (h < 6 || h > 40 || r > 0.55) continue;
+      const s0 = c.starts[i], s1 = c.starts[i + 1] - 1; if (s1 - s0 < 3) continue;
+      let x = 0, y = 0; for (let k = s0; k < s1; k++) { x += c.pos[2 * k]; y += c.pos[2 * k + 1]; } x /= s1 - s0; y /= s1 - s0;
+      let inside = false;                                                // point in polygon: skip L-shaped roofs whose middle is outside
+      for (let k = s0, j = s1 - 1; k < s1; j = k++) {
+        const xi = c.pos[2 * k], yi = c.pos[2 * k + 1], xj = c.pos[2 * j], yj = c.pos[2 * j + 1];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+      }
+      if (!inside) continue;
+      xs.push(x, y); hs.push(h); col.push(r < 0.09 ? 1 : 0);
+    }
+    return { n: hs.length, pos: new Float32Array(xs), h: new Float32Array(hs), white: new Uint8Array(col), data: { length: hs.length } };
+  }
   const O = [88.24, 22.42];
   const $ = (s) => document.querySelector(s);
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -83,7 +120,7 @@
       lim5: "Water: the nearest mapped pond, lake, tank, river or canal, or one of the 12 fire hydrants and 3 water tanks on the open map for this area, measured in a straight line from the walls. Whether a pump can draw from it is not checked.",
       method: "Method, checks and limits", day: "Day", night: "Night", real: "Realistic", risk: "Risk",
       lim1: "Only 7 fire stations are on the open map; the city has more, so drive times are upper limits.",
-      lim2: "Buildings: 214,359 from OpenStreetMap; where the open map had none, 52,261 traced by machine from satellite images by Google Open Buildings (high-confidence only) and 73,961 by Microsoft. A machine-traced building that a mapped street runs through is left out, so it cannot close a lane by mistake. Heights: about 1,000 mapped; the rest are satellite estimates (Google Open Buildings 2.5D, 2023), which on Kolkata's mapped buildings are within 3 m for 57 per cent; buildings with no clear signal are drawn as 3 floors. Parked vehicles, stalls, balconies and wires are not measured. Windows are a visual effect, not mapped. Trees: 629 stand where OpenStreetMap maps them; the others are spread evenly through mapped woods and parks to show green areas.",
+      lim2: "Buildings: 214,359 from OpenStreetMap; where the open map had none, 52,261 traced by machine from satellite images by Google Open Buildings (high-confidence only) and 73,961 by Microsoft. A machine-traced building that a mapped street runs through is left out, so it cannot close a lane by mistake. Heights: about 1,000 mapped; the rest are satellite estimates (Google Open Buildings 2.5D, 2023), which on Kolkata's mapped buildings are within 3 m for 57 per cent; buildings with no clear signal are drawn as 3 floors. Parked vehicles, stalls, balconies and wires are not measured. Windows, rooftop water tanks and roof weathering are visual effects, not mapped. Trees: 629 stand where OpenStreetMap maps them; the others are spread evenly through mapped woods and parks to show green areas.",
       lim3: "For planning and preparation only. Not a safety certificate for any building or lane.",
       data: "© OpenStreetMap contributors (ODbL), 2 Dec 2026 · Google Open Buildings v3 and 2.5D (CC BY 4.0) · Microsoft Building Footprints (CDLA Permissive 2.0) · Wards: DataMeet (CC BY-SA) · Basemap: OpenFreeMap",
       verify: (v) => `Every lane is measured by 4.5 million GPU rays between the mapped walls. ${v.n} rays picked at random were measured again with exact double-precision maths: ${v.a} agree to within ${v.mm} mm` + (v.r ? `; the other ${v.r} pass within about 2 mm of a wall's corner, right on the 2 mm touching rule, where 32-bit and 64-bit arithmetic round differently.` : "."),
@@ -104,7 +141,7 @@
       lim5: "জল: মানচিত্রে থাকা নিকটতম পুকুর, জলাশয়, ট্যাঙ্ক, নদী বা খাল, অথবা এই এলাকার উন্মুক্ত মানচিত্রে থাকা ১২টি ফায়ার হাইড্রেন্ট ও ৩টি জলের ট্যাঙ্কের একটি, দেওয়াল থেকে সোজা লাইনে মাপা। সেখান থেকে পাম্প জল টানতে পারবে কি না, তা যাচাই করা হয়নি।",
       method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", real: "বাস্তব", risk: "ঝুঁকি",
       lim1: "উন্মুক্ত মানচিত্রে মাত্র ৭টি দমকল কেন্দ্র আছে; শহরে আরও আছে, তাই পৌঁছোনোর সময় সর্বোচ্চ সীমা।",
-      lim2: "বাড়ি: ২,১৪,৩৫৯টি OpenStreetMap থেকে; যেখানে উন্মুক্ত মানচিত্রে বাড়ি ছিল না, সেখানে উপগ্রহচিত্র থেকে যন্ত্রে আঁকা ৫২,২৬১টি Google Open Buildings (শুধু উচ্চ আস্থার) ও ৭৩,৯৬১টি Microsoft থেকে। যে যন্ত্রে-আঁকা বাড়ির মধ্য দিয়ে মানচিত্রের রাস্তা গেছে, সেটি বাদ, যাতে ভুল করে কোনও গলি বন্ধ না হয়। উচ্চতা: প্রায় ১,০০০টি মানচিত্রে মাপা; বাকিগুলি উপগ্রহ থেকে অনুমান (Google Open Buildings 2.5D, ২০২৩), যা কলকাতার মাপা বাড়িগুলির ৫৭ শতাংশে ৩ মিটারের মধ্যে মেলে; স্পষ্ট সংকেত না থাকলে ৩ তলা ধরে আঁকা। দাঁড়িয়ে থাকা গাড়ি, দোকান, বারান্দা ও তার মাপা হয়নি। জানালাগুলি দৃশ্যের জন্য, মানচিত্রের তথ্য নয়। গাছ: ৬২৯টি OpenStreetMap-এ যেখানে আছে সেখানেই; বাকিগুলি সবুজ এলাকা বোঝাতে মানচিত্রের বন ও পার্কে সমানভাবে ছড়ানো।",
+      lim2: "বাড়ি: ২,১৪,৩৫৯টি OpenStreetMap থেকে; যেখানে উন্মুক্ত মানচিত্রে বাড়ি ছিল না, সেখানে উপগ্রহচিত্র থেকে যন্ত্রে আঁকা ৫২,২৬১টি Google Open Buildings (শুধু উচ্চ আস্থার) ও ৭৩,৯৬১টি Microsoft থেকে। যে যন্ত্রে-আঁকা বাড়ির মধ্য দিয়ে মানচিত্রের রাস্তা গেছে, সেটি বাদ, যাতে ভুল করে কোনও গলি বন্ধ না হয়। উচ্চতা: প্রায় ১,০০০টি মানচিত্রে মাপা; বাকিগুলি উপগ্রহ থেকে অনুমান (Google Open Buildings 2.5D, ২০২৩), যা কলকাতার মাপা বাড়িগুলির ৫৭ শতাংশে ৩ মিটারের মধ্যে মেলে; স্পষ্ট সংকেত না থাকলে ৩ তলা ধরে আঁকা। দাঁড়িয়ে থাকা গাড়ি, দোকান, বারান্দা ও তার মাপা হয়নি। জানালা, ছাদের জলের ট্যাঙ্ক ও ছাদের দাগ দৃশ্যের জন্য, মানচিত্রের তথ্য নয়। গাছ: ৬২৯টি OpenStreetMap-এ যেখানে আছে সেখানেই; বাকিগুলি সবুজ এলাকা বোঝাতে মানচিত্রের বন ও পার্কে সমানভাবে ছড়ানো।",
       lim3: "শুধু পরিকল্পনা ও প্রস্তুতির জন্য। কোনও বাড়ি বা গলির নিরাপত্তা শংসাপত্র নয়।",
       data: "© OpenStreetMap অবদানকারীরা (ODbL), ২ ডিসেম্বর ২০২৬ · Google Open Buildings v3 ও 2.5D (CC BY 4.0) · Microsoft Building Footprints (CDLA Permissive 2.0) · ওয়ার্ড: DataMeet (CC BY-SA) · মানচিত্র: OpenFreeMap",
       verify: (v) => `মানচিত্রের দেওয়ালের মাঝে ৪৫ লক্ষ জিপিইউ রশ্মি দিয়ে প্রতিটি গলি মাপা হয়েছে। এলোমেলোভাবে বাছা ${v.n}টি রশ্মি আবার নিখুঁত ডাবল-প্রিসিশন গণিতে মাপা হয়েছে: ${v.a}টি ${v.mm} মিলিমিটারের মধ্যে মিলেছে` + (v.r ? `; বাকি ${v.r}টি দুই দেওয়ালের মাঝে প্রায় ২ মিলিমিটারের ফাঁক দিয়ে গেছে, ঠিক ২ মিলিমিটারের নিয়মের সীমায়, যেখানে ৩২-বিট ও ৬৪-বিট গণিত আলাদাভাবে গোল করে।` : "।"),
@@ -228,23 +265,32 @@
     for (const v of [tender, bike]) { v.band = new Uint8Array(n); for (let i = 0; i < n; i++) v.band[i] = v.hose[i] <= 30 ? 0 : v.hose[i] <= 90 ? 1 : 2; }
     Object.assign(c.V, { tender, bike }); return c;
   }
-  const street = () => map.getZoom() >= 13.5;   // buildings are drawn from street level up
+  // building chunks in or next to the view (used for which chunks cast shadows)
+  function nearView(c) {
+    const vb = map.getBounds(), m_ = 0.02, [w, s, e, n] = data.index.chunks[c.k].bbox;
+    return !(e < vb.getWest() - m_ || w > vb.getEast() + m_ || n < vb.getSouth() - m_ || s > vb.getNorth() + m_);
+  }
+  const street = () => map.getZoom() >= 13.5;   // trees, hydrants and street detail
+  const city = () => map.getZoom() >= 10.5;     // buildings: the whole skyline from a city-wide view down to the street
+  const detail = () => map.getZoom() >= 14;     // window and wall shading, where they can be seen
   function loadVisible() {
-    if (!data.index || !street()) return;
-    const b = map.getBounds(), pad = 0.01;
-    data.index.chunks.forEach((c, k) => {
-      if (chunks[k] !== undefined) return;
+    if (!data.index || !city()) return;
+    const b = map.getBounds(), pad = 0.01, mc = map.getCenter();
+    // the chunks in view, nearest to the centre of the screen first
+    data.index.chunks.map((c, k) => [c, k]).filter(([c, k]) => {
       const [w, s, e, n] = c.bbox;
-      if (e < b.getWest() - pad || w > b.getEast() + pad || n < b.getSouth() - pad || s > b.getNorth() + pad) return;
+      return chunks[k] === undefined && !(e < b.getWest() - pad || w > b.getEast() + pad || n < b.getSouth() - pad || s > b.getNorth() + pad);
+    }).sort((p, q) => Math.hypot((p[0].bbox[0] + p[0].bbox[2]) / 2 - mc.lng, (p[0].bbox[1] + p[0].bbox[3]) / 2 - mc.lat)
+                    - Math.hypot((q[0].bbox[0] + q[0].bbox[2]) / 2 - mc.lng, (q[0].bbox[1] + q[0].bbox[3]) / 2 - mc.lat)).forEach(([c, k]) => {
       chunks[k] = null;
       Promise.all([gunzip("data/" + c.file + ".gz"), gunzip("data/" + c.file.replace("b", "v") + ".gz")])
-        .then(([a, x]) => { chunks[k] = Object.assign(parseExtra(x, parseChunk(a)), { k }); draw(); });
+        .then(([a, x]) => { const c = Object.assign(parseExtra(x, parseChunk(a)), { k }); c.tanks = tanksFor(c); chunks[k] = c; draw(); });
     });
   }
-  let wasStreet = false;
-  let wasNear = null;
-  map.on("moveend", () => { loadVisible(); const near = map.getZoom() >= 15;
-    if (street() !== wasStreet || near !== wasNear) { wasStreet = street(); wasNear = near; draw(); } });
+  let viewKey = "";
+  // redraw when the view crosses a level of detail (shadow strength changes in steps of a fifth of a zoom level)
+  map.on("moveend", () => { loadVisible(); const k = [city(), street(), detail(), map.getZoom() >= 15, shadowAlpha(), Math.round(map.getZoom() * 2), chunks.filter((c) => c && nearView(c)).map((c) => c.k)].join();
+    if (k !== viewKey) { viewKey = k; draw(); } });
 
   /* ---------- layers ---------- */
   const ELEV = (c) => (_, { index }) => (c.H[index] > 0 ? c.H[index] : 9.6);
@@ -258,14 +304,24 @@
     // a ground plane that receives the buildings' shadows
     if (mode === "day") L.push(new SolidPolygonLayer({ id: "ground", data: [{ p: [[88.18, 22.38], [88.52, 22.38], [88.52, 22.68], [88.18, 22.68]] }],
       getPolygon: (d) => d.p, getFillColor: [0, 0, 0, 0] }));
+    // only the building chunks in and next to the view cast shadows: deck.gl draws every caster into one shadow map
+    // stretched over the whole view, and distant chunks would darken every wall through it
     for (const c of chunks) {
       if (!c) continue;
-      L.push(new SolidPolygonLayer({ id: "b" + c.k, data: c.data, _normalize: false, _windingOrder: "CCW", extruded: tilted, wireframe: false,
+      L.push(new SolidPolygonLayer({ id: "b" + c.k, shadowEnabled: nearView(c), data: c.data, _normalize: false, _windingOrder: "CCW", extruded: tilted, wireframe: false,
         coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS, coordinateOrigin: [O[0], O[1], 0],
         getElevation: ELEV(c), getFillColor: buildingColor(c), pickable: true, autoHighlight: true,
-        extensions: lens === "real" && tilted ? [WIN[mode]] : [],
-        highlightColor: [255, 106, 61, 200], material: { ambient: .55, diffuse: .6, shininess: 18, specularColor: [36, 36, 36] }, visible: street(),
+        extensions: lens === "real" && tilted && detail() ? [WIN[mode]] : [],
+        highlightColor: [255, 106, 61, 200], material: { ambient: .55, diffuse: .6, shininess: 18, specularColor: [36, 36, 36] }, visible: city(),
         updateTriggers: { getFillColor: [lens, mode, vehicle] } }));
+    }
+    if (tilted && lens === "real" && map.getZoom() >= 15) for (const c of chunks) {
+      if (!c || !c.tanks.n) continue;
+      const T = c.tanks;
+      L.push(new SimpleMeshLayer({ id: "tanks" + c.k, data: T.data, shadowEnabled: nearView(c), mesh: TANK, coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS, coordinateOrigin: [O[0], O[1], 0],
+        getPosition: (_, { index: i }) => [T.pos[2 * i], T.pos[2 * i + 1], T.h[i]], getScale: [1.25, 1.25, 1.2],
+        getColor: (_, { index: i }) => T.white[i] ? (mode === "night" ? [70, 72, 76] : [226, 226, 220]) : (mode === "night" ? [14, 15, 17] : [38, 40, 44]),
+        updateTriggers: { getColor: mode }, material: { ambient: .5, diffuse: .65, shininess: 30, specularColor: [60, 60, 60] } }));
     }
     if (trees && tilted) {
       const T = trees, at = (_, { index: i }) => [T.pos[2 * i], T.pos[2 * i + 1], 0], size = (_, { index: i }) => [T.h[i], T.h[i], T.h[i]];
@@ -279,10 +335,12 @@
     const lanesV = laneData();
     if (lanesV) {
       const glow = lens === "risk" || mode === "night";
-      L.push(new PathLayer({ id: "lanes-glow", data: lanesV, getPath: (d) => d.path, getColor: (d) => d.state === "narrow" ? [255, 77, 61, glow ? 90 : 45] : [255, 181, 71, glow ? 70 : 30],
-        getWidth: 9, widthUnits: "pixels", capRounded: true, jointRounded: true, parameters: { depthTest: false }, shadowEnabled: false }));
-      L.push(new PathLayer({ id: "lanes", data: lanesV, getPath: (d) => d.path, getColor: (d) => d.state === "narrow" ? [255, 92, 70, 255] : [255, 190, 90, 235],
-        getWidth: 2.6, widthUnits: "pixels", capRounded: true, pickable: true, getDashArray: (d) => d.state === "narrow" ? [0, 0] : [3, 2],
+      // lanes thin out and fade with distance, so the skyline shows from far away and the lanes stand out up close
+      const f = Math.max(0.22, Math.min(1, (map.getZoom() - 11.5) / 3)), fa = Math.max(0.5, f);
+      L.push(new PathLayer({ id: "lanes-glow", data: lanesV, getPath: (d) => d.path, getColor: (d) => d.state === "narrow" ? [255, 77, 61, (glow ? 90 : 45) * f] : [255, 181, 71, (glow ? 70 : 30) * f],
+        updateTriggers: { getColor: [f, glow] }, getWidth: 9 * f, widthUnits: "pixels", capRounded: true, jointRounded: true, parameters: { depthTest: false }, shadowEnabled: false }));
+      L.push(new PathLayer({ id: "lanes", data: lanesV, getPath: (d) => d.path, getColor: (d) => d.state === "narrow" ? [255, 92, 70, 255 * fa] : [255, 190, 90, 235 * fa],
+        updateTriggers: { getColor: fa }, getWidth: 2.6 * Math.max(0.45, f), widthUnits: "pixels", capRounded: true, pickable: true, getDashArray: (d) => d.state === "narrow" ? [0, 0] : [3, 2],
         extensions: [new PathStyleExtension({ dash: true })], parameters: { depthTest: false }, shadowEnabled: false }));
     }
     if (stations) {
@@ -318,14 +376,16 @@
     return L;
   }
   // deck.gl keeps the first lighting effect it is given and copies only the lights from later ones into it, so the
-  // shadow colour is set on that first effect. Shadows show from street level in: one shadow map stretched over the
-  // whole city turns blotchy in the distance (switching shadows off at run time breaks deck.gl, so they are made clear).
+  // shadow colour is set on that first effect. Shadows fade in between zoom 14 and 15: further out, one shadow map would
+  // be stretched over kilometres and turn blotchy, while a building's shadow is under a pixel anyway (switching shadows
+  // off at run time breaks deck.gl, so they are made clear instead).
   let effectKey = "", liveLight = null;
+  const shadowAlpha = () => Math.round(Math.max(0, Math.min(1, map.getZoom() - 14)) * 5) / 10;
   function draw(now = performance.now()) {
-    const near = map.getZoom() >= 15, key = mode + hour + near;
+    const key = mode + hour;
     const props = { layers: layers(now) };
     if (key !== effectKey) { props.effects = [lighting()]; effectKey = key; if (!liveLight) liveLight = props.effects[0]; }
-    liveLight.shadowColor = [28 / 255, 34 / 255, 60 / 255, near ? 0.5 : 0];   // deck.gl takes 0-1 values here
+    liveLight.shadowColor = [28 / 255, 34 / 255, 60 / 255, shadowAlpha()];   // deck.gl takes 0-1 values here
     overlay.setProps(props);
   }
   // animate only while a fire engine is on the road; otherwise the scene is redrawn only when something changes
