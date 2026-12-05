@@ -41,6 +41,8 @@
   <h2 data-t="title">Can a fire engine reach every building?</h2>
   <div class="seg veh" id="veh" role="group" aria-label="Vehicle"><button data-v="engine" data-t="vengine">Fire engine</button><button data-v="tender" data-t="vtender">Small tender</button><button data-v="bike" data-t="vbike">Fire bike</button></div>
   <p class="vnote" id="vnote"></p>
+  <button id="wi-btn" class="btn wi-btn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 3v8M16 13v8"/></svg><span data-t="wibtn">What if? Widen a lane</span></button>
+  <section id="whatif" class="whatif" hidden></section>
 
   <section id="dispatch" class="dispatch idle">
     <div class="pulse"></div>
@@ -118,6 +120,7 @@
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/deck.gl@9.1.14/dist.min.js"></script>
 <script defer src="wards.js"></script>
+<script defer src="whatif.js"></script>
 <script defer src="app.js"></script>
 </body>
 </html>

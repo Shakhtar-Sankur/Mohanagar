@@ -107,7 +107,7 @@
   const fmt = (x) => num(Number(x).toLocaleString("en-IN"));
 
   const T = {
-    en: { brand: "Mohanagar", sub: "Open digital twin · Kolkata", m1: "Fire Reach", mw: "Wards", m2: "Puja crowds", m3: "Flood & surge", m4: "Ground movement", soon: "soon",
+    en: { brand: "Mohanagar", sub: "Open digital twin · Kolkata", m1: "Fire Reach", mw: "Wards", wibtn: "What if? Widen a lane", m2: "Puja crowds", m3: "Flood & surge", m4: "Ground movement", soon: "soon",
       eyebrow: "Module 1 · Fire Reach", title: "Can a fire engine reach every building?",
       idle: "Choose a vehicle, then tap any building. The nearest station sends it along the real streets, avoiding lanes too narrow for it.",
       kb: "buildings in 3D", kn: "lanes too narrow", kh: "need a long hose",
@@ -128,7 +128,7 @@
       hUnknown: "not known (3 floors shown)", hMapped: "mapped", hSat: "satellite estimate", outline: "Outline", srcs: ["OpenStreetMap", "Google (machine-traced)", "Microsoft (machine-traced)"], s0: "Reaches within 30 m", s1: "Long hose run needed", s2: "Beyond 90 m of hose", noRoute: "No drivable route found",
       loading: "Loading the street network…", skyline: "Skyline", keys: "W A S D move · Q E turn · R F tilt · Z X up/down",
       nav: { fwd: "Forward", back: "Back", left: "Left", right: "Right", turnL: "Turn left", turnR: "Turn right", tiltU: "Look up", tiltD: "Look down", up: "Rise", down: "Drop", orbit: "Orbit around", north: "Face north" }, ward: "Ward", wb: "buildings", wl: "need 30–90 m of hose", wf: "beyond 90 m", wd: "typical drive", lane: "Lane", clear: "clear" },
-    bn: { brand: "মহানগর", sub: "উন্মুক্ত ডিজিটাল টুইন · কলকাতা", m1: "দমকলের নাগাল", mw: "ওয়ার্ড", m2: "পুজোর ভিড়", m3: "বন্যা ও জলোচ্ছ্বাস", m4: "মাটির নড়াচড়া", soon: "শীঘ্রই",
+    bn: { brand: "মহানগর", sub: "উন্মুক্ত ডিজিটাল টুইন · কলকাতা", m1: "দমকলের নাগাল", mw: "ওয়ার্ড", wibtn: "যদি গলি চওড়া হত?", m2: "পুজোর ভিড়", m3: "বন্যা ও জলোচ্ছ্বাস", m4: "মাটির নড়াচড়া", soon: "শীঘ্রই",
       eyebrow: "মডিউল ১ · দমকলের নাগাল", title: "দমকলের গাড়ি কি প্রতিটি বাড়িতে পৌঁছোতে পারে?",
       idle: "একটি গাড়ি বেছে নিন, তারপর যে কোনও বাড়িতে ট্যাপ করুন। নিকটতম কেন্দ্র থেকে গাড়িটি আসল রাস্তা ধরে রওনা দেবে, তার পক্ষে খুব সরু গলি এড়িয়ে।",
       kb: "বাড়ি ৩ডি-তে", kn: "খুব সরু গলি", kh: "লম্বা হোস লাগবে",
@@ -154,7 +154,7 @@
 
   /* ---------- state ---------- */
   let mode = store.get("bt-mode") || "day", lens = store.get("bt-lens") || "real", tilted = true, hour = 14.5;
-  let W = null, module = store.get("bt-mod") === "wards" ? "wards" : "fire";   // the Wards module (wards.js) and which module is open
+  let scenStamp = 0, W = null, X = null, module = store.get("bt-mod") === "wards" ? "wards" : "fire";   // X: the what-if simulator (whatif.js)   // the Wards module (wards.js) and which module is open
   const chunks = [];            // loaded building chunks
   let lanes = null, stations = null, wardsGeo = null, graph = null, graphLoading = null, trees = null, glints = null;
   let trip = null, sel = null;  // current dispatch, selected building
@@ -301,9 +301,11 @@
   const ELEV = (c) => (_, { index }) => (c.H[index] > 0 ? c.H[index] : 9.6);
   function buildingColor(c) {
     let f;
-    if (lens === "risk") { const b = V(c).band; f = (_, { index }) => [...BAND[b[index]], 255]; }
+    const S = X && X.scen(c);                         // what-if: the bands after the widened lanes; newly reached buildings in teal
+    if (lens === "risk") { const b = S ? S.band : V(c).band; f = (_, { index }) => [...BAND[b[index]], 255]; }
     else if (mode === "night") f = (_, { index }) => { const p = PLASTER[c.tone[index]]; return [p[0] * .26 + 14, p[1] * .26 + 16, p[2] * .26 + 24, 255]; };
     else f = (_, { index }) => [...PLASTER[c.tone[index]], 255];
+    if (S) { const f0 = f; f = (o, p) => (S.imp[p.index] ? [64, 224, 208, 255] : f0(o, p)); }
     // focus: the chosen wards keep their colour, the rest of the city turns to grey
     const spot = W && W.spot();
     if (!spot) return f;
@@ -327,7 +329,7 @@
         getElevation: ELEV(c), getFillColor: buildingColor(c), pickable: true, autoHighlight: !(W && W.spot() && module === "wards"),
         extensions: lens === "real" && tilted && detail() ? [WIN[mode]] : [],
         highlightColor: [255, 106, 61, 200], material: { ambient: .55, diffuse: .6, shininess: 18, specularColor: [36, 36, 36] }, visible: city() && !(W && W.hideBuildings()),
-        updateTriggers: { getFillColor: [lens, mode, vehicle, spotKey()] } }));
+        updateTriggers: { getFillColor: [lens, mode, vehicle, spotKey(), X && X.any() && !!c.S, scenStamp] } }));
     }
     if (tilted && lens === "real" && map.getZoom() >= 15 && !(W && W.hideBuildings())) for (const c of chunks) {
       if (!c || !c.tanks.n) continue;
@@ -348,6 +350,7 @@
     }
     let lanesV = W && W.hideBuildings() ? null : laneData();
     const sp = W && W.spot();
+    if (lanesV && X && X.any()) lanesV = lanesV.filter((d) => !X.changed(d));   // widened lanes are drawn by the simulator
     if (lanesV && sp) {                                // in focus, only the chosen wards' lanes glow
       for (const d of lanesV) if (d.wd === undefined) { const m = d.path[d.path.length >> 1], w = W.wardAt(m); d.wd = w == null ? -1 : w; }
       lanesV = lanesV.filter((d) => sp.has(d.wd));
@@ -359,10 +362,11 @@
       L.push(new PathLayer({ id: "lanes-glow", data: lanesV, getPath: (d) => d.path, getColor: (d) => d.state === "narrow" ? [255, 77, 61, (glow ? 90 : 45) * f] : [255, 181, 71, (glow ? 70 : 30) * f],
         updateTriggers: { getColor: [f, glow] }, getWidth: 9 * f, widthUnits: "pixels", capRounded: true, jointRounded: true, parameters: { depthTest: false }, shadowEnabled: false }));
       L.push(new PathLayer({ id: "lanes", data: lanesV, getPath: (d) => d.path, getColor: (d) => d.state === "narrow" ? [255, 92, 70, 255 * fa] : [255, 190, 90, 235 * fa],
-        updateTriggers: { getColor: fa }, getWidth: 2.6 * Math.max(0.45, f), widthUnits: "pixels", capRounded: true, pickable: true, getDashArray: (d) => d.state === "narrow" ? [0, 0] : [3, 2],
+        updateTriggers: { getColor: fa }, getWidth: (X && X.active() ? 5 : 2.6) * Math.max(0.45, f), widthUnits: "pixels", capRounded: true, pickable: true, getDashArray: (d) => d.state === "narrow" ? [0, 0] : [3, 2],
         extensions: [new PathStyleExtension({ dash: true })], parameters: { depthTest: false }, shadowEnabled: false }));
     }
     if (W) L.push(...W.layers(now));
+    if (X && module === "fire") L.push(...X.layers());
     if (stations) {
       L.push(new ScatterplotLayer({ id: "st-halo", data: stations, getPosition: (d) => d.c, getRadius: 22, radiusUnits: "pixels", getFillColor: [255, 106, 61, 55], parameters: { depthTest: false }, shadowEnabled: false }));
       L.push(new ScatterplotLayer({ id: "st", data: stations, getPosition: (d) => d.c, getRadius: 7, radiusUnits: "pixels", getFillColor: [255, 106, 61], stroked: true,
@@ -453,9 +457,12 @@
     return best;
   }
   // Dijkstra outward from the building until the first fire station is reached; the path back is the engine's route
+  // a node's position (offsets from O); nodes past N are the what-if simulator's new street points
+  const nodeXY = (i) => (i < graph.N ? [graph.xy[2 * i], graph.xy[2 * i + 1]] : graph.vxy[i - graph.N]);
   function route(g, target, v) {
-    const dist = new Float64Array(g.N).fill(Infinity), prev = new Int32Array(g.N).fill(-1);
-    const heapN = new Int32Array(g.N * 2 + 16), heapD = new Float64Array(g.N * 2 + 16); let hs = 0;
+    const M = g.N + (g.vxy ? g.vxy.length : 0), need = Math.round(v.need * 10);
+    const dist = new Float64Array(M).fill(Infinity), prev = new Int32Array(M).fill(-1);
+    const heapN = new Int32Array(M * 2 + 16), heapD = new Float64Array(M * 2 + 16); let hs = 0;
     const push = (n, d) => { let i = hs++; while (i > 0) { const p = (i - 1) >> 1; if (heapD[p] <= d) break; heapN[i] = heapN[p]; heapD[i] = heapD[p]; i = p; } heapN[i] = n; heapD[i] = d; };
     const pop = () => { const n = heapN[0], d = heapD[0], ln = heapN[--hs], ld = heapD[hs]; let i = 0;
       while (true) { let c = 2 * i + 1; if (c >= hs) break; if (c + 1 < hs && heapD[c + 1] < heapD[c]) c++; if (heapD[c] >= ld) break; heapN[i] = heapN[c]; heapD[i] = heapD[c]; i = c; }
@@ -463,8 +470,10 @@
     dist[target] = 0; push(target, 0);
     while (hs) {
       const [a, d] = pop(); if (d > dist[a]) continue;
-      if (g.isSt[a] >= 0) { const path = []; for (let v = a; v !== -1; v = prev[v]) path.push(v); return { path, secs: d, station: g.isSt[a] }; }
-      for (let e = g.start[a]; e < g.start[a + 1]; e++) { if (!usableEdge(g, e, v)) continue; const b = g.dst[e], nd = d + g.tt[e]; if (nd < dist[b]) { dist[b] = nd; prev[b] = a; push(b, nd); } }
+      if (a < g.N && g.isSt[a] >= 0) { const path = []; for (let v = a; v !== -1; v = prev[v]) path.push(v); return { path, secs: d, station: g.isSt[a] }; }
+      if (a < g.N) for (let e = g.start[a]; e < g.start[a + 1]; e++) { if (!usableEdge(g, e, v)) continue; const b = g.dst[e], nd = d + g.tt[e]; if (nd < dist[b]) { dist[b] = nd; prev[b] = a; push(b, nd); } }
+      const ex = g.extra && g.extra.get(a);
+      if (ex) for (const [b, tt, wdx] of ex) { if (wdx < need) continue; const nd = d + tt; if (nd < dist[b]) { dist[b] = nd; prev[b] = a; push(b, nd); } }
     }
     return null;
   }
@@ -480,7 +489,7 @@
   function dispatch(c, i) {
     const s0 = c.starts[i], s1 = c.starts[i + 1], ring = [];
     for (let k = s0; k < s1; k++) ring.push([c.pos[2 * k] + O[0], c.pos[2 * k + 1] + O[1]]);
-    const vk = vehicle, v = c.V[vk];
+    const vk = vehicle, S = X && X.scen(c), v = S && S.imp[i] ? { ...c.V[vk], hend: S.hend } : c.V[vk];
     const he = [v.hend[2 * i] + O[0], v.hend[2 * i + 1] + O[1]];
     const nearestOnRing = (p) => { let best = ring[0], bd = Infinity; ring.forEach((q) => { const d = meters(q, p); if (d < bd) { bd = d; best = q; } }); return best; };
     const door = nearestOnRing(he), wp = [c.wpt[2 * i] + O[0], c.wpt[2 * i + 1] + O[1]];
@@ -490,7 +499,7 @@
       if (vk !== vehicle || !sel || sel.c !== c || sel.i !== i) return;        // the choice changed while the streets loaded
       const tgt = nearestNode(g, he[0], he[1], usableNodes(g, vk)), r = route(g, tgt, VEH[vk]);
       if (!r) { renderDispatch(c, i, false); return; }
-      const path = r.path.map((v) => [g.xy[2 * v] + O[0], g.xy[2 * v + 1] + O[1]]);
+      const path = r.path.map((v) => { const p = nodeXY(v); return [p[0] + O[0], p[1] + O[1]]; });
       const times = [0]; let len = 0;
       for (let k = 1; k < path.length; k++) { const d = meters(path[k - 1], path[k]); len += d; times.push(times[k - 1] + d); }
       const total = r.secs; times.forEach((v, k) => (times[k] = len ? v / len * total : 0));
@@ -506,7 +515,7 @@
   function finish() { toast(null); draw(); }
   function renderDispatch(c, i, tr) {
     const el = $("#dispatch"); el.classList.remove("idle");
-    const v = V(c), band = v.band[i], chip = ["g", "a", "r"][band];
+    const S = X && X.scen(c), v = S && S.imp[i] ? { ...V(c), band: S.band, hose: S.hose } : V(c), band = v.band[i], chip = ["g", "a", "r"][band];
     const stName = tr && stations ? stations[tr.station].name : "…";
     el.innerHTML = `<h3>${t("dispatch")(num(c.ward[i]))}</h3>
       <div class="eta"><b id="eta">${tr === false ? "—" : num("0.0")}</b><span>${tr === false ? t("noRoute") : "/ " + (tr ? num((tr.total / 60).toFixed(1)) : "…") + " " + t("min")}</span></div>
@@ -530,6 +539,10 @@
       if (info && /^b\d+$/.test(info.layer.id)) { const w = chunks[+info.layer.id.slice(1)].ward[info.index]; if (w < 65535) W.open(w, { fly: false }); return; }
       const w = W.wardAt([e.lngLat.lng, e.lngLat.lat]); if (w != null) W.open(w, { fly: false });
       return;
+    }
+    if (X && X.active()) {                            // what-if: a tap near a red or amber lane chooses it
+      const ln = overlay.pickObject({ x: e.point.x, y: e.point.y, radius: 10, layerIds: ["lanes"] });
+      if (ln && ln.object) { X.choose(ln.object); return; }
     }
     if (info && /^b\d+$/.test(info.layer.id)) { dispatch(chunks[+info.layer.id.slice(1)], info.index); return; }
     const w = map.getLayer("ward-hit") ? map.queryRenderedFeatures(e.point, { layers: ["ward-hit"] }) : [];
@@ -610,6 +623,7 @@
     if (vehicle === b.dataset.v) return; vehicle = b.dataset.v; store.set("bt-veh", vehicle); render(); draw();
     if (!$("#ward").hidden) showWard(+$("#ward").dataset.w);
     if (W) W.onVehicle();
+    if (X) X.onVehicle();
     if (sel && chunks[sel.c.k]) dispatch(sel.c, sel.i); }));
   $("#sun").oninput = (e) => { hour = +e.target.value; syncControls(); draw(); };
   $("#tilt").onclick = () => { tilted = !tilted; $("#tilt").classList.toggle("on", tilted); $("#tilt").setAttribute("aria-pressed", tilted);
@@ -619,7 +633,7 @@
     if (!tilted) { tilted = true; $("#tilt").classList.add("on"); $("#tilt").setAttribute("aria-pressed", true); draw(); }
     map.easeTo({ pitch: 84, zoom: Math.max(map.getZoom(), 16.6), duration: 1600 });
   };
-  $("#lang").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("bt-lang", lang); render(); if (W) W.onLang(); draw(); };
+  $("#lang").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("bt-lang", lang); render(); if (W) W.onLang(); if (X) X.onLang(); draw(); };
   $("#grip").onclick = () => $("#panel").classList.toggle("min");
 
   function render() {
@@ -658,6 +672,11 @@
     setModule, setLens: (l) => { lens = l; store.set("bt-lens", l); syncControls(); draw(); }, toast, chunks: () => chunks,
     dispatch: (c, i) => dispatch(c, i), orbit: () => window.btMove.setOrbit(true),
   });
+  X = window.MHWhatIf({
+    map, $, O, lang: () => lang, vehicle: () => vehicle, VEH, vlabel: (v) => t("v" + v), chunks: () => chunks, graph: () => loadGraph(), nodeXY: (i) => nodeXY(i),
+    summary: (vk) => data.veh.vehicles[vk], toast, redraw: () => { scenStamp++; draw(); if (sel && chunks[sel.c.k] && trip) renderDispatch(sel.c, sel.i, trip); },
+  });
+  window.btWhatIf = { X, lanes: () => lanes, chunks: () => chunks };   // handles for scripted checks, like btMap
   document.querySelectorAll(".modules .mod[data-m]").forEach((b) => (b.onclick = () => setModule(b.dataset.m)));
   $("#mod-fire").hidden = module !== "fire"; $("#mod-wards").hidden = module !== "wards";
   document.querySelectorAll(".modules .mod[data-m]").forEach((b) => b.classList.toggle("on", b.dataset.m === module));

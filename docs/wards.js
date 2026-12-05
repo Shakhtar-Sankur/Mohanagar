@@ -520,12 +520,13 @@ window.MHWards = (api) => {
   document.querySelectorAll("#wmetric button").forEach((b) => (b.onclick = () => { metric = b.dataset.v; store.set("bt-wmetric", metric); sync(); if (sel == null && !many) card(); api.draw(); }));
   $("#wcols").onclick = () => { colsOn = !colsOn; store.set("bt-wcols", colsOn ? "1" : "0"); if (colsOn) { grow = 0; growT0 = performance.now(); api.kick(); } sync(); api.draw(); };
 
+  $("#q").placeholder = t("ph");                    // the search box is shared by both modules
   return {
     setGeo, load, layers, animating, open, wardAt, clear,
     hideBuildings: () => colsVisible(),
     spot: () => (active ? spot : null),
     activate(on) { active = on; if (on) { load().then(() => { sync(); card(); }); grow = 0; growT0 = performance.now(); api.kick(); } },
-    onLang() { if (!D.geo) return; sync(); card(); },
+    onLang() { $("#q").placeholder = t("ph"); if (!D.geo) return; sync(); card(); },
     onVehicle() { if (!D.fire) return; sync(); card(); },
     tooltip(info) {
       if (!info.layer || info.layer.id !== "wcols" || !info.object) return null;

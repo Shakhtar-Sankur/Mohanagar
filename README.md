@@ -100,6 +100,17 @@ sub-millimetre change. Both use the same written rule: a ray passing within 2 mm
   Parked vehicles, stalls, balconies and overhead wires are not measured.
 * **For planning and preparation only. It is not a safety certificate for any building or lane.**
 
+### What if a lane were wider?
+
+Press **What if? Widen a lane**, tap a red or amber lane and choose a new clear width. The browser edits the street
+graph (lanes too narrow to be in it, under 1.5 m, are added as new streets), runs the stations' shortest-path search
+again over all 4,55,501 street points, and measures the hose run again for every building within 95 m of a street the
+vehicle can now reach: the same rule as `tools/vehicles.py`. Newly reached buildings turn teal, the city totals update,
+several lanes can be widened together, and a fire engine sent afterwards drives through the widened lanes.
+`tools/check_whatif.py` runs the model's own code with a lane widened; on three lanes in Topsia (2.91 m, 1.2 m and
+1.61 m, each widened to 3 m) it gives the same counts as the browser: 72, 70 and 62 buildings newly within 30 m.
+It shows the effect on reach only, not cost, ownership or what is practical on the ground.
+
 ## Module 2 · Wards (ওয়ার্ড)
 
 *All 144 wards of the Kolkata Municipal Corporation, inside the 3D city.* The Kolkata Ward Map, merged into Mohanagar.
