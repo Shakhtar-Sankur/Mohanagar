@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mohanagar · মহানগর</title>
-<meta name="description" content="Mohanagar (মহানগর): an open digital twin of Kolkata. 340,581 buildings in 3D with real sun shadows; Fire Reach measures every lane's clear width and dispatches a fire engine to any building live.">
+<meta name="description" content="Mohanagar (মহানগর): an open digital twin of Kolkata. 340,581 buildings and all 144 wards in 3D with real sun shadows; Fire Reach measures every lane's clear width and dispatches a fire engine to any building live; search any address, ward or PIN.">
 <meta name="theme-color" content="#0d1117">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
@@ -22,7 +22,8 @@
 </header>
 
 <nav class="modules glass" aria-label="Modules">
-  <button class="mod on" aria-current="true"><span class="dot"></span><span data-t="m1">Fire Reach</span></button>
+  <button class="mod on" data-m="fire" aria-current="true"><span class="dot"></span><span data-t="m1">Fire Reach</span></button>
+  <button class="mod" data-m="wards"><span class="dot w"></span><span data-t="mw">Wards</span></button>
   <button class="mod" disabled><span data-t="m2">Puja crowds</span><em data-t="soon">soon</em></button>
   <button class="mod" disabled><span data-t="m3">Flood &amp; surge</span><em data-t="soon">soon</em></button>
   <button class="mod" disabled><span data-t="m4">Ground movement</span><em data-t="soon">soon</em></button>
@@ -30,6 +31,12 @@
 
 <aside id="panel" class="glass">
   <button id="grip" class="grip" aria-label="Show or hide the panel"></button>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Ward, area, road, PIN or place" aria-label="Search" aria-controls="suggest">
+    <ul id="suggest" role="listbox" hidden></ul>
+  </div>
+  <div id="mod-fire">
   <p class="eyebrow" data-t="eyebrow">Module 1 · Fire Reach</p>
   <h2 data-t="title">Can a fire engine reach every building?</h2>
   <div class="seg veh" id="veh" role="group" aria-label="Vehicle"><button data-v="engine" data-t="vengine">Fire engine</button><button data-v="tender" data-t="vtender">Small tender</button><button data-v="bike" data-t="vbike">Fire bike</button></div>
@@ -66,6 +73,17 @@
     <p data-t="lim3">For planning and preparation only. Not a safety certificate for any building or lane.</p>
     <p class="src" data-t="data">© OpenStreetMap contributors (ODbL), 2 Dec 2026 · Wards: DataMeet (CC BY-SA) · Basemap: OpenFreeMap</p>
   </details>
+  </div>
+  <div id="mod-wards" hidden>
+    <p class="eyebrow" data-wt="eyebrow">Module 2 · Wards</p>
+    <h2 data-wt="title">All 144 wards, in 3D</h2>
+    <div class="wctl">
+      <div class="seg" id="wmetric" role="group"><button data-v="reach" data-wt="mReach">Hard to reach</button><button data-v="density" data-wt="mDens">People per km²</button><button data-v="pop" data-wt="mPop">People</button></div>
+      <button id="wcols" class="btn on" aria-pressed="true" data-wt="cols">Ward columns</button>
+    </div>
+    <div id="wlegend" class="wlegend"></div>
+    <div id="wcard" class="wcard"></div>
+  </div>
 </aside>
 
 <div class="dock glass" role="toolbar">
@@ -99,6 +117,7 @@
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/deck.gl@9.1.14/dist.min.js"></script>
+<script defer src="wards.js"></script>
 <script defer src="app.js"></script>
 </body>
 </html>

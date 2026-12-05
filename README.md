@@ -100,6 +100,22 @@ sub-millimetre change. Both use the same written rule: a ray passing within 2 mm
   Parked vehicles, stalls, balconies and overhead wires are not measured.
 * **For planning and preparation only. It is not a safety certificate for any building or lane.**
 
+## Module 2 · Wards (ওয়ার্ড)
+
+*All 144 wards of the Kolkata Municipal Corporation, inside the 3D city.* The Kolkata Ward Map, merged into Mohanagar.
+
+* **Search** any ward number, area, road, police station, Assembly or Lok Sabha constituency (English or Bengali,
+  matched by sound, so বালিগঞ্জ finds Ballygunge), a PIN code, coordinates or any place (online, through Photon).
+  A place gets a beacon in 3D and a button that sends a fire engine to the nearest mapped building.
+* **Ward columns:** zoomed out, every ward stands as a column whose height and colour show how hard it is for a fire
+  engine (or the chosen vehicle) to reach, its people per km² or its population (2011 Census). Tap one to open it.
+* **Focus:** an open ward keeps its buildings in colour while the rest of the city turns grey; a light curtain stands
+  on its boundary and only its narrow lanes glow. `#ward=66` opens a ward directly.
+* **Ward panel:** Fire Reach for all three vehicles with its rank among the 123 comparable wards, nearest water,
+  parks and water bodies, the 2011 Census figures with ranks, neighbourhoods, constituencies, police stations,
+  boundaries, neighbouring wards and mapped public places.
+* Ward facts are from each ward's Wikipedia page; wards 142-144 (formed from Joka in 2012) are shown as one area.
+
 ## Field check (ground truth)
 
 [`fieldcheck/Field-Check-Sheet.pdf`](fieldcheck/Field-Check-Sheet.pdf) is a printable A4 sheet in English and Bengali
@@ -124,6 +140,8 @@ python3 tools/fire_reach.py           # Fire Reach into data/, viewer files into
 cp data/fire_summary.json data/fire_wards.json data/fire_stations.geojson docs/data/
 python3 tools/fetch_green.py && python3 tools/build_scene.py   # trees, water and hydrants; the 3D scene
 python3 tools/vehicles.py             # three vehicles, nearest water, the street graph for the viewer
+# then, in ../kolkata-ward-map: python3 tools/build_firereach.py
+python3 tools/import_wards.py         # ward facts, search index, labels and Fire Reach by ward for the Wards module
 ```
 
 ## Next modules
@@ -134,5 +152,6 @@ Crowd flow for Durga Puja lanes · flood and storm surge · ground movement from
 
 Map data © OpenStreetMap contributors, ODbL (snapshot 2 December 2026). Machine-traced buildings and heights:
 Google Open Buildings v3 and 2.5D Temporal (CC BY 4.0; W. Sirko et al., arXiv:2107.12283 and arXiv:2310.11622) and
-Microsoft Global ML Building Footprints (CDLA Permissive 2.0). Ward boundaries: DataMeet, CC BY-SA.
+Microsoft Global ML Building Footprints (CDLA Permissive 2.0). Ward boundaries: DataMeet, CC BY-SA. Ward facts:
+Wikipedia (CC BY-SA). Census of India 2011. Place search: Photon by Komoot (OpenStreetMap data).
 Basemap: OpenFreeMap. Code: MIT, © 2026 Sankur Kundu.

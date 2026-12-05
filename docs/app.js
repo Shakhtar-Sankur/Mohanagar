@@ -107,7 +107,7 @@
   const fmt = (x) => num(Number(x).toLocaleString("en-IN"));
 
   const T = {
-    en: { brand: "Mohanagar", sub: "Open digital twin · Kolkata", m1: "Fire Reach", m2: "Puja crowds", m3: "Flood & surge", m4: "Ground movement", soon: "soon",
+    en: { brand: "Mohanagar", sub: "Open digital twin · Kolkata", m1: "Fire Reach", mw: "Wards", m2: "Puja crowds", m3: "Flood & surge", m4: "Ground movement", soon: "soon",
       eyebrow: "Module 1 · Fire Reach", title: "Can a fire engine reach every building?",
       idle: "Choose a vehicle, then tap any building. The nearest station sends it along the real streets, avoiding lanes too narrow for it.",
       kb: "buildings in 3D", kn: "lanes too narrow", kh: "need a long hose",
@@ -115,7 +115,7 @@
       l0: (n) => `Lane under ${n} m clear: this vehicle cannot pass`, l1: (a, b) => `Tight lane, ${a}–${b} m`,
       veh: "Vehicle", vengine: "Fire engine", vtender: "Small tender", vbike: "Fire bike",
       vnote: (w, n, foot) => `About ${w} m wide · needs ${n} m of clear lane` + (foot ? " · may also use footpaths" : ""),
-      water: "Nearest water", wk1: "pond or lake", wk2: "river or canal", wk3: "fire hydrant", wk4: "water tank", wn: "typical distance to water", wmap: "Ward details on the Kolkata Ward Map",
+      water: "Nearest water", wk1: "pond or lake", wk2: "river or canal", wk3: "fire hydrant", wk4: "water tank", wn: "typical distance to water", wmap: "Everything about this ward",
       lim4: "Vehicle widths are typical values, not a particular model: a standard engine about 2.5 m wide needs 3.0 m of clear lane, a small tender about 2.0 m wide needs 2.5 m, and a fire bike needs 1.5 m and may also use footpaths at 8 km/h. Road speeds are the same for all three.",
       lim5: "Water: the nearest mapped pond, lake, tank, river or canal, or one of the 12 fire hydrants and 3 water tanks on the open map for this area, measured in a straight line from the walls. Whether a pump can draw from it is not checked.",
       method: "Method, checks and limits", day: "Day", night: "Night", real: "Realistic", risk: "Risk",
@@ -128,7 +128,7 @@
       hUnknown: "not known (3 floors shown)", hMapped: "mapped", hSat: "satellite estimate", outline: "Outline", srcs: ["OpenStreetMap", "Google (machine-traced)", "Microsoft (machine-traced)"], s0: "Reaches within 30 m", s1: "Long hose run needed", s2: "Beyond 90 m of hose", noRoute: "No drivable route found",
       loading: "Loading the street network…", skyline: "Skyline", keys: "W A S D move · Q E turn · R F tilt · Z X up/down",
       nav: { fwd: "Forward", back: "Back", left: "Left", right: "Right", turnL: "Turn left", turnR: "Turn right", tiltU: "Look up", tiltD: "Look down", up: "Rise", down: "Drop", orbit: "Orbit around", north: "Face north" }, ward: "Ward", wb: "buildings", wl: "need 30–90 m of hose", wf: "beyond 90 m", wd: "typical drive", lane: "Lane", clear: "clear" },
-    bn: { brand: "মহানগর", sub: "উন্মুক্ত ডিজিটাল টুইন · কলকাতা", m1: "দমকলের নাগাল", m2: "পুজোর ভিড়", m3: "বন্যা ও জলোচ্ছ্বাস", m4: "মাটির নড়াচড়া", soon: "শীঘ্রই",
+    bn: { brand: "মহানগর", sub: "উন্মুক্ত ডিজিটাল টুইন · কলকাতা", m1: "দমকলের নাগাল", mw: "ওয়ার্ড", m2: "পুজোর ভিড়", m3: "বন্যা ও জলোচ্ছ্বাস", m4: "মাটির নড়াচড়া", soon: "শীঘ্রই",
       eyebrow: "মডিউল ১ · দমকলের নাগাল", title: "দমকলের গাড়ি কি প্রতিটি বাড়িতে পৌঁছোতে পারে?",
       idle: "একটি গাড়ি বেছে নিন, তারপর যে কোনও বাড়িতে ট্যাপ করুন। নিকটতম কেন্দ্র থেকে গাড়িটি আসল রাস্তা ধরে রওনা দেবে, তার পক্ষে খুব সরু গলি এড়িয়ে।",
       kb: "বাড়ি ৩ডি-তে", kn: "খুব সরু গলি", kh: "লম্বা হোস লাগবে",
@@ -136,7 +136,7 @@
       l0: (n) => `${n} মিটারের কম ফাঁকা গলি: এই গাড়ি ঢুকবে না`, l1: (a, b) => `আঁটসাঁট গলি, ${a}–${b} মিটার`,
       veh: "গাড়ি", vengine: "দমকলের গাড়ি", vtender: "ছোট টেন্ডার", vbike: "ফায়ার বাইক",
       vnote: (w, n, foot) => `প্রায় ${w} মিটার চওড়া · ${n} মিটার ফাঁকা গলি লাগে` + (foot ? " · ফুটপাথেও চলতে পারে" : ""),
-      water: "নিকটতম জল", wk1: "পুকুর বা জলাশয়", wk2: "নদী বা খাল", wk3: "ফায়ার হাইড্রেন্ট", wk4: "জলের ট্যাঙ্ক", wn: "জলের সাধারণ দূরত্ব", wmap: "কলকাতা ওয়ার্ড ম্যাপে ওয়ার্ডের বিবরণ",
+      water: "নিকটতম জল", wk1: "পুকুর বা জলাশয়", wk2: "নদী বা খাল", wk3: "ফায়ার হাইড্রেন্ট", wk4: "জলের ট্যাঙ্ক", wn: "জলের সাধারণ দূরত্ব", wmap: "এই ওয়ার্ডের সব তথ্য",
       lim4: "গাড়ির মাপগুলি সাধারণ মান, কোনও নির্দিষ্ট মডেল নয়: প্রায় ২.৫ মিটার চওড়া সাধারণ দমকলের গাড়ির ৩.০ মিটার ফাঁকা গলি লাগে, প্রায় ২.০ মিটার চওড়া ছোট টেন্ডারের ২.৫ মিটার, আর ফায়ার বাইকের ১.৫ মিটার; বাইক ঘণ্টায় ৮ কিমি বেগে ফুটপাথেও চলতে পারে। রাস্তায় তিনটির গতি একই ধরা হয়েছে।",
       lim5: "জল: মানচিত্রে থাকা নিকটতম পুকুর, জলাশয়, ট্যাঙ্ক, নদী বা খাল, অথবা এই এলাকার উন্মুক্ত মানচিত্রে থাকা ১২টি ফায়ার হাইড্রেন্ট ও ৩টি জলের ট্যাঙ্কের একটি, দেওয়াল থেকে সোজা লাইনে মাপা। সেখান থেকে পাম্প জল টানতে পারবে কি না, তা যাচাই করা হয়নি।",
       method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", real: "বাস্তব", risk: "ঝুঁকি",
@@ -154,6 +154,7 @@
 
   /* ---------- state ---------- */
   let mode = store.get("bt-mode") || "day", lens = store.get("bt-lens") || "real", tilted = true, hour = 14.5;
+  let W = null, module = store.get("bt-mod") === "wards" ? "wards" : "fire";   // the Wards module (wards.js) and which module is open
   const chunks = [];            // loaded building chunks
   let lanes = null, stations = null, wardsGeo = null, graph = null, graphLoading = null, trees = null, glints = null;
   let trip = null, sel = null;  // current dispatch, selected building
@@ -176,13 +177,15 @@
   const json = (f) => fetch("data/" + f).then((r) => r.json());
 
   /* ---------- map + deck ---------- */
-  const linked = /view=/.test(location.hash);   // checked before the map writes its own view into the address
+  const linked = /view=|ward=/.test(location.hash), linkedView = /view=/.test(location.hash);   // checked before the map writes its own view into the address
   const map = new maplibregl.Map({ container: "map", style: STYLE[mode], center: [88.355, 22.565], zoom: 12.2, pitch: 35, bearing: -12,
     maxPitch: 85, maxBounds: [[87.9, 22.2], [88.8, 22.9]], attributionControl: { compact: true }, hash: "view" });
   window.btMap = map;
+  const mapReady = new Promise((ok) => map.once("load", ok));   // the "load" event fires once; map.loaded() stays false while tiles stream in
   map.keyboard.disable();   // the movement controls below handle the keyboard
   const overlay = new MapboxOverlay({ interleaved: false, layers: [], pickingRadius: 4,
-    getTooltip: ({ layer, object }) => layer && layer.id === "lanes" && object ? `${object.name || t("lane")} · ${num(object.w)} ${t("m")} ${t("clear")}` : null });
+    getTooltip: (info) => { const { layer, object } = info; if (W) { const w = W.tooltip(info); if (w) return w; }
+      return layer && layer.id === "lanes" && object ? `${object.name || t("lane")} · ${num(object.w)} ${t("m")} ${t("clear")}` : null; } });
   map.addControl(overlay);
   window.btDeck = overlay;
 
@@ -291,16 +294,25 @@
   }
   let viewKey = "";
   // redraw when the view crosses a level of detail (shadow strength changes in steps of a fifth of a zoom level)
-  map.on("moveend", () => { loadVisible(); const k = [city(), street(), detail(), map.getZoom() >= 15, shadowAlpha(), Math.round(map.getZoom() * 2), chunks.filter((c) => c && nearView(c)).map((c) => c.k)].join();
+  map.on("moveend", () => { loadVisible(); const k = [city(), street(), detail(), W && W.hideBuildings(), map.getZoom() < 14, map.getZoom() < 15.6, map.getZoom() >= 15, shadowAlpha(), Math.round(map.getZoom() * 2), chunks.filter((c) => c && nearView(c)).map((c) => c.k)].join();
     if (k !== viewKey) { viewKey = k; draw(); } });
 
   /* ---------- layers ---------- */
   const ELEV = (c) => (_, { index }) => (c.H[index] > 0 ? c.H[index] : 9.6);
   function buildingColor(c) {
-    if (lens === "risk") { const b = V(c).band; return (_, { index }) => [...BAND[b[index]], 255]; }
-    if (mode === "night") return (_, { index }) => { const p = PLASTER[c.tone[index]]; return [p[0] * .26 + 14, p[1] * .26 + 16, p[2] * .26 + 24, 255]; };
-    return (_, { index }) => [...PLASTER[c.tone[index]], 255];
+    let f;
+    if (lens === "risk") { const b = V(c).band; f = (_, { index }) => [...BAND[b[index]], 255]; }
+    else if (mode === "night") f = (_, { index }) => { const p = PLASTER[c.tone[index]]; return [p[0] * .26 + 14, p[1] * .26 + 16, p[2] * .26 + 24, 255]; };
+    else f = (_, { index }) => [...PLASTER[c.tone[index]], 255];
+    // focus: the chosen wards keep their colour, the rest of the city turns to grey
+    const spot = W && W.spot();
+    if (!spot) return f;
+    const g = mode === "night" ? [26, 30, 40] : [146, 152, 162];
+    return (o, p) => { const w = c.ward[p.index], k = w >= 142 && w <= 144 ? 142 : w, x = f(o, p);
+      if (spot.has(k)) return lens === "risk" ? x : [Math.min(255, x[0] * 1.06 + 6), Math.min(255, x[1] * 1.0 + 2), x[2] * .9, 255];   // a touch warmer, as if lit
+      return [x[0] * .12 + g[0] * .88, x[1] * .12 + g[1] * .88, x[2] * .12 + g[2] * .88, 255]; };
   }
+  const spotKey = () => { const s = W && W.spot(); return s ? [...s].join() : ""; };
   function layers(now) {
     const L = [];
     // a ground plane that receives the buildings' shadows
@@ -312,12 +324,12 @@
       if (!c) continue;
       L.push(new SolidPolygonLayer({ id: "b" + c.k, shadowEnabled: nearView(c), data: c.data, _normalize: false, _windingOrder: "CCW", extruded: tilted, wireframe: false,
         coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS, coordinateOrigin: [O[0], O[1], 0],
-        getElevation: ELEV(c), getFillColor: buildingColor(c), pickable: true, autoHighlight: true,
+        getElevation: ELEV(c), getFillColor: buildingColor(c), pickable: true, autoHighlight: !(W && W.spot() && module === "wards"),
         extensions: lens === "real" && tilted && detail() ? [WIN[mode]] : [],
-        highlightColor: [255, 106, 61, 200], material: { ambient: .55, diffuse: .6, shininess: 18, specularColor: [36, 36, 36] }, visible: city(),
-        updateTriggers: { getFillColor: [lens, mode, vehicle] } }));
+        highlightColor: [255, 106, 61, 200], material: { ambient: .55, diffuse: .6, shininess: 18, specularColor: [36, 36, 36] }, visible: city() && !(W && W.hideBuildings()),
+        updateTriggers: { getFillColor: [lens, mode, vehicle, spotKey()] } }));
     }
-    if (tilted && lens === "real" && map.getZoom() >= 15) for (const c of chunks) {
+    if (tilted && lens === "real" && map.getZoom() >= 15 && !(W && W.hideBuildings())) for (const c of chunks) {
       if (!c || !c.tanks.n) continue;
       const T = c.tanks;
       L.push(new SimpleMeshLayer({ id: "tanks" + c.k, data: T.data, shadowEnabled: nearView(c), mesh: TANK, coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS, coordinateOrigin: [O[0], O[1], 0],
@@ -334,7 +346,12 @@
       L.push(new SimpleMeshLayer({ id: "trunks", mesh: TREE.trunk, getColor: mode === "night" ? [40, 32, 26] : [110, 82, 58], ...common }));
       L.push(new SimpleMeshLayer({ id: "crowns", mesh: TREE.crown, getColor: leaf, updateTriggers: { getColor: mode }, ...common }));
     }
-    const lanesV = laneData();
+    let lanesV = W && W.hideBuildings() ? null : laneData();
+    const sp = W && W.spot();
+    if (lanesV && sp) {                                // in focus, only the chosen wards' lanes glow
+      for (const d of lanesV) if (d.wd === undefined) { const m = d.path[d.path.length >> 1], w = W.wardAt(m); d.wd = w == null ? -1 : w; }
+      lanesV = lanesV.filter((d) => sp.has(d.wd));
+    }
     if (lanesV) {
       const glow = lens === "risk" || mode === "night";
       // lanes thin out and fade with distance, so the skyline shows from far away and the lanes stand out up close
@@ -345,6 +362,7 @@
         updateTriggers: { getColor: fa }, getWidth: 2.6 * Math.max(0.45, f), widthUnits: "pixels", capRounded: true, pickable: true, getDashArray: (d) => d.state === "narrow" ? [0, 0] : [3, 2],
         extensions: [new PathStyleExtension({ dash: true })], parameters: { depthTest: false }, shadowEnabled: false }));
     }
+    if (W) L.push(...W.layers(now));
     if (stations) {
       L.push(new ScatterplotLayer({ id: "st-halo", data: stations, getPosition: (d) => d.c, getRadius: 22, radiusUnits: "pixels", getFillColor: [255, 106, 61, 55], parameters: { depthTest: false }, shadowEnabled: false }));
       L.push(new ScatterplotLayer({ id: "st", data: stations, getPosition: (d) => d.c, getRadius: 7, radiusUnits: "pixels", getFillColor: [255, 106, 61], stroked: true,
@@ -354,17 +372,18 @@
       L.push(new ScatterplotLayer({ id: "hydrants", data: data.veh.water.points, getPosition: (d) => [d[0], d[1]], getRadius: 4, radiusUnits: "pixels",
         getFillColor: (d) => d[2] === 3 ? [70, 170, 255] : [40, 120, 230], stroked: true, getLineColor: [255, 255, 255], lineWidthMinPixels: 1.5, parameters: { depthTest: false }, shadowEnabled: false }));
     }
-    if (sel && sel.water) {
+    const showDispatch = module === "fire";   // a dispatch belongs to Fire Reach; the Wards module keeps the view clear
+    if (showDispatch && sel && sel.water) {
       L.push(new PathLayer({ id: "water-line", data: [sel.water], getPath: (d) => d.path, getColor: [70, 170, 255, 230], getWidth: 3, widthUnits: "pixels",
         getDashArray: [1.2, 1.2], extensions: [new PathStyleExtension({ dash: true })], capRounded: true, parameters: { depthTest: false }, shadowEnabled: false }));
       L.push(new ScatterplotLayer({ id: "water-pt", data: [sel.water], getPosition: (d) => d.path[1], getRadius: 7, radiusUnits: "pixels", getFillColor: [70, 170, 255],
         stroked: true, getLineColor: [255, 255, 255], lineWidthMinPixels: 2, parameters: { depthTest: false }, shadowEnabled: false }));
     }
-    if (sel) {
+    if (showDispatch && sel) {
       L.push(new SolidPolygonLayer({ id: "sel", data: [sel], getPolygon: (d) => d.ring, extruded: tilted, getElevation: (d) => d.h + 0.4,
         getFillColor: [255, 106, 61, 235], material: { ambient: .7, diffuse: .5 }, shadowEnabled: false }));
     }
-    if (trip) {
+    if (showDispatch && trip) {
       const done = trip.now >= trip.total;
       L.push(new PathLayer({ id: "route-glow", data: [trip], getPath: (d) => d.path, getColor: [255, 106, 61, done ? 90 : 40], getWidth: 16, widthUnits: "pixels", capRounded: true, jointRounded: true, updateTriggers: { getColor: done }, parameters: { depthTest: false }, shadowEnabled: false }));
       L.push(new PathLayer({ id: "route", data: [trip], getPath: (d) => d.path, getColor: [255, 106, 61, done ? 240 : 110], getWidth: done ? 5 : 4, widthUnits: "pixels", capRounded: true, jointRounded: true, updateTriggers: { getColor: done }, parameters: { depthTest: false }, shadowEnabled: false }));
@@ -391,6 +410,12 @@
     overlay.setProps(props);
   }
   // animate only while a fire engine is on the road; otherwise the scene is redrawn only when something changes
+  // the Wards module's beacon and growing columns animate on their own, at most about 40 frames a second
+  let wardLoop = false, wardLast = 0;
+  function kickWards() { if (wardLoop) return; wardLoop = true; requestAnimationFrame(function tick(now) {
+    if (!W || !W.animating()) { wardLoop = false; draw(); return; }
+    if (now - wardLast > 24 && !(trip && trip.now < trip.total)) { wardLast = now; draw(now); }
+    requestAnimationFrame(tick); }); }
   function animate(now) {
     if (!trip || trip.now >= trip.total) return;
     trip.now = Math.max(0, Math.min(trip.total, (now - trip.t0) / 1000 * trip.speed));
@@ -500,6 +525,12 @@
   /* ---------- picking ---------- */
   map.on("click", (e) => {
     const info = overlay.pickObject({ x: e.point.x, y: e.point.y, radius: 3 });
+    if (module === "wards") {                         // in the Wards module a tap opens the ward under it
+      if (info && info.layer.id === "wcols") { W.open(info.object.w); return; }
+      if (info && /^b\d+$/.test(info.layer.id)) { const w = chunks[+info.layer.id.slice(1)].ward[info.index]; if (w < 65535) W.open(w, { fly: false }); return; }
+      const w = W.wardAt([e.lngLat.lng, e.lngLat.lat]); if (w != null) W.open(w, { fly: false });
+      return;
+    }
     if (info && /^b\d+$/.test(info.layer.id)) { dispatch(chunks[+info.layer.id.slice(1)], info.index); return; }
     const w = map.getLayer("ward-hit") ? map.queryRenderedFeatures(e.point, { layers: ["ward-hit"] }) : [];
     if (w.length) showWard(w[0].properties.ward);
@@ -512,7 +543,8 @@
       <div><span>${t("wb")}</span><b>${fmt(v[0])}</b></div><div><span>${t("wl")}</span><b>${fmt(v[1])}</b></div>
       <div><span>${t("wf")}</span><b>${fmt(v[2])}</b></div><div><span>${t("wd")}</span><b>${num(v[3])} ${t("min")}</b></div>
       <div><span>${t("wn")}</span><b>${fmt(wa[0])} ${t("m")}</b></div></div>
-      <a class="wlink" href="https://shakhtar-sankur.github.io/kolkata-ward-map/#ward=${w}" target="_blank" rel="noopener">${t("wmap")} →</a>`;
+      <button class="wlink" id="wopen">${t("wmap")} →</button>`;
+    $("#wopen").onclick = () => W.open(w);
   }
 
 
@@ -577,6 +609,7 @@
   document.querySelectorAll("#veh button").forEach((b) => (b.onclick = () => {
     if (vehicle === b.dataset.v) return; vehicle = b.dataset.v; store.set("bt-veh", vehicle); render(); draw();
     if (!$("#ward").hidden) showWard(+$("#ward").dataset.w);
+    if (W) W.onVehicle();
     if (sel && chunks[sel.c.k]) dispatch(sel.c, sel.i); }));
   $("#sun").oninput = (e) => { hour = +e.target.value; syncControls(); draw(); };
   $("#tilt").onclick = () => { tilted = !tilted; $("#tilt").classList.toggle("on", tilted); $("#tilt").setAttribute("aria-pressed", tilted);
@@ -586,7 +619,7 @@
     if (!tilted) { tilted = true; $("#tilt").classList.add("on"); $("#tilt").setAttribute("aria-pressed", true); draw(); }
     map.easeTo({ pitch: 84, zoom: Math.max(map.getZoom(), 16.6), duration: 1600 });
   };
-  $("#lang").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("bt-lang", lang); render(); };
+  $("#lang").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("bt-lang", lang); render(); if (W) W.onLang(); draw(); };
   $("#grip").onclick = () => $("#panel").classList.toggle("min");
 
   function render() {
@@ -609,6 +642,27 @@
     if (sel && trip) renderDispatch(sel.c, sel.i, trip);
   }
 
+  /* ---------- modules: Fire Reach and Wards ---------- */
+  function setModule(m) {
+    if (m === module && W) { W.activate(m === "wards"); return; }
+    module = m; store.set("bt-mod", m);
+    $("#mod-fire").hidden = m !== "fire"; $("#mod-wards").hidden = m !== "wards";
+    document.querySelectorAll(".modules .mod[data-m]").forEach((b) => { const on = b.dataset.m === m; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+    if (W) W.activate(m === "wards");
+    if (innerWidth <= 860) $("#panel").classList.remove("min");
+    draw();
+  }
+  W = window.MHWards({
+    map, mapReady, $, store, O, lang: () => lang, mode: () => mode, vehicle: () => vehicle, vlabel: (v) => t("v" + v), draw: () => draw(), kick: () => kickWards(),
+    setVehicle: (v) => { const b = document.querySelector(`#veh button[data-v="${v}"]`); if (b) b.click(); },
+    setModule, setLens: (l) => { lens = l; store.set("bt-lens", l); syncControls(); draw(); }, toast, chunks: () => chunks,
+    dispatch: (c, i) => dispatch(c, i), orbit: () => window.btMove.setOrbit(true),
+  });
+  document.querySelectorAll(".modules .mod[data-m]").forEach((b) => (b.onclick = () => setModule(b.dataset.m)));
+  $("#mod-fire").hidden = module !== "fire"; $("#mod-wards").hidden = module !== "wards";
+  document.querySelectorAll(".modules .mod[data-m]").forEach((b) => b.classList.toggle("on", b.dataset.m === module));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && module === "wards" && !(e.target.closest && e.target.closest("input"))) W.clear(); });
+
   /* ---------- start ---------- */
   Promise.all(["buildings.json", "fire_summary.json", "verify.json", "vehicles.json", "fire_stations.geojson", "wards.geojson"].map(json))
     .then(([idx, s, v, vh, st, wg]) => {
@@ -616,7 +670,7 @@
       stations = st.features.map((f) => ({ c: f.geometry.coordinates, name: f.properties.name }));
       stations.forEach((s) => { const el = document.createElement("div"); el.className = "stlabel"; el.textContent = s.name;
         new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -16] }).setLngLat(s.c).addTo(map); });
-      wardsGeo = wg; if (map.isStyleLoaded()) styleBase();
+      wardsGeo = wg; if (map.isStyleLoaded()) styleBase(); W.setGeo(wg);
       render(); loadVisible();
       gunzip("data/trees.bin.gz").then((buf) => {
         const n = new Uint32Array(buf, 0, 1)[0], pos = new Float32Array(buf, 4, n * 2), h = new Uint8Array(buf, 4 + n * 8, n), kind = new Uint8Array(buf, 4 + n * 9, n);
@@ -625,6 +679,9 @@
       gunzip("data/lanes.geojson.gz").then((buf) => { lanes = JSON.parse(new TextDecoder().decode(buf)).features.map((f) => ({ path: f.geometry.coordinates, ...f.properties })); draw(); });
       const fly = () => map.flyTo({ center: [88.3548, 22.5822], zoom: 16.3, pitch: 60, bearing: -28, duration: 5200, essential: true });
       if (!linked) { if (map.loaded()) setTimeout(fly, 400); else map.once("load", () => setTimeout(fly, 400)); }
+      const wh = location.hash.match(/ward=(\d+)/);   // a link to one ward: open it in the Wards module
+      if (wh) W.open(+wh[1], { fly: !linkedView });
+      else if (module === "wards") W.activate(true);
     });
   render();
 })();
