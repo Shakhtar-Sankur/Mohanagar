@@ -32,7 +32,7 @@ RADIUS, SPACING, FROM_JUNCTION = 650.0, 40.0, 12.0
 def pick():
     cl = np.load(os.path.join(MODEL, "clearance.npz")); roads = json.load(open(os.path.join(MODEL, "roads.json")))
     blds = json.load(open(os.path.join(MODEL, "buildings.json")))
-    wards = {f["properties"]["ward"]: m(shape(f["geometry"])) for f in json.load(open(os.path.join(ROOT, "..", "kolkata-ward-map", "data", "wards144.geojson")))["features"]}
+    wards = {f["properties"]["ward"]: m(shape(f["geometry"])) for f in json.load(open(os.path.join(ROOT, "docs", "data", "wards144.geojson")))["features"]}
     x, y, rid, w, left, right = cl["x"].astype(float), cl["y"].astype(float), cl["road"], cl["width"], cl["left"], cl["right"]
     hw = np.array([roads[r]["hw"] for r in rid]); name = [roads[r]["name"] for r in rid]
     ok = np.isfinite(w) & (left < 29.9) & (right < 29.9) & np.isin(hw, list(LANES)) & ~((hw == "service") & np.array([roads[r]["service"] in ("parking_aisle", "driveway") for r in rid]))

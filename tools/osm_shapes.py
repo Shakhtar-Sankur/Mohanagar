@@ -11,7 +11,7 @@ OSM = os.path.join(ROOT, "cache", "osm"); WEB = os.path.join(ROOT, "docs", "data
 TO_M = Transformer.from_crs(4326, 32645, always_xy=True); TO_LL = Transformer.from_crs(32645, 4326, always_xy=True)
 O = (88.24, 22.42)                      # the viewer stores positions as offsets from here
 m = lambda g: transform(g, lambda xy: np.column_stack(TO_M.transform(xy[:, 0], xy[:, 1])))
-wards = json.load(open(os.path.join(ROOT, "..", "kolkata-ward-map", "data", "wards144.geojson")))["features"]
+wards = json.load(open(os.path.join(ROOT, "docs", "data", "wards144.geojson")))["features"]
 zone = unary_union([m(shape(w["geometry"])) for w in wards]).buffer(300)
 
 

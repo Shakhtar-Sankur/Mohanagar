@@ -18,7 +18,7 @@ MODEL = os.path.join(ROOT, "model")
 STEP, MAXD = 2.0, 30.0
 TO_M = Transformer.from_crs(4326, 32645, always_xy=True)
 
-wards = json.load(open(os.path.join(ROOT, "..", "kolkata-ward-map", "data", "wards144.geojson")))["features"]
+wards = json.load(open(os.path.join(ROOT, "docs", "data", "wards144.geojson")))["features"]
 city = unary_union([transform(shape(w["geometry"]), lambda xy: np.column_stack(TO_M.transform(xy[:, 0], xy[:, 1]))) for w in wards])
 zone = city.buffer(50)
 

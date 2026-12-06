@@ -11,7 +11,7 @@ from shapely.geometry import shape, mapping
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OSM = os.path.join(ROOT, "cache", "osm")
-WARDS = os.path.join(ROOT, "..", "kolkata-ward-map", "data", "wards144.geojson")
+WARDS = os.path.join(ROOT, "docs", "data", "wards144.geojson")
 MODEL = os.path.join(ROOT, "model"); os.makedirs(MODEL, exist_ok=True)
 TO_M = Transformer.from_crs(4326, 32645, always_xy=True)
 TO_LL = Transformer.from_crs(32645, 4326, always_xy=True)
