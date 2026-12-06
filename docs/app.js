@@ -160,7 +160,9 @@
 
   /* ---------- state ---------- */
   let lens = store.get("bt-lens") || "real", tilted = true;
-  const tiltBy = { fire: true, wards: false };   // Wards opens as a flat street map, Fire Reach in 3D
+  // Realistic / Risk belongs to Fire Reach; Wards always shows the realistic city
+  const lensNow = () => (module === "wards" ? "real" : lens);
+  const tiltBy = { fire: true, wards: true };   // both open in 3D; in Wards, 3D off gives the flat street map
   /* ---------- live sky: Kolkata's own clock, the real sun and moon for today's date, live weather ---------- */
   const RAD = Math.PI / 180, IST = 5.5 * 3600e3;
   // low-precision sun and moon (about 1 degree, a few minutes at sunrise and sunset) over Kolkata, 22.57 N 88.36 E
@@ -227,11 +229,26 @@
   window.btMap = map;
   const mapReady = new Promise((ok) => map.once("load", ok));   // the "load" event fires once; map.loaded() stays false while tiles stream in
   map.keyboard.disable();   // the movement controls below handle the keyboard
-  const overlay = new MapboxOverlay({ interleaved: false, layers: [], pickingRadius: 4,
-    getTooltip: (info) => { const { layer, object } = info; if (W) { const w = W.tooltip(info); if (w) return w; }
-      return layer && layer.id === "lanes" && object ? `${object.name || t("lane")} · ${num(object.w)} ${t("m")} ${t("clear")}` : null; } });
-  map.addControl(overlay);
-  window.btDeck = overlay;
+  const tooltip = (info) => { const { layer, object } = info; if (W) { const w = W.tooltip(info); if (w) return w; }
+    return layer && layer.id === "lanes" && object ? `${object.name || t("lane")} · ${num(object.w)} ${t("m")} ${t("clear")}` : null; };
+  // Fire Reach draws the 3D city over the map, with real sun shadows. Wards draws it inside the map, under the map's
+  // own labels, so every place icon, street and area name stays readable above the 3D buildings, as on everyday map apps.
+  const inside = () => module === "wards";
+  let overlayInside = inside(), overlay = null;
+  function makeOverlay() { overlayInside = inside(); overlay = new MapboxOverlay({ interleaved: overlayInside, layers: [], pickingRadius: 4, getTooltip: tooltip });
+    map.addControl(overlay); window.btDeck = overlay; }
+  makeOverlay();
+  function swapOverlay() { if (overlayInside === inside()) return; map.removeControl(overlay); makeOverlay(); effectKey = ""; liveLight = null; }
+  // where the map's labels begin: everything from here on is a label, drawn above the 3D city
+  function labelsStart() {
+    let st; try { st = map.getStyle(); } catch { return undefined; } if (!st) return undefined;
+    const L = st.layers; let i = L.length;
+    while (i > 0 && (L[i - 1].type === "symbol" || /^(ward-|borough-|glints|housenumber)/.test(L[i - 1].id))) i--;
+    while (i < L.length && L[i].type !== "symbol") i++;
+    return L[i] ? L[i].id : undefined;
+  }
+  // deck layers that belong under the labels (the city itself); markers, routes and ward numbers stay on top
+  const ONTOP = /^(beam|pin|ring|route|trip|engine|hose|water-|st$|st-halo|wlabels|wcol-labels|sel)/;
 
   // the sun for any hour of the chosen day (kept for the console and other modules)
   window.btSun = (h) => { const o = astro(istMidnight(when) + h * 3600e3).sun; return { dir: lightDir(o), el: o.el }; };
@@ -313,7 +330,7 @@
     ["place_of_worship", "town_hall", "police", "fire_station", "post", "bank", "museum", "attraction", "cinema", "theatre", "hotel", "lodging"], d ? "#c5cad3" : "#5f6368",
     d ? "#b3bccb" : "#5f6368"];
   const PAINT = ["background-color", "fill-color", "fill-outline-color", "line-color", "text-color", "text-halo-color", "circle-color"];
-  const OWN = /^(ward-|borough-|glints)/;
+  const OWN = /^(ward-|borough-|glints|housenumber)/;
   let orig = {};   // the style's own paint values, read once per style load
   function parseColor(c) {
     if (typeof c !== "string") return null;
@@ -389,6 +406,18 @@
     }
     if (map.getLayer("glints")) map.setPaintProperty("glints", "circle-color", dark ? "#ffcf7a" : "#ffffff");
     flatBase();
+    const first = labelsStart();
+    if (first) for (const id of ["borough-fill", "ward-hit", "ward-line", "glints"]) if (map.getLayer(id)) try { map.moveLayer(id, first); } catch {}
+    // house numbers when zoomed right in (Wards)
+    if (!map.getLayer("housenumber") && map.getSource("openmaptiles")) try {
+      map.addLayer({ id: "housenumber", type: "symbol", source: "openmaptiles", "source-layer": "housenumber", minzoom: 17,
+        layout: { "text-field": ["get", "housenumber"], "text-font": ["Noto Sans Regular"], "text-size": 10.5 } });
+    } catch {}
+    if (map.getLayer("housenumber")) {
+      map.setLayoutProperty("housenumber", "visibility", module === "wards" ? "visible" : "none");
+      map.setPaintProperty("housenumber", "text-color", dark ? "#8a95a6" : "#7a7f87"); map.setPaintProperty("housenumber", "text-halo-color", dark ? "#1d2533" : "#ffffff");
+      map.setPaintProperty("housenumber", "text-halo-width", 1.2);
+    }
   }
   // Wards, seen from above: a full flat street map (its own flat buildings, every place and street name readable);
   // press 3D for the city in 3D. Fire Reach always shows the 3D city.
@@ -399,7 +428,7 @@
     const vis = (id, on) => { if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none"); };
     vis("building", flat);
     if (map.getLayer("building")) map.setLayerZoomRange("building", 13, 24);   // the style stops flat buildings at 14 (it draws 3D above)
-    const zr = { poi_r1: wards ? 14 : 15, poi_r7: wards ? 15 : 16, poi_r20: wards ? 16 : 17, "highway-name-minor": wards ? 14.5 : 15 };
+    const zr = { poi_r1: wards ? 13 : 15, poi_r7: wards ? 14 : 16, poi_r20: wards ? 15 : 17, "highway-name-minor": wards ? 14 : 15, "highway-name-path": wards ? 15 : 15.5 };
     for (const id in zr) if (map.getLayer(id)) map.setLayerZoomRange(id, zr[id], 24);
   }
   function addWater() {
@@ -478,7 +507,7 @@
   function buildingColor(c) {
     let f;
     const S = X && X.scen(c);                         // what-if: the bands after the widened lanes; newly reached buildings in teal
-    if (lens === "risk") { const b = S ? S.band : V(c).band; f = (_, { index }) => [...BAND[b[index]], 255]; }
+    if (lensNow() === "risk") { const b = S ? S.band : V(c).band; f = (_, { index }) => [...BAND[b[index]], 255]; }
     else if (mode === "night") f = (_, { index }) => { const p = PLASTER[c.tone[index]]; return [p[0] * .26 + 14, p[1] * .26 + 16, p[2] * .26 + 24, 255]; };
     else f = (_, { index }) => [...PLASTER[c.tone[index]], 255];
     if (S) { const f0 = f; f = (o, p) => (S.imp[p.index] ? [64, 224, 208, 255] : f0(o, p)); }
@@ -487,14 +516,14 @@
     if (!spot) return f;
     const g = mode === "night" ? [26, 30, 40] : [146, 152, 162];
     return (o, p) => { const w = c.ward[p.index], k = w >= 142 && w <= 144 ? 142 : w, x = f(o, p);
-      if (spot.has(k)) return lens === "risk" ? x : [Math.min(255, x[0] * 1.06 + 6), Math.min(255, x[1] * 1.0 + 2), x[2] * .9, 255];   // a touch warmer, as if lit
+      if (spot.has(k)) return lensNow() === "risk" ? x : [Math.min(255, x[0] * 1.06 + 6), Math.min(255, x[1] * 1.0 + 2), x[2] * .9, 255];   // a touch warmer, as if lit
       return [x[0] * .12 + g[0] * .88, x[1] * .12 + g[1] * .88, x[2] * .12 + g[2] * .88, 255]; };
   }
   const spotKey = () => { const s = W && W.spot(); return s ? [...s].join() : ""; };
   function layers(now) {
     const L = [];
     // a ground plane that receives the buildings' shadows
-    if (mode === "day") L.push(new SolidPolygonLayer({ id: "ground", data: [{ p: [[88.18, 22.38], [88.52, 22.38], [88.52, 22.68], [88.18, 22.68]] }],
+    if (mode === "day" && !overlayInside) L.push(new SolidPolygonLayer({ id: "ground", data: [{ p: [[88.18, 22.38], [88.52, 22.38], [88.52, 22.68], [88.18, 22.68]] }],
       getPolygon: (d) => d.p, getFillColor: [0, 0, 0, 0] }));
     // only the building chunks in and next to the view cast shadows: deck.gl draws every caster into one shadow map
     // stretched over the whole view, and distant chunks would darken every wall through it
@@ -503,11 +532,11 @@
       L.push(new SolidPolygonLayer({ id: "b" + c.k, shadowEnabled: nearView(c), data: c.data, _normalize: false, _windingOrder: "CCW", extruded: tilted, wireframe: false,
         coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS, coordinateOrigin: [O[0], O[1], 0],
         getElevation: ELEV(c), getFillColor: buildingColor(c), pickable: true, autoHighlight: !(W && W.spot() && module === "wards"),
-        extensions: lens === "real" && tilted && detail() ? [WIN[mode]] : [],
+        extensions: lensNow() === "real" && tilted && detail() ? [WIN[mode]] : [],
         highlightColor: [255, 106, 61, 200], material: { ambient: .55, diffuse: .6, shininess: 18, specularColor: [36, 36, 36] }, visible: city() && !(W && W.hideBuildings()) && !flatMap(),
-        updateTriggers: { getFillColor: [lens, mode, vehicle, spotKey(), X && X.any() && !!c.S, scenStamp] } }));
+        updateTriggers: { getFillColor: [lensNow(), mode, vehicle, spotKey(), X && X.any() && !!c.S, scenStamp] } }));
     }
-    if (tilted && lens === "real" && map.getZoom() >= 15 && !(W && W.hideBuildings()) && !flatMap()) for (const c of chunks) {
+    if (tilted && lensNow() === "real" && map.getZoom() >= 15 && !(W && W.hideBuildings()) && !flatMap()) for (const c of chunks) {
       if (!c || !c.tanks.n) continue;
       const T = c.tanks;
       L.push(new SimpleMeshLayer({ id: "tanks" + c.k, data: T.data, shadowEnabled: nearView(c), mesh: TANK, coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS, coordinateOrigin: [O[0], O[1], 0],
@@ -532,7 +561,7 @@
       lanesV = lanesV.filter((d) => sp.has(d.wd));
     }
     if (lanesV) {
-      const glow = lens === "risk" || mode === "night";
+      const glow = lensNow() === "risk" || mode === "night";
       // lanes thin out and fade with distance, so the skyline shows from far away and the lanes stand out up close
       const f = Math.max(0.22, Math.min(1, (map.getZoom() - 11.5) / 3)), fa = Math.max(0.5, f);
       L.push(new PathLayer({ id: "lanes-glow", data: lanesV, getPath: (d) => d.path, getColor: (d) => d.state === "narrow" ? [255, 77, 61, (glow ? 90 : 45) * f] : [255, 181, 71, (glow ? 70 : 30) * f],
@@ -584,7 +613,9 @@
   const shadowAlpha = () => Math.round(Math.max(0, Math.min(1, map.getZoom() - 14)) * 5) / 10;
   function draw(now = performance.now()) {
     const key = mode + Math.floor(when / 60000) + (wx ? wx.cloud + "" + wx.fog : "");
-    const props = { layers: layers(now) };
+    let L = layers(now);
+    if (overlayInside) { const first = labelsStart(); if (first) L = L.map((l) => (ONTOP.test(l.id) ? l : l.clone({ beforeId: first }))); }
+    const props = { layers: L };
     if (key !== effectKey) { props.effects = [lighting()]; effectKey = key; if (!liveLight) liveLight = props.effects[0]; }
     liveLight.shadowColor = [28 / 255, 34 / 255, 60 / 255, shadowAlpha() * (mode === "night" ? 0.6 : 1) * (1 - 0.7 * cloud())];   // deck.gl takes 0-1 values here
     overlay.setProps(props);
@@ -711,6 +742,12 @@
   map.on("click", (e) => {
     const info = overlay.pickObject({ x: e.point.x, y: e.point.y, radius: 3 });
     if (module === "wards") {                         // in the Wards module a tap opens the ward under it
+      // a tapped place on the map (shop, hospital, school, stop...): its card, its ward and "send a fire engine here"
+      const pl = POI_LAYERS.filter((id) => map.getLayer(id));
+      const f = pl.length && map.queryRenderedFeatures([[e.point.x - 10, e.point.y - 10], [e.point.x + 10, e.point.y + 10]], { layers: pl })[0];
+      if (f) { const pr = f.properties, en = pr["name:latin"] || pr.name_en || pr.name || "", bn = pr["name:nonlatin"];
+        const title = lang === "bn" && bn ? bn : en || bn || kindOf(pr);
+        W.goPoint(f.geometry.coordinates.slice(0, 2), title, [kindOf(pr), lang === "bn" ? (en !== title ? en : "") : bn].filter(Boolean).join(" · "), false, true); return; }
       if (info && info.layer.id === "wcols") { W.open(info.object.w); return; }
       if (info && /^b\d+$/.test(info.layer.id)) { const w = chunks[+info.layer.id.slice(1)].ward[info.index]; if (w < 65535) W.open(w, { fly: false }); return; }
       const w = W.wardAt([e.lngLat.lng, e.lngLat.lat]); if (w != null) W.open(w, { fly: false });
@@ -724,6 +761,18 @@
     const w = map.getLayer("ward-hit") ? map.queryRenderedFeatures(e.point, { layers: ["ward-hit"] }) : [];
     if (w.length) showWard(w[0].properties.ward);
   });
+  const POI_LAYERS = ["poi_r1", "poi_r7", "poi_r20", "poi_transit"];
+  const KIND_BN = { hospital: "হাসপাতাল", clinic: "ক্লিনিক", doctors: "ডাক্তারখানা", pharmacy: "ওষুধের দোকান", school: "বিদ্যালয়", college: "কলেজ",
+    university: "বিশ্ববিদ্যালয়", library: "গ্রন্থাগার", restaurant: "রেস্তোরাঁ", fast_food: "খাবারের দোকান", cafe: "ক্যাফে", bank: "ব্যাংক",
+    bus: "বাস স্টপ", railway: "রেল স্টেশন", rail: "রেল স্টেশন", place_of_worship: "উপাসনালয়", police: "থানা", fire_station: "দমকল কেন্দ্র",
+    post: "ডাকঘর", park: "পার্ক", garden: "বাগান", shop: "দোকান", grocery: "মুদির দোকান", clothing_store: "জামাকাপড়ের দোকান", hotel: "হোটেল",
+    lodging: "থাকার জায়গা", fuel: "পেট্রল পাম্প", museum: "জাদুঘর", cinema: "সিনেমা হল", town_hall: "পৌর ভবন", marketplace: "বাজার", toilets: "শৌচালয়" };
+  function kindOf(pr) { const k = pr.subclass && pr.subclass !== pr.class ? pr.subclass : pr.class || "";
+    if (lang === "bn" && (KIND_BN[k] || KIND_BN[pr.class])) return KIND_BN[k] || KIND_BN[pr.class];
+    const s = String(k).replace(/_/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); }
+  // the pointer becomes a hand over a place you can tap
+  map.on("mousemove", (e) => { if (module !== "wards") return; const pl = POI_LAYERS.filter((id) => map.getLayer(id));
+    map.getCanvas().style.cursor = pl.length && map.queryRenderedFeatures(e.point, { layers: pl }).length ? "pointer" : ""; });
   function showWard(w) {
     const v = data.veh && data.veh.vehicles[vehicle].wards[String(w)], wa = data.veh && data.veh.water.wards[String(w)], el = $("#ward");
     if (!v) { el.hidden = true; return; }
@@ -903,6 +952,7 @@
     if (W) W.activate(m === "wards");
     if (innerWidth <= 860) $("#panel").classList.remove("min");
     if (tiltBy[m] !== tilted) setTilt(tiltBy[m]);
+    swapOverlay();
     restyle();
   }
   W = window.MHWards({

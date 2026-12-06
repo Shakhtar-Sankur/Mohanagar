@@ -1,5 +1,7 @@
 # Mohanagar · মহানগর
 
+[![Mohanagar: Kolkata's skyline in 3D along the Hooghly](docs/share.jpg)](https://shakhtar-sankur.github.io/Mohanagar/)
+
 **An open digital twin of Kolkata.** *Mohanagar* (মহানগর) is Bengali for "the great city". Every mapped building, lane and ward of the city as one model, with simulations
 that run on an ordinary laptop GPU. Free and open source.
 
@@ -120,12 +122,14 @@ It shows the effect on reach only, not cost, ownership or what is practical on t
 
 ### Two map designs
 
-Each module has its own map. **Fire Reach** is a cool grey operations map in 3D, so the red and amber lanes, the fire
-stations and the water stand out. **Wards** opens as a full flat street map: every shop, restaurant, school, hospital,
-place of worship, bus stop and petrol pump from OpenStreetMap with its icon and name (in English and Bengali where
-mapped), main roads in yellow, parks in green, the 16 boroughs softly tinted, and the ward lines and numbers on top;
-press **3D** for the city in 3D. Both follow the live day and night. The street map comes from OpenFreeMap, which is
-rebuilt from OpenStreetMap every week.
+Each module has its own map. **Fire Reach** is a cool grey operations map with the city in 3D and real sun shadows,
+so the red and amber lanes, the fire stations and the water stand out. **Wards** is a full street map with the city in
+3D: every shop, restaurant, school, hospital, place of worship, bus stop and petrol pump from OpenStreetMap with its
+icon and name (in English and Bengali where mapped), street and area names, house numbers close in, main roads in
+yellow and parks in green. The 3D city is drawn inside the map (deck.gl interleaved with MapLibre), under the map's own
+labels, so every name stays readable above the buildings. Tap any place for its card: its kind, its ward and borough,
+and a fire engine sent there from the nearest station. Press **3D** for the flat street map. Both follow the live day
+and night. The street map comes from OpenFreeMap, rebuilt from OpenStreetMap every week.
 
 ## Module 2 · Wards (ওয়ার্ড)
 

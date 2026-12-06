@@ -35,7 +35,7 @@ window.MHWards = (api) => {
       placesNote: "As mapped in OpenStreetMap, which is incomplete in Kolkata.",
       walk: "Walk its streets", orbit: "Orbit", reach: "Fire Reach here", link: "Copy link", wiki: "Wikipedia", copied: "Link copied",
       joka: "Wards 142, 143 and 144 were formed from Joka in 2012; no open map has their separate lines yet, so they are shown as one area.",
-      searched: "You searched", send: "Send a fire engine here", sending: "Finding the nearest building…", noBld: "No building found within 120 m of this point",
+      searched: "You searched", tapped: "Place on the map", send: "Send a fire engine here", sending: "Finding the nearest building…", noBld: "No building found within 120 m of this point",
       through: { road: "runs through wards", area: "is in wards", assembly: "covers wards", loksabha: "covers wards", police: "serves wards" },
       types: { ward: "Ward", area: "Area", road: "Street", assembly: "Assembly constituency", loksabha: "Lok Sabha constituency", police: "Police station", place: "Place", outside: "Outside the Corporation", coord: "Coordinates" },
       kmc: "Kolkata Municipal Corporation", jokaShown: "Joka (wards 142–144, shown as one)", wardRange: "Wards run from 1 to 144",
@@ -78,7 +78,7 @@ window.MHWards = (api) => {
       placesNote: "ওপেনস্ট্রিটম্যাপে যা চিহ্নিত আছে; কলকাতায় তা অসম্পূর্ণ।",
       walk: "রাস্তায় হাঁটুন", orbit: "চারপাশে ঘুরুন", reach: "এখানে দমকলের নাগাল", link: "লিংক কপি", wiki: "উইকিপিডিয়া", copied: "লিংক কপি হয়েছে",
       joka: "১৪২, ১৪৩ ও ১৪৪ নম্বর ওয়ার্ড ২০১২ সালে জোকা থেকে তৈরি; এদের আলাদা সীমানার উন্মুক্ত মানচিত্র এখনও নেই, তাই একসঙ্গে দেখানো হয়েছে।",
-      searched: "আপনি খুঁজেছেন", send: "এখানে দমকলের গাড়ি পাঠান", sending: "নিকটতম বাড়ি খোঁজা হচ্ছে…", noBld: "এই জায়গার ১২০ মিটারের মধ্যে কোনও বাড়ি পাওয়া যায়নি",
+      searched: "আপনি খুঁজেছেন", tapped: "মানচিত্রের জায়গা", send: "এখানে দমকলের গাড়ি পাঠান", sending: "নিকটতম বাড়ি খোঁজা হচ্ছে…", noBld: "এই জায়গার ১২০ মিটারের মধ্যে কোনও বাড়ি পাওয়া যায়নি",
       through: { road: "এই ওয়ার্ডগুলির মধ্য দিয়ে গেছে", area: "এই ওয়ার্ডগুলিতে", assembly: "অন্তর্ভুক্ত ওয়ার্ড", loksabha: "অন্তর্ভুক্ত ওয়ার্ড", police: "যে ওয়ার্ডগুলিতে পরিষেবা দেয়" },
       types: { ward: "ওয়ার্ড", area: "এলাকা", road: "রাস্তা", assembly: "বিধানসভা কেন্দ্র", loksabha: "লোকসভা কেন্দ্র", police: "থানা", place: "জায়গা", outside: "পুরসভার বাইরে", coord: "স্থানাঙ্ক" },
       kmc: "কলকাতা পুরসভা", jokaShown: "জোকা (১৪২–১৪৪, একসঙ্গে)", wardRange: "ওয়ার্ড নম্বর ১ থেকে ১৪৪",
@@ -298,14 +298,14 @@ window.MHWards = (api) => {
     const f = D.geo.features.find((f) => polys(f.geometry).some((p) => inR(p[0]) && !p.slice(1).some(inR)));
     return f ? f.properties.ward : null;
   }
-  function goPoint(pt, title, sub) {
+  function goPoint(pt, title, sub, fly = true, tapped = false) {
     load().then(() => {
       const w = wardAt(pt);
-      point = pt; pointT0 = performance.now(); pointInfo = { title, sub, w };
+      point = pt; pointT0 = performance.now(); pointInfo = { title, sub, w, tapped };
       if (w != null) { api.setModule("wards"); sel = w; many = null; spot = new Set([w]); setHash(w); }
       else { api.setModule("wards"); sel = null; many = null; spot = null; api.toast(`${title}: ${t("outside")}`); }
       card();
-      map.flyTo({ center: pt, zoom: 16.6, pitch: 62, bearing: map.getBearing(), duration: 2600, essential: true,
+      if (fly) map.flyTo({ center: pt, zoom: 16.6, pitch: 62, bearing: map.getBearing(), duration: 2600, essential: true,
         padding: innerWidth > 860 ? { left: 400, right: 0, top: 0, bottom: 0 } : { left: 0, right: 0, top: 0, bottom: innerHeight * .45 } });
       api.draw(); api.kick();
     });
@@ -398,7 +398,7 @@ window.MHWards = (api) => {
       const pl = D.places ? D.places.filter((x) => norm(x.ward) === w) : null, cnt = (c) => (pl ? num(pl.filter((x) => x.cat === c).length) : "…");
       const wiki = (n) => `https://en.wikipedia.org/wiki/Ward_No._${n},_Kolkata_Municipal_Corporation`;
       el.innerHTML = `<button class="wback">← ${t("back")}</button>
-        ${pointInfo ? `<div class="wsearched"><span>${t("searched")}</span><b>${esc(pointInfo.title)}</b>${pointInfo.sub ? `<small>${esc(pointInfo.sub)}</small>` : ""}<button class="btn on wsend">${t("send")}</button></div>` : ""}
+        ${pointInfo ? `<div class="wsearched"><span>${pointInfo.tapped ? t("tapped") : t("searched")}</span><b>${esc(pointInfo.title)}</b>${pointInfo.sub ? `<small>${esc(pointInfo.sub)}</small>` : ""}<button class="btn on wsend">${t("send")}</button></div>` : ""}
         <div class="whead"><div class="wno"><b>${label(w)}</b><span>${t("ward")}</span></div>
           <div class="wmeta"><span class="chip2">${t("borough")} ${p.borough}</span><span class="chip2">${num(p.area_km2)} km²</span><div class="warea">${esc(areaName(w))}</div></div></div>
         <div class="wact"><button class="btn wwalk">${t("walk")}</button><button class="btn worbit">${t("orbit")}</button><button class="btn wreach">${t("reach")}</button><button class="btn wlink2">${t("share")}</button><button class="btn wprint">${t("print")}</button></div>
@@ -667,7 +667,7 @@ window.MHWards = (api) => {
 
   $("#q").placeholder = t("ph");                    // the search box is shared by both modules
   return {
-    setGeo, load, layers, animating, open, wardAt, clear,
+    setGeo, load, layers, animating, open, wardAt, clear, goPoint,
     hideBuildings: () => colsVisible(),
     spot: () => (active ? spot : null),
     activate(on) { active = on; if (on) { load().then(() => { sync(); card(); }); grow = 0; growT0 = performance.now(); api.kick(); } },

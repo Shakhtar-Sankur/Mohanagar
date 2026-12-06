@@ -24,6 +24,7 @@ body[data-mode="day"]{
   color-scheme:light;
 }
 body[data-module="wards"]{--acc:#6ea0ff;--acc-ink:#a9c6ff}
+body[data-module="wards"] #lens{display:none}   /* Realistic / Risk is a Fire Reach control */
 body[data-module="wards"][data-mode="day"]{--acc:#2563eb;--acc-ink:#1d4fc4}
 :root,body{--fire:var(--acc);   /* older rules and scripts call the accent --fire */
   /* worked out on body, where the module and the time of day set --acc */
