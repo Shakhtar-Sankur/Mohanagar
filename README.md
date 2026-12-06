@@ -92,6 +92,8 @@ rule: there 32-bit (GPU) and 64-bit (CPU) arithmetic can decide "touching" diffe
 up to about 2 mm apart 20 km from the grid origin. The check names every such case (`model/verify.json`).
 Agreement is measured across the wall, because a ray almost parallel to a wall moves a long way along it for a
 sub-millimetre change. Both use the same written rule: a ray passing within 2 mm of a wall's end touches it.
+Every weekly rebuild repeats this check on a fresh sample and publishes only if no ray is off by more than 5 mm
+(rounding of 32-bit numbers) apart from named corner cases; any ray that is, is logged in full in `verify.json`.
 
 ### Assumptions (in `tools/fire_reach.py` and `tools/vehicles.py`)
 

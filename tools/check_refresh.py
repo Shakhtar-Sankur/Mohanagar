@@ -21,8 +21,11 @@ def check(ok, what):
 v = load(new_dir, "verify.json")
 check(v["rays_checked"] == 50000, f"50,000 rays re-measured on the CPU ({v['rays_checked']})")
 check(v["agree_within_2mm"] >= 49950, f"at least 49,950 of them agree within 2 mm ({v['agree_within_2mm']})")
-check(v["rays_with_error_over_2mm"] == v["of_which_on_the_2mm_rule"],
-      f"every ray off by more than 2 mm is a named 2 mm corner-rule case ({v['rays_with_error_over_2mm']} of which {v['of_which_on_the_2mm_rule']})")
+# 32-bit numbers (GPU) are spaced about 2 mm apart at these coordinates, so a few millimetres is rounding; anything more
+# is a real disagreement (a missed or extra wall) unless it is a named corner-rule case, and it stops the refresh
+check(v["wall_position_error_max_mm_excluding_rule_cases"] <= 5.0,
+      f"no ray off by more than 5 mm except named 2 mm corner-rule cases (largest {v['wall_position_error_max_mm_excluding_rule_cases']:.2f} mm; "
+      f"{v['rays_with_error_over_2mm']} over 2 mm, of which {v['of_which_on_the_2mm_rule']} corner cases)")
 
 # 2. the standard fire engine computed twice (fire_reach.py and vehicles.py) gives exactly the same result
 fs, veh = load(new_dir, "fire_summary.json"), load(new_dir, "vehicles.json")["vehicles"]["engine"]
