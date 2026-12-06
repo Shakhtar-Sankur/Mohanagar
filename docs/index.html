@@ -121,11 +121,12 @@
 <div class="dock glass" role="toolbar">
   <div class="seg" id="mode"><button data-v="day" data-t="day">Day</button><button data-v="night" data-t="night">Night</button></div>
   <div class="seg" id="lens"><button data-v="real" data-t="real">Realistic</button><button data-v="risk" data-t="risk">Risk</button></div>
-  <label class="sun" id="sunbox"><span id="sunlabel">☀ 14:30</span><input id="sun" type="range" min="6.25" max="16.75" step="0.25" value="14.5" aria-label="Time of day"></label>
+  <div class="sun" id="sunbox"><button id="live" class="live on" type="button" aria-pressed="true"><i aria-hidden="true"></i><span data-t="live">Live</span></button><label><span id="sunlabel">☀ --:--</span><input id="sun" type="range" min="0" max="23.75" step="0.25" value="12" aria-label="Time of day (Kolkata)"></label></div>
   <button id="skyline" class="btn" data-t="skyline">Skyline</button>
   <button id="tilt" class="btn on" aria-pressed="true">3D</button>
   <button id="lang" class="btn">বাংলা</button>
 </div>
+<button id="wx" class="wx glass" type="button" hidden></button>
 <div id="nav" class="nav glass" role="group" aria-label="Move around the city">
   <div class="pad">
     <button data-a="turnL" data-k="Q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4V2M4.5 7A8 8 0 1 1 4 13"/></svg></button>

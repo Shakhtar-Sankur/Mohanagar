@@ -118,7 +118,10 @@
       water: "Nearest water", wk1: "pond or lake", wk2: "river or canal", wk3: "fire hydrant", wk4: "water tank", wn: "typical distance to water", wmap: "Everything about this ward",
       lim4: "Vehicle widths are typical values, not a particular model: a standard engine about 2.5 m wide needs 3.0 m of clear lane, a small tender about 2.0 m wide needs 2.5 m, and a fire bike needs 1.5 m and may also use footpaths at 8 km/h. Road speeds are the same for all three.",
       lim5: "Water: the nearest mapped pond, lake, tank, river or canal, or one of the 12 fire hydrants and 3 water tanks on the open map for this area, measured in a straight line from the walls. Whether a pump can draw from it is not checked.",
-      method: "Method, checks and limits", day: "Day", night: "Night", real: "Realistic", risk: "Risk",
+      method: "Method, checks and limits", day: "Day", night: "Night", live: "Live", liveOn: "Live: Kolkata's time now, with the real sun and moon. Moves on every minute.", liveOff: "Showing a chosen time. Press to go back to now.",
+      wxc: { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Drizzle", 53: "Drizzle", 55: "Drizzle", 56: "Drizzle", 57: "Drizzle", 61: "Rain", 63: "Rain", 65: "Heavy rain", 66: "Rain", 67: "Rain", 80: "Showers", 81: "Showers", 82: "Heavy showers", 95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm" },
+      aqi: ["Good", "Moderate", "Unhealthy for sensitive groups", "Unhealthy", "Very unhealthy", "Hazardous"],
+      wxTitle: (w) => `Kolkata now · ${w.temp}°C, feels ${w.feel}°C · humidity ${w.hum}% · wind ${w.wind} km/h` + (w.aqi != null ? ` · air quality ${w.aqi} (US AQI, ${w.aqiTxt}), PM2.5 ${w.pm} µg/m³` : "") + `\nUpdated ${w.at}. Weather and modelled air quality from Open-Meteo, refreshed every 10 minutes. Cloud and fog soften the shadows.\nThe city model (buildings, lanes, Fire Reach) is an OpenStreetMap snapshot of 2 Dec 2026.`, real: "Realistic", risk: "Risk",
       lim1: "Only 7 fire stations are on the open map; the city has more, so drive times are upper limits.",
       lim2: "Buildings: 214,359 from OpenStreetMap; where the open map had none, 52,261 traced by machine from satellite images by Google Open Buildings (high-confidence only) and 73,961 by Microsoft. A machine-traced building that a mapped street runs through is left out, so it cannot close a lane by mistake. Heights: about 1,000 mapped; the rest are satellite estimates (Google Open Buildings 2.5D, 2023), which on Kolkata's mapped buildings are within 3 m for 57 per cent; buildings with no clear signal are drawn as 3 floors. Parked vehicles, stalls, balconies and wires are not measured. Windows, rooftop water tanks and roof weathering are visual effects, not mapped. Trees: 629 stand where OpenStreetMap maps them; the others are spread evenly through mapped woods and parks to show green areas.",
       lim3: "For planning and preparation only. Not a safety certificate for any building or lane.",
@@ -139,7 +142,10 @@
       water: "নিকটতম জল", wk1: "পুকুর বা জলাশয়", wk2: "নদী বা খাল", wk3: "ফায়ার হাইড্রেন্ট", wk4: "জলের ট্যাঙ্ক", wn: "জলের সাধারণ দূরত্ব", wmap: "এই ওয়ার্ডের সব তথ্য",
       lim4: "গাড়ির মাপগুলি সাধারণ মান, কোনও নির্দিষ্ট মডেল নয়: প্রায় ২.৫ মিটার চওড়া সাধারণ দমকলের গাড়ির ৩.০ মিটার ফাঁকা গলি লাগে, প্রায় ২.০ মিটার চওড়া ছোট টেন্ডারের ২.৫ মিটার, আর ফায়ার বাইকের ১.৫ মিটার; বাইক ঘণ্টায় ৮ কিমি বেগে ফুটপাথেও চলতে পারে। রাস্তায় তিনটির গতি একই ধরা হয়েছে।",
       lim5: "জল: মানচিত্রে থাকা নিকটতম পুকুর, জলাশয়, ট্যাঙ্ক, নদী বা খাল, অথবা এই এলাকার উন্মুক্ত মানচিত্রে থাকা ১২টি ফায়ার হাইড্রেন্ট ও ৩টি জলের ট্যাঙ্কের একটি, দেওয়াল থেকে সোজা লাইনে মাপা। সেখান থেকে পাম্প জল টানতে পারবে কি না, তা যাচাই করা হয়নি।",
-      method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", real: "বাস্তব", risk: "ঝুঁকি",
+      method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", live: "লাইভ", liveOn: "লাইভ: কলকাতার এখনকার সময়, আসল সূর্য আর চাঁদ সমেত। প্রতি মিনিটে এগোয়।", liveOff: "বেছে নেওয়া সময় দেখানো হচ্ছে। এখনকার সময়ে ফিরতে চাপুন।",
+      wxc: { 0: "পরিষ্কার আকাশ", 1: "প্রায় পরিষ্কার", 2: "আংশিক মেঘলা", 3: "মেঘলা", 45: "কুয়াশা", 48: "কুয়াশা", 51: "গুঁড়ি গুঁড়ি বৃষ্টি", 53: "গুঁড়ি গুঁড়ি বৃষ্টি", 55: "গুঁড়ি গুঁড়ি বৃষ্টি", 56: "গুঁড়ি গুঁড়ি বৃষ্টি", 57: "গুঁড়ি গুঁড়ি বৃষ্টি", 61: "বৃষ্টি", 63: "বৃষ্টি", 65: "ভারী বৃষ্টি", 66: "বৃষ্টি", 67: "বৃষ্টি", 80: "বৃষ্টি", 81: "বৃষ্টি", 82: "ভারী বৃষ্টি", 95: "বজ্রবিদ্যুৎ সহ বৃষ্টি", 96: "বজ্রবিদ্যুৎ সহ বৃষ্টি", 99: "বজ্রবিদ্যুৎ সহ বৃষ্টি" },
+      aqi: ["ভালো", "মাঝারি", "সংবেদনশীলদের জন্য অস্বাস্থ্যকর", "অস্বাস্থ্যকর", "খুব অস্বাস্থ্যকর", "বিপজ্জনক"],
+      wxTitle: (w) => `কলকাতা এখন · ${num(w.temp)}°C, অনুভূত ${num(w.feel)}°C · আর্দ্রতা ${num(w.hum)}% · বাতাস ${num(w.wind)} কিমি/ঘণ্টা` + (w.aqi != null ? ` · বাতাসের মান ${num(w.aqi)} (US AQI, ${w.aqiTxt}), PM2.5 ${num(w.pm)} µg/m³` : "") + `\nহালনাগাদ ${num(w.at)}। আবহাওয়া ও মডেল-ভিত্তিক বাতাসের মান: Open-Meteo, প্রতি ১০ মিনিটে নতুন। মেঘ ও কুয়াশায় ছায়া নরম হয়।\nশহরের মডেল (বাড়ি, গলি, দমকলের নাগাল) ২ ডিসেম্বর ২০২৬-এর OpenStreetMap থেকে।`, real: "বাস্তব", risk: "ঝুঁকি",
       lim1: "উন্মুক্ত মানচিত্রে মাত্র ৭টি দমকল কেন্দ্র আছে; শহরে আরও আছে, তাই পৌঁছোনোর সময় সর্বোচ্চ সীমা।",
       lim2: "বাড়ি: ২,১৪,৩৫৯টি OpenStreetMap থেকে; যেখানে উন্মুক্ত মানচিত্রে বাড়ি ছিল না, সেখানে উপগ্রহচিত্র থেকে যন্ত্রে আঁকা ৫২,২৬১টি Google Open Buildings (শুধু উচ্চ আস্থার) ও ৭৩,৯৬১টি Microsoft থেকে। যে যন্ত্রে-আঁকা বাড়ির মধ্য দিয়ে মানচিত্রের রাস্তা গেছে, সেটি বাদ, যাতে ভুল করে কোনও গলি বন্ধ না হয়। উচ্চতা: প্রায় ১,০০০টি মানচিত্রে মাপা; বাকিগুলি উপগ্রহ থেকে অনুমান (Google Open Buildings 2.5D, ২০২৩), যা কলকাতার মাপা বাড়িগুলির ৫৭ শতাংশে ৩ মিটারের মধ্যে মেলে; স্পষ্ট সংকেত না থাকলে ৩ তলা ধরে আঁকা। দাঁড়িয়ে থাকা গাড়ি, দোকান, বারান্দা ও তার মাপা হয়নি। জানালা, ছাদের জলের ট্যাঙ্ক ও ছাদের দাগ দৃশ্যের জন্য, মানচিত্রের তথ্য নয়। গাছ: ৬২৯টি OpenStreetMap-এ যেখানে আছে সেখানেই; বাকিগুলি সবুজ এলাকা বোঝাতে মানচিত্রের বন ও পার্কে সমানভাবে ছড়ানো।",
       lim3: "শুধু পরিকল্পনা ও প্রস্তুতির জন্য। কোনও বাড়ি বা গলির নিরাপত্তা শংসাপত্র নয়।",
@@ -153,7 +159,34 @@
   const t = (k) => T[lang][k];
 
   /* ---------- state ---------- */
-  let mode = store.get("bt-mode") || "day", lens = store.get("bt-lens") || "real", tilted = true, hour = 14.5;
+  let lens = store.get("bt-lens") || "real", tilted = true;
+  /* ---------- live sky: Kolkata's own clock, the real sun and moon for today's date, live weather ---------- */
+  const RAD = Math.PI / 180, IST = 5.5 * 3600e3;
+  // low-precision sun and moon (about 1 degree, a few minutes at sunrise and sunset) over Kolkata, 22.57 N 88.36 E
+  function astro(ms) {
+    const d = ms / 86400000 + 2440587.5 - 2451545.0, e = (23.4397 - 3.6e-7 * d) * RAD;
+    const radec = (lon, lat) => ({ ra: Math.atan2(Math.sin(lon) * Math.cos(e) - Math.tan(lat) * Math.sin(e), Math.cos(lon)),
+      dec: Math.asin(Math.sin(lat) * Math.cos(e) + Math.cos(lat) * Math.sin(e) * Math.sin(lon)) });
+    const g = (357.529 + 0.98560028 * d) * RAD, q = 280.459 + 0.98564736 * d;
+    const S = radec((q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * RAD, 0);
+    const L = (218.316 + 13.176396 * d) * RAD, M = (134.963 + 13.064993 * d) * RAD, F = (93.272 + 13.229350 * d) * RAD;
+    const Mo = radec(L + 6.289 * RAD * Math.sin(M), 5.128 * RAD * Math.sin(F)), md = 385001 - 20905 * Math.cos(M);
+    const lst = (280.16 + 360.9856235 * d + 88.36) * RAD, la = 22.57 * RAD;
+    const hz = (o) => { const H = lst - o.ra;
+      return { el: Math.asin(Math.sin(la) * Math.sin(o.dec) + Math.cos(la) * Math.cos(o.dec) * Math.cos(H)) / RAD,
+        az: Math.atan2(-Math.sin(H) * Math.cos(o.dec), Math.cos(la) * Math.sin(o.dec) - Math.sin(la) * Math.cos(o.dec) * Math.cos(H)) }; };
+    const phi = Math.acos(Math.sin(S.dec) * Math.sin(Mo.dec) + Math.cos(S.dec) * Math.cos(Mo.dec) * Math.cos(S.ra - Mo.ra));
+    const inc = Math.atan2(149598000 * Math.sin(phi), md - 149598000 * Math.cos(phi));
+    return { sun: hz(S), moon: hz(Mo), lit: (1 + Math.cos(inc)) / 2 };
+  }
+  // light travels from the sky towards the ground: x east, y north, z up
+  const lightDir = (o) => [-Math.sin(o.az) * Math.cos(o.el * RAD), -Math.cos(o.az) * Math.cos(o.el * RAD), -Math.max(Math.sin(o.el * RAD), 0.05)];
+  const istHour = (ms) => { const d = new Date(ms + IST); return d.getUTCHours() + d.getUTCMinutes() / 60; };
+  const istMidnight = (ms) => ms - ((ms + IST) % 86400000);
+  const autoMode = (ms) => (astro(ms).sun.el < -0.833 ? "night" : "day");   // night from sunset to sunrise
+  // live: the clock follows now; locked: Day or Night was chosen by hand
+  let live = true, locked = false, when = Date.now(), wx = null;
+  let mode = autoMode(when), hour = istHour(when);
   let scenStamp = 0, W = null, X = null, module = store.get("bt-mod") === "wards" ? "wards" : "fire";   // X: the what-if simulator (whatif.js)   // the Wards module (wards.js) and which module is open
   const chunks = [];            // loaded building chunks
   let lanes = null, stations = null, wardsGeo = null, graph = null, graphLoading = null, trees = null, glints = null;
@@ -189,37 +222,35 @@
   map.addControl(overlay);
   window.btDeck = overlay;
 
-  // where the sun is over Kolkata (22.57 N, 88.36 E) on 2 December at a given hour, India Standard Time
-  function sunDir(h) {
-    const rad = Math.PI / 180, lat = 22.57 * rad, dec = -22.1 * rad;             // solar declination on 2 December
-    const solar = h + (88.36 - 82.5) * 4 / 60 + 10.9 / 60;                       // longitude correction + equation of time
-    const H = (solar - 12) * 15 * rad;
-    const el = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H));
-    const az = Math.atan2(-Math.sin(H) * Math.cos(dec), Math.cos(lat) * Math.sin(dec) - Math.sin(lat) * Math.cos(dec) * Math.cos(H));
-    // light travels from the sun towards the ground: x east, y north, z up
-    return { dir: [-Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), -Math.max(Math.sin(el), 0.05)], el: el / rad };
-  }
-  window.btSun = sunDir;
+  // the sun for any hour of the chosen day (kept for the console and other modules)
+  window.btSun = (h) => { const o = astro(istMidnight(when) + h * 3600e3).sun; return { dir: lightDir(o), el: o.el }; };
+  const cloud = () => (wx ? (wx.fog ? 1 : wx.cloud / 100) : 0);   // 0 clear .. 1 overcast or fog
   function lighting() {
-    if (mode === "night")
-      return new LightingEffect({ amb: new AmbientLight({ color: [150, 165, 210], intensity: 1.25 }),
-        // the moon casts soft shadows: day and night keep the same kind of lights, since deck.gl cannot switch a
-        // shadow-casting light on or off once it has drawn
-        moon: new DirectionalLight({ direction: [0.6, 0.9, -0.8], color: [170, 190, 235], intensity: 0.75, _shadow: true }) });
-    const s = sunDir(hour), low = Math.max(0, Math.min(1, s.el / 25));             // warmer, softer light near sunrise and sunset
-    const sun = new DirectionalLight({ direction: s.dir, color: [255, 228 + 18 * low, 196 + 34 * low], intensity: 0.9 + 0.8 * low, _shadow: true });
-    const eff = new LightingEffect({ amb: new AmbientLight({ color: [255, 250, 242], intensity: 0.95 }), sun });
-    return eff;
+    const A = astro(when), c = cloud();
+    if (mode === "night") {
+      // the real moon, as bright as tonight's phase; when it is below the horizon a faint sky light keeps the city readable.
+      // Day and night keep the same kind of lights, since deck.gl cannot switch a shadow-casting light on or off once it has drawn
+      const up = A.moon.el > 2, k = up ? A.lit * (1 - 0.7 * c) : 0;
+      return new LightingEffect({ amb: new AmbientLight({ color: [150, 165, 210], intensity: 1.1 + 0.3 * k }),
+        moon: new DirectionalLight({ direction: up ? lightDir(A.moon) : [0.6, 0.9, -0.8], color: [170, 190, 235], intensity: 0.3 + 0.6 * k, _shadow: true }) });
+    }
+    const s = A.sun, low = Math.max(0, Math.min(1, s.el / 25));             // warmer, softer light near sunrise and sunset
+    const sun = new DirectionalLight({ direction: lightDir(s), color: [255, 228 + 18 * low, 196 + 34 * low], intensity: (0.9 + 0.8 * low) * (1 - 0.45 * c), _shadow: true });
+    return new LightingEffect({ amb: new AmbientLight({ color: [255, 250, 242], intensity: 0.95 + 0.25 * c }), sun });
   }
 
+  function styleSky() {   // the sky greys under cloud and fog
+    const c = cloud(), mix = (a, b) => "#" + [0, 2, 4].map((k) => Math.round(parseInt(a.substr(k + 1, 2), 16) * (1 - c) + parseInt(b.substr(k + 1, 2), 16) * c).toString(16).padStart(2, "0")).join("");
+    if (mode === "day") try { map.setSky({ "sky-color": mix("#9cc4e4", "#b9bec4"), "horizon-color": mix("#f3ead8", "#dcdad4"), "fog-color": mix("#e9e2d2", "#d6d4cf"), "sky-horizon-blend": .6, "horizon-fog-blend": .7, "fog-ground-blend": .55, "atmosphere-blend": 0 }); } catch {}
+    else try { map.setSky({ "sky-color": "#05070c", "horizon-color": "#1d2a44", "fog-color": "#0d1117", "sky-horizon-blend": .5, "horizon-fog-blend": .6, "fog-ground-blend": .5, "atmosphere-blend": 0 }); } catch {}
+  }
   function styleBase() {
     for (const l of map.getStyle().layers) {
       const sl = l["source-layer"] || "";
       if (sl === "building" || /building/.test(l.id)) map.setLayoutProperty(l.id, "visibility", "none");
       if (sl === "boundary") map.setLayoutProperty(l.id, "visibility", "none");
     }
-    if (mode === "day") try { map.setSky({ "sky-color": "#9cc4e4", "horizon-color": "#f3ead8", "fog-color": "#e9e2d2", "sky-horizon-blend": .6, "horizon-fog-blend": .7, "fog-ground-blend": .55, "atmosphere-blend": 0 }); } catch {}
-    else try { map.setSky({ "sky-color": "#05070c", "horizon-color": "#1d2a44", "fog-color": "#0d1117", "sky-horizon-blend": .5, "horizon-fog-blend": .6, "fog-ground-blend": .5, "atmosphere-blend": 0 }); } catch {}
+    styleSky();
     if (wardsGeo && !map.getSource("wards")) {
       map.addSource("wards", { type: "geojson", data: wardsGeo, promoteId: "ward" });
       map.addLayer({ id: "ward-hit", type: "fill", source: "wards", paint: { "fill-color": "#000", "fill-opacity": 0 } });
@@ -407,10 +438,10 @@
   let effectKey = "", liveLight = null;
   const shadowAlpha = () => Math.round(Math.max(0, Math.min(1, map.getZoom() - 14)) * 5) / 10;
   function draw(now = performance.now()) {
-    const key = mode + hour;
+    const key = mode + Math.floor(when / 60000) + (wx ? wx.cloud + "" + wx.fog : "");
     const props = { layers: layers(now) };
     if (key !== effectKey) { props.effects = [lighting()]; effectKey = key; if (!liveLight) liveLight = props.effects[0]; }
-    liveLight.shadowColor = [28 / 255, 34 / 255, 60 / 255, shadowAlpha() * (mode === "night" ? 0.6 : 1)];   // deck.gl takes 0-1 values here
+    liveLight.shadowColor = [28 / 255, 34 / 255, 60 / 255, shadowAlpha() * (mode === "night" ? 0.6 : 1) * (1 - 0.7 * cloud())];   // deck.gl takes 0-1 values here
     overlay.setProps(props);
   }
   // animate only while a fire engine is on the road; otherwise the scene is redrawn only when something changes
@@ -610,14 +641,58 @@
     document.querySelectorAll("#mode button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === mode));
     document.querySelectorAll("#lens button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === lens));
     document.querySelectorAll("#veh button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === vehicle));
-    const hh = Math.floor(hour), mm = Math.round((hour - hh) * 60);
-    $("#sunlabel").textContent = "☀ " + num(String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0"));
+    const hh = Math.floor(hour), mm = Math.floor((hour - hh) * 60 + 1e-6);
+    const day = new Intl.DateTimeFormat(lang === "bn" ? "bn-IN" : "en-IN", { day: "numeric", month: lang === "bn" ? "long" : "short", timeZone: "Asia/Kolkata" }).format(when);
+    $("#sunlabel").innerHTML = (mode === "night" ? "☾ " : "☀ ") + num(String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0")) + `<span class="sdate"> · ${day}</span>`;
+    $("#sun").value = hour;
+    const lv = $("#live"); lv.classList.toggle("on", live); lv.setAttribute("aria-pressed", live);
+    lv.title = live ? t("liveOn") : t("liveOff");
   }
-  document.querySelectorAll("#mode button").forEach((b) => (b.onclick = () => {
-    if (mode === b.dataset.v) return; mode = b.dataset.v; store.set("bt-mode", mode); syncControls();
+  function setMode(m) {
+    if (m === mode) return; mode = m; syncControls(); renderWx();
     // a full style change (not a diff), so "style.load" always fires and the ward lines and water are added back;
     // the buildings, light and shadows do not wait for the basemap
-    map.setStyle(STYLE[mode], { diff: false }); draw(); }));
+    map.setStyle(STYLE[mode], { diff: false }); draw();
+  }
+  function goLive() { live = true; locked = false; when = Date.now(); hour = istHour(when); setMode(autoMode(when)); syncControls(); styleSky(); draw(); }
+  // every 20 s: the clock moves on; at sunset the city turns to night and at sunrise back to day
+  setInterval(() => { if (!live) return; const m = Math.floor(Date.now() / 60000); if (m === Math.floor(when / 60000)) return;
+    when = Date.now(); hour = istHour(when); setMode(autoMode(when)); syncControls(); draw(); }, 20000);
+  // coming back to the tab after a while: catch up at once
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && live) { when = Date.now(); hour = istHour(when); setMode(autoMode(when)); syncControls(); draw(); loadWx(); } });
+  $("#live").onclick = goLive;
+  // the movement pad sits just above the dock, however many rows the dock takes
+  new ResizeObserver(() => document.documentElement.style.setProperty("--dockh", document.querySelector(".dock").offsetHeight + "px")).observe(document.querySelector(".dock"));
+  // live weather and air quality for Kolkata from Open-Meteo (open data, no key; nothing about the viewer is sent)
+  const AQI_COL = ["#3fb950", "#d4b106", "#f0883e", "#f85149", "#a371f7", "#8e1537"];
+  async function loadWx() {
+    try {
+      const q = "latitude=22.57&longitude=88.36&timezone=Asia%2FKolkata";
+      const [w, a] = await Promise.all([
+        fetch("https://api.open-meteo.com/v1/forecast?" + q + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,cloud_cover,wind_speed_10m").then((r) => r.json()),
+        fetch("https://air-quality-api.open-meteo.com/v1/air-quality?" + q + "&current=us_aqi,pm2_5").then((r) => r.json()).catch(() => null)]);
+      const c = w.current; if (!c) throw 0;
+      const aqi = a && a.current && a.current.us_aqi != null ? Math.round(a.current.us_aqi) : null;
+      const prev = wx ? cloud() : -1;
+      wx = { temp: Math.round(c.temperature_2m), feel: Math.round(c.apparent_temperature), hum: Math.round(c.relative_humidity_2m), code: c.weather_code,
+        cloud: Math.round(c.cloud_cover), fog: c.weather_code === 45 || c.weather_code === 48, wind: Math.round(c.wind_speed_10m),
+        aqi, aqiBand: aqi == null ? 0 : [50, 100, 150, 200, 300, Infinity].findIndex((x) => aqi <= x), pm: a && a.current ? Math.round(a.current.pm2_5) : null,
+        at: (c.time || "").slice(11, 16) };
+      renderWx(); if (cloud() !== prev) styleSky(); draw();
+    } catch { if (!wx) $("#wx").hidden = true; }
+  }
+  function renderWx() {
+    const el = $("#wx"); if (!wx) return; el.hidden = false;
+    const ico = wx.fog ? "🌫" : wx.code >= 95 ? "⛈" : wx.code >= 51 ? "🌧" : wx.code >= 3 ? "☁" : wx.code >= 1 ? (mode === "night" ? "☁" : "⛅") : (mode === "night" ? "☾" : "☀");
+    const txt = (t("wxc")[wx.code] || "");
+    wx.aqiTxt = t("aqi")[wx.aqiBand];
+    el.innerHTML = `<span aria-hidden="true">${ico}</span> ${num(wx.temp)}° <span class="wxt">${txt}</span>` +
+      (wx.aqi != null ? ` <span class="aqi" style="--c:${AQI_COL[wx.aqiBand]}">AQI ${num(wx.aqi)}</span>` : "");
+    el.title = t("wxTitle")(wx); el.setAttribute("aria-label", el.title);
+  }
+  loadWx(); setInterval(loadWx, 600000);
+  document.querySelectorAll("#mode button").forEach((b) => (b.onclick = () => {
+    live = false; locked = true; setMode(b.dataset.v); syncControls(); }));
   document.querySelectorAll("#lens button").forEach((b) => (b.onclick = () => { lens = b.dataset.v; store.set("bt-lens", lens); syncControls(); draw(); }));
   document.querySelectorAll("#veh button").forEach((b) => (b.onclick = () => {
     if (vehicle === b.dataset.v) return; vehicle = b.dataset.v; store.set("bt-veh", vehicle); render(); draw();
@@ -625,7 +700,8 @@
     if (W) W.onVehicle();
     if (X) X.onVehicle();
     if (sel && chunks[sel.c.k]) dispatch(sel.c, sel.i); }));
-  $("#sun").oninput = (e) => { hour = +e.target.value; syncControls(); draw(); };
+  $("#sun").oninput = (e) => { live = false; hour = +e.target.value; when = istMidnight(when) + hour * 3600e3;
+    if (!locked) setMode(autoMode(when)); syncControls(); draw(); };
   $("#tilt").onclick = () => { tilted = !tilted; $("#tilt").classList.toggle("on", tilted); $("#tilt").setAttribute("aria-pressed", tilted);
     map.easeTo({ pitch: tilted ? 58 : 0, duration: 800 }); draw(); };
   // skyline: drop to street height and look across the city to the horizon
@@ -633,7 +709,7 @@
     if (!tilted) { tilted = true; $("#tilt").classList.add("on"); $("#tilt").setAttribute("aria-pressed", true); draw(); }
     map.easeTo({ pitch: 84, zoom: Math.max(map.getZoom(), 16.6), duration: 1600 });
   };
-  $("#lang").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("bt-lang", lang); render(); if (W) W.onLang(); if (X) X.onLang(); draw(); };
+  $("#lang").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("bt-lang", lang); render(); renderWx(); syncControls(); if (W) W.onLang(); if (X) X.onLang(); draw(); };
   $("#grip").onclick = () => $("#panel").classList.toggle("min");
 
   function render() {

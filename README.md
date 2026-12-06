@@ -57,6 +57,13 @@ Only 12 hydrants and 3 water tanks are on the open map for this area.
    that keeps each segment's clear width; the standard engine is computed again here and must match step 3 exactly
    (it does: 201,660 / 12,457 / 242 buildings, 2,536 narrow lanes). Then the nearest water source for every building.
 5. **Viewer** (`docs/`): deck.gl (WebGL2) over MapLibre GL.
+   * **live sky**: it opens at Kolkata's time now (India Standard Time, whatever the viewer's own time zone), with the
+     sun where it really is today; the clock moves on every minute, the city turns to night at sunset and back at
+     sunrise, and at night the moon is placed where it is, as bright as its phase (low-precision formulas, about
+     1 degree and a few minutes at sunrise and sunset). Drag the time or press Day or Night to look at another hour;
+     **Live** returns to now;
+   * **live weather and air quality** for Kolkata from Open-Meteo (open data, no key), refreshed every 10 minutes:
+     temperature, conditions and US AQI (modelled). Cloud and fog soften the shadows and grey the sky;
    * every building in 3D with **real sun shadows** for any hour of the day over Kolkata, from the whole city's skyline
      down to one lane: buildings stream in nearest first; windows, wall shading and shadows fade in as you come closer
      (only the buildings in and next to the view cast shadows, so the shadow map stays sharp);
@@ -184,5 +191,5 @@ Crowd flow for Durga Puja lanes · flood and storm surge · ground movement from
 Map data © OpenStreetMap contributors, ODbL (snapshot 2 December 2026). Machine-traced buildings and heights:
 Google Open Buildings v3 and 2.5D Temporal (CC BY 4.0; W. Sirko et al., arXiv:2107.12283 and arXiv:2310.11622) and
 Microsoft Global ML Building Footprints (CDLA Permissive 2.0). Ward boundaries: DataMeet, CC BY-SA. Ward facts:
-Wikipedia (CC BY-SA). Census of India 2011. Place search: Photon by Komoot (OpenStreetMap data).
+Wikipedia (CC BY-SA). Census of India 2011. Place search: Photon by Komoot (OpenStreetMap data). Weather and air quality: Open-Meteo (CC BY 4.0).
 Basemap: OpenFreeMap. Code: MIT, © 2026 Sankur Kundu.
