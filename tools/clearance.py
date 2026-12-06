@@ -101,6 +101,27 @@ v = {"rays_checked": int(len(pick)), "reference": "float64 exact segment interse
      "agree_within_2mm": int((side <= 0.002).sum()),
      "wall_position_error_max_mm_excluding_rule_cases": float(side[~on_rule].max() * 1000),
      "note": "rays nearly parallel to a wall move far along it for a sub-millimetre shift, so agreement is measured across the wall"}
+# every ray that disagrees beyond the rule, in full, so the cause can be found: where it is, what each side measured, and
+# every wall within 5 cm of it up to the farther hit (how far along the ray, how far past the wall's end, the wall's ends)
+from pyproj import Transformer   # noqa: E402
+_ll = Transformer.from_crs(32645, 4326, always_xy=True)
+dis = []
+for j in np.flatnonzero((side > 0.002) & ~on_rule)[:20]:
+    i = pick[j]; x, y, dx, dy = rays[i]; far = max(float(hits[i]), float(ref[j])) + 1.0
+    walls = []
+    for e in wtree.query(LineString([(x, y), (x + dx * far, y + dy * far)]), predicate="dwithin", distance=0.05):
+        x0, y0, x1, y1 = edges[e]; ex, ey = x1 - x0, y1 - y0; den = dx * ey - dy * ex
+        wx, wy = x0 - x, y0 - y
+        t = (wx * ey - wy * ex) / den if abs(den) > 1e-15 else None; u = (wx * dy - wy * dx) / den if abs(den) > 1e-15 else None
+        walls.append({"edge": int(e), "t_m": None if t is None else round(float(t), 4), "u": None if u is None else round(float(u), 6),
+                      "past_end_mm": None if u is None else round(float(max(-u, u - 1, 0) * np.hypot(ex, ey) * 1000), 3),
+                      "length_m": round(float(np.hypot(ex, ey)), 3), "ends": [round(float(c), 3) for c in (x0, y0, x1, y1)]})
+    lon, lat = _ll.transform(x, y)
+    dis.append({"ray": int(i), "x": round(float(x), 3), "y": round(float(y), 3), "lon": round(lon, 7), "lat": round(lat, 7),
+                "dir": [round(float(dx), 6), round(float(dy), 6)], "gpu_m": round(float(hits[i]), 4), "cpu_m": round(float(ref[j]), 4),
+                "cpu_past_end_mm": round(float(ref_over[j] * 1000), 3),
+                "walls_near_ray": sorted(walls, key=lambda w: w["t_m"] if w["t_m"] is not None else 1e9)})
+v["disagreements"] = dis
 json.dump(v, open(os.path.join(MODEL, "verify.json"), "w"), indent=1)
 print(json.dumps(v, indent=1))
 w = width[~np.isnan(width)]
