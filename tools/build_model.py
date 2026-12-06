@@ -109,6 +109,14 @@ for el in json.load(open(os.path.join(OSM, "fire.json")))["elements"]:
     if all(math.dist(xy, s["xy"]) > 80 for s in fs):
         fs.append({"xy": xy, "name": t.get("name") or t.get("name:en") or "Fire station", "osm": f'{el["type"]}/{el["id"]}'})
 fs = [s for s in fs if city.buffer(3000).contains(Point(s["xy"]))]
+for s in fs: s["src"] = "osm"
+# stations not yet on OpenStreetMap, from Overture Maps places and cross-checked (tools/fire_stations_listed.csv: a second
+# source, the point on the street of its address, inside the wards); skipped when within 150 m of a mapped station
+import csv   # noqa: E402
+for r in csv.DictReader(open(os.path.join(ROOT, "tools", "fire_stations_listed.csv"))):
+    xy = TO_M.transform(float(r["lon"]), float(r["lat"]))
+    if all(math.dist(xy, s["xy"]) > 150 for s in fs):
+        fs.append({"xy": xy, "name": r["name"], "osm": "", "src": "listed", "source": "Overture Maps places " + r["overture_id"] + "; " + r["second_source"]})
 
 np.savez_compressed(os.path.join(MODEL, "walls.npz"), edges=edges)
 json.dump([{"id": r["id"], "nodes": r["nodes"], "hw": r["hw"], "name": r["name"], "oneway": r["oneway"], "width": r["width"], "service": r["service"],

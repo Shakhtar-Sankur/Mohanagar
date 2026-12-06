@@ -92,6 +92,7 @@ jobs:
           python3 tools/snapshot.py
           python3 tools/wardmap/build_firereach.py
           python3 tools/import_wards.py
+          python3 tools/mapping_priorities.py
 
       - name: Quality checks (the new data is published only if all pass)
         run: python3 tools/check_refresh.py /tmp/prev docs/data

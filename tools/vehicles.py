@@ -164,7 +164,7 @@ for name in chunks.files:
 # ---------- summaries ----------
 ward = np.array([b["ward"] for b in blds]); I = np.flatnonzero(inside)
 out = {"assumptions": {"vehicles": VEHICLES, "speeds_kmh": SPEED, "footway_speed_kmh": 8, "hose_bands_m": HOSE,
-                       "stations": f"OpenStreetMap only ({len(stations)})", "hydrants": f"OpenStreetMap only ({int((hk == 3).sum())} hydrants, {int((hk == 4).sum())} water tanks)"},
+                       "stations": f"{sum(s.get('src', 'osm') == 'osm' for s in stations)} from OpenStreetMap + {sum(s.get('src') == 'listed' for s in stations)} cross-checked from Overture Maps", "hydrants": f"OpenStreetMap only ({int((hk == 3).sum())} hydrants, {int((hk == 4).sum())} water tanks)"},
        "vehicles": {}, "water": {}}
 lane_roads = [(k, narrow.get(k, np.inf)) for k, r in enumerate(roads) if r["hw"] in SPEED]
 for v in VEHICLES:

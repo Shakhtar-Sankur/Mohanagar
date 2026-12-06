@@ -93,6 +93,43 @@
     }
     return { n: hs.length, pos: new Float32Array(xs), h: new Float32Array(hs), white: new Uint8Array(col), data: { length: hs.length } };
   }
+  // a rooftop stair room ("chilekotha"): a box one metre each way, scaled per roof (a visual effect)
+  function boxMesh() {
+    const P = [], N = [], F = [[[1, 0, 0], [[.5, -.5, 0], [.5, .5, 0], [.5, .5, 1], [.5, -.5, 1]]], [[-1, 0, 0], [[-.5, .5, 0], [-.5, -.5, 0], [-.5, -.5, 1], [-.5, .5, 1]]],
+      [[0, 1, 0], [[.5, .5, 0], [-.5, .5, 0], [-.5, .5, 1], [.5, .5, 1]]], [[0, -1, 0], [[-.5, -.5, 0], [.5, -.5, 0], [.5, -.5, 1], [-.5, -.5, 1]]], [[0, 0, 1], [[-.5, -.5, 1], [.5, -.5, 1], [.5, .5, 1], [-.5, .5, 1]]]];
+    for (const [n, q] of F) for (const i of [0, 1, 2, 0, 2, 3]) { P.push(...q[i]); N.push(...n); }
+    return { attributes: { positions: { value: new Float32Array(P), size: 3 }, normals: { value: new Float32Array(N), size: 3 } } };
+  }
+  const BOX = boxMesh();
+  // stair rooms on about seven in ten buildings of three floors or more: set 3 m from the middle of the roof along its
+  // first wall, turned square to that wall, only when that spot is on the roof
+  function stairsFor(c) {
+    const xs = [], hs = [], yaw = [], DX = 1 / (111320 * Math.cos(22.55 * Math.PI / 180)), DY = 1 / 110540;
+    const inPoly = (x, y, s0, s1) => { let ins = false;
+      for (let k = s0, j = s1 - 1; k < s1; j = k++) { const xi = c.pos[2 * k], yi = c.pos[2 * k + 1], xj = c.pos[2 * j], yj = c.pos[2 * j + 1];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins; } return ins; };
+    for (let i = 0; i < c.n; i++) {
+      const h = c.H[i] > 0 ? c.H[i] : 9.6, r = ((i * 2246822519) >>> 0) / 4294967296;
+      if (h < 9 || h > 60 || r > 0.7) continue;
+      const s0 = c.starts[i], s1 = c.starts[i + 1] - 1; if (s1 - s0 < 3) continue;
+      let x = 0, y = 0; for (let k = s0; k < s1; k++) { x += c.pos[2 * k]; y += c.pos[2 * k + 1]; } x /= s1 - s0; y /= s1 - s0;
+      const ex = (c.pos[2 * s0 + 2] - c.pos[2 * s0]) / DX, ey = (c.pos[2 * s0 + 3] - c.pos[2 * s0 + 1]) / DY, L = Math.hypot(ex, ey); if (L < 6) continue;
+      const ux = ex / L, uy = ey / L, sx = x + 3 * ux * DX, sy = y + 3 * uy * DY;
+      // the whole box must be on the roof: its four corners inside the outline
+      const ok = [[1.6, 1.6], [1.6, -1.6], [-1.6, 1.6], [-1.6, -1.6]].every(([a, b]) => inPoly(sx + (a * ux - b * uy) * DX, sy + (a * uy + b * ux) * DY, s0, s1));
+      if (!ok) continue;
+      xs.push(sx, sy); hs.push(h); yaw.push(Math.atan2(uy, ux) * 180 / Math.PI);
+    }
+    return { n: hs.length, pos: new Float32Array(xs), h: new Float32Array(hs), yaw: new Float32Array(yaw), data: { length: hs.length } };
+  }
+  // the parapet along every roof edge: the outline at roof height, made once per chunk when first seen close up
+  function rimsFor(c) {
+    if (c.rims) return c.rims;
+    const m = c.pos.length / 2, P = new Float32Array(m * 3);
+    for (let i = 0; i < c.n; i++) { const h = (c.H[i] > 0 ? c.H[i] : 9.6) + 0.05;
+      for (let k = c.starts[i]; k < c.starts[i + 1]; k++) { P[3 * k] = c.pos[2 * k]; P[3 * k + 1] = c.pos[2 * k + 1]; P[3 * k + 2] = h; } }
+    return (c.rims = { length: c.n, startIndices: c.starts, attributes: { getPath: { value: P, size: 3 } } });
+  }
   const O = [88.24, 22.42];
   const $ = (s) => document.querySelector(s);
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -118,12 +155,12 @@
       water: "Nearest water", wk1: "pond or lake", wk2: "river or canal", wk3: "fire hydrant", wk4: "water tank", wn: "typical distance to water", wmap: "Everything about this ward",
       lim4: "Vehicle widths are typical values, not a particular model: a standard engine about 2.5 m wide needs 3.0 m of clear lane, a small tender about 2.0 m wide needs 2.5 m, and a fire bike needs 1.5 m and may also use footpaths at 8 km/h. Road speeds are the same for all three.",
       lim5: "Water: the nearest mapped pond, lake, tank, river or canal, or one of the 12 fire hydrants and 3 water tanks on the open map for this area, measured in a straight line from the walls. Whether a pump can draw from it is not checked.",
-      method: "Method, checks and limits", day: "Day", night: "Night", soonmore: "3 more soon", live: "Live", liveOn: "Live: Kolkata's time now, with the real sun and moon. Moves on every minute.", liveOff: "Showing a chosen time. Press to go back to now.",
+      method: "Method, checks and limits", day: "Day", night: "Night", soonmore: "3 more soon", fieldlink: "Field check: measure 30 lanes with a tape →", live: "Live", liveOn: "Live: Kolkata's time now, with the real sun and moon. Moves on every minute.", liveOff: "Showing a chosen time. Press to go back to now.",
       wxc: { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Drizzle", 53: "Drizzle", 55: "Drizzle", 56: "Drizzle", 57: "Drizzle", 61: "Rain", 63: "Rain", 65: "Heavy rain", 66: "Rain", 67: "Rain", 80: "Showers", 81: "Showers", 82: "Heavy showers", 95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm" },
       aqi: ["Good", "Moderate", "Unhealthy for sensitive groups", "Unhealthy", "Very unhealthy", "Hazardous"],
       wxTitle: (w) => `Kolkata now · ${w.temp}°C, feels ${w.feel}°C · humidity ${w.hum}% · wind ${w.wind} km/h` + (w.aqi != null ? ` · air quality ${w.aqi} (US AQI, ${w.aqiTxt}), PM2.5 ${w.pm} µg/m³` : "") + `\nUpdated ${w.at}. Weather and modelled air quality from Open-Meteo, refreshed every 10 minutes. Cloud and fog soften the shadows.\nThe city model (buildings, lanes, Fire Reach) is built from OpenStreetMap data of ${osmDay()}, rebuilt every week.`, real: "Realistic", risk: "Risk",
-      lim1: "Only 7 fire stations are on the open map; the city has more, so drive times are upper limits.",
-      lim2: "Buildings: 214,359 from OpenStreetMap; where the open map had none, 52,261 traced by machine from satellite images by Google Open Buildings (high-confidence only) and 73,961 by Microsoft. A machine-traced building that a mapped street runs through is left out, so it cannot close a lane by mistake. Heights: about 1,000 mapped; the rest are satellite estimates (Google Open Buildings 2.5D, 2023), which on Kolkata's mapped buildings are within 3 m for 57 per cent; buildings with no clear signal are drawn as 3 floors. Parked vehicles, stalls, balconies and wires are not measured. Windows, rooftop water tanks and roof weathering are visual effects, not mapped. Trees: 629 stand where OpenStreetMap maps them; the others are spread evenly through mapped woods and parks to show green areas.",
+      lim1: "Fire stations: those on the open map, plus stations not yet mapped there that were cross-checked (amber markers: a point in Overture Maps, confirmed by a second source, on the street of its address). The city has still more, so drive times are upper limits.",
+      lim2: "Buildings: 214,359 from OpenStreetMap; where the open map had none, 52,261 traced by machine from satellite images by Google Open Buildings (high-confidence only) and 73,961 by Microsoft. A machine-traced building that a mapped street runs through is left out, so it cannot close a lane by mistake. Heights: about 1,000 mapped; the rest are satellite estimates (Google Open Buildings 2.5D, 2023), which on Kolkata's mapped buildings are within 3 m for 57 per cent; buildings with no clear signal are drawn as 3 floors. Parked vehicles, stalls, balconies and wires are not measured. Windows, rooftop water tanks, stair rooms, parapets and roof weathering are visual effects, not mapped. Trees: 629 stand where OpenStreetMap maps them; the others are spread evenly through mapped woods and parks to show green areas.",
       lim3: "For planning and preparation only. Not a safety certificate for any building or lane.",
       data: "© OpenStreetMap contributors (ODbL), {osm} · Google Open Buildings v3 and 2.5D (CC BY 4.0) · Microsoft Building Footprints (CDLA Permissive 2.0) · Wards: DataMeet (CC BY-SA) · Basemap: OpenFreeMap",
       verify: (v) => `Every lane is measured by 4.5 million GPU rays between the mapped walls. ${v.n} rays picked at random were measured again with exact double-precision maths: ${v.a} agree to within ${v.mm} mm` + (v.r ? `; the other ${v.r} pass within about 2 mm of a wall's corner, right on the 2 mm touching rule, where 32-bit and 64-bit arithmetic round differently.` : "."),
@@ -142,11 +179,11 @@
       water: "নিকটতম জল", wk1: "পুকুর বা জলাশয়", wk2: "নদী বা খাল", wk3: "ফায়ার হাইড্রেন্ট", wk4: "জলের ট্যাঙ্ক", wn: "জলের সাধারণ দূরত্ব", wmap: "এই ওয়ার্ডের সব তথ্য",
       lim4: "গাড়ির মাপগুলি সাধারণ মান, কোনও নির্দিষ্ট মডেল নয়: প্রায় ২.৫ মিটার চওড়া সাধারণ দমকলের গাড়ির ৩.০ মিটার ফাঁকা গলি লাগে, প্রায় ২.০ মিটার চওড়া ছোট টেন্ডারের ২.৫ মিটার, আর ফায়ার বাইকের ১.৫ মিটার; বাইক ঘণ্টায় ৮ কিমি বেগে ফুটপাথেও চলতে পারে। রাস্তায় তিনটির গতি একই ধরা হয়েছে।",
       lim5: "জল: মানচিত্রে থাকা নিকটতম পুকুর, জলাশয়, ট্যাঙ্ক, নদী বা খাল, অথবা এই এলাকার উন্মুক্ত মানচিত্রে থাকা ১২টি ফায়ার হাইড্রেন্ট ও ৩টি জলের ট্যাঙ্কের একটি, দেওয়াল থেকে সোজা লাইনে মাপা। সেখান থেকে পাম্প জল টানতে পারবে কি না, তা যাচাই করা হয়নি।",
-      method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", soonmore: "আরও ৩টি শীঘ্রই", live: "লাইভ", liveOn: "লাইভ: কলকাতার এখনকার সময়, আসল সূর্য আর চাঁদ সমেত। প্রতি মিনিটে এগোয়।", liveOff: "বেছে নেওয়া সময় দেখানো হচ্ছে। এখনকার সময়ে ফিরতে চাপুন।",
+      method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", soonmore: "আরও ৩টি শীঘ্রই", fieldlink: "মাঠে যাচাই: ফিতে দিয়ে ৩০টি গলি মাপুন →", live: "লাইভ", liveOn: "লাইভ: কলকাতার এখনকার সময়, আসল সূর্য আর চাঁদ সমেত। প্রতি মিনিটে এগোয়।", liveOff: "বেছে নেওয়া সময় দেখানো হচ্ছে। এখনকার সময়ে ফিরতে চাপুন।",
       wxc: { 0: "পরিষ্কার আকাশ", 1: "প্রায় পরিষ্কার", 2: "আংশিক মেঘলা", 3: "মেঘলা", 45: "কুয়াশা", 48: "কুয়াশা", 51: "গুঁড়ি গুঁড়ি বৃষ্টি", 53: "গুঁড়ি গুঁড়ি বৃষ্টি", 55: "গুঁড়ি গুঁড়ি বৃষ্টি", 56: "গুঁড়ি গুঁড়ি বৃষ্টি", 57: "গুঁড়ি গুঁড়ি বৃষ্টি", 61: "বৃষ্টি", 63: "বৃষ্টি", 65: "ভারী বৃষ্টি", 66: "বৃষ্টি", 67: "বৃষ্টি", 80: "বৃষ্টি", 81: "বৃষ্টি", 82: "ভারী বৃষ্টি", 95: "বজ্রবিদ্যুৎ সহ বৃষ্টি", 96: "বজ্রবিদ্যুৎ সহ বৃষ্টি", 99: "বজ্রবিদ্যুৎ সহ বৃষ্টি" },
       aqi: ["ভালো", "মাঝারি", "সংবেদনশীলদের জন্য অস্বাস্থ্যকর", "অস্বাস্থ্যকর", "খুব অস্বাস্থ্যকর", "বিপজ্জনক"],
       wxTitle: (w) => `কলকাতা এখন · ${num(w.temp)}°C, অনুভূত ${num(w.feel)}°C · আর্দ্রতা ${num(w.hum)}% · বাতাস ${num(w.wind)} কিমি/ঘণ্টা` + (w.aqi != null ? ` · বাতাসের মান ${num(w.aqi)} (US AQI, ${w.aqiTxt}), PM2.5 ${num(w.pm)} µg/m³` : "") + `\nহালনাগাদ ${num(w.at)}। আবহাওয়া ও মডেল-ভিত্তিক বাতাসের মান: Open-Meteo, প্রতি ১০ মিনিটে নতুন। মেঘ ও কুয়াশায় ছায়া নরম হয়।\nশহরের মডেল (বাড়ি, গলি, দমকলের নাগাল) ${osmDay()}-এর OpenStreetMap থেকে, প্রতি সপ্তাহে নতুন করে তৈরি।`, real: "বাস্তব", risk: "ঝুঁকি",
-      lim1: "উন্মুক্ত মানচিত্রে মাত্র ৭টি দমকল কেন্দ্র আছে; শহরে আরও আছে, তাই পৌঁছোনোর সময় সর্বোচ্চ সীমা।",
+      lim1: "দমকল কেন্দ্র: উন্মুক্ত মানচিত্রে যেগুলি আছে, আর যেগুলি এখনও নেই কিন্তু যাচাই করা হয়েছে (হলুদ চিহ্ন: Overture Maps-এর বিন্দু, দ্বিতীয় সূত্রে নিশ্চিত, ঠিকানার রাস্তাতেই)। শহরে আরও কেন্দ্র আছে, তাই পৌঁছোনোর সময় সর্বোচ্চ সীমা।",
       lim2: "বাড়ি: ২,১৪,৩৫৯টি OpenStreetMap থেকে; যেখানে উন্মুক্ত মানচিত্রে বাড়ি ছিল না, সেখানে উপগ্রহচিত্র থেকে যন্ত্রে আঁকা ৫২,২৬১টি Google Open Buildings (শুধু উচ্চ আস্থার) ও ৭৩,৯৬১টি Microsoft থেকে। যে যন্ত্রে-আঁকা বাড়ির মধ্য দিয়ে মানচিত্রের রাস্তা গেছে, সেটি বাদ, যাতে ভুল করে কোনও গলি বন্ধ না হয়। উচ্চতা: প্রায় ১,০০০টি মানচিত্রে মাপা; বাকিগুলি উপগ্রহ থেকে অনুমান (Google Open Buildings 2.5D, ২০২৩), যা কলকাতার মাপা বাড়িগুলির ৫৭ শতাংশে ৩ মিটারের মধ্যে মেলে; স্পষ্ট সংকেত না থাকলে ৩ তলা ধরে আঁকা। দাঁড়িয়ে থাকা গাড়ি, দোকান, বারান্দা ও তার মাপা হয়নি। জানালা, ছাদের জলের ট্যাঙ্ক ও ছাদের দাগ দৃশ্যের জন্য, মানচিত্রের তথ্য নয়। গাছ: ৬২৯টি OpenStreetMap-এ যেখানে আছে সেখানেই; বাকিগুলি সবুজ এলাকা বোঝাতে মানচিত্রের বন ও পার্কে সমানভাবে ছড়ানো।",
       lim3: "শুধু পরিকল্পনা ও প্রস্তুতির জন্য। কোনও বাড়ি বা গলির নিরাপত্তা শংসাপত্র নয়।",
       data: "© OpenStreetMap অবদানকারীরা (ODbL), {osm} · Google Open Buildings v3 ও 2.5D (CC BY 4.0) · Microsoft Building Footprints (CDLA Permissive 2.0) · ওয়ার্ড: DataMeet (CC BY-SA) · মানচিত্র: OpenFreeMap",
@@ -494,7 +531,7 @@
                     - Math.hypot((q[0].bbox[0] + q[0].bbox[2]) / 2 - mc.lng, (q[0].bbox[1] + q[0].bbox[3]) / 2 - mc.lat)).forEach(([c, k]) => {
       chunks[k] = null;
       Promise.all([gunzip("data/" + c.file + ".gz"), gunzip("data/" + c.file.replace("b", "v") + ".gz")])
-        .then(([a, x]) => { const c = Object.assign(parseExtra(x, parseChunk(a)), { k }); c.tanks = tanksFor(c); chunks[k] = c; draw(); });
+        .then(([a, x]) => { const c = Object.assign(parseExtra(x, parseChunk(a)), { k }); c.tanks = tanksFor(c); c.stairs = stairsFor(c); chunks[k] = c; draw(); });
     });
   }
   let viewKey = "";
@@ -543,6 +580,13 @@
         getPosition: (_, { index: i }) => [T.pos[2 * i], T.pos[2 * i + 1], T.h[i]], getScale: [1.25, 1.25, 1.2],
         getColor: (_, { index: i }) => T.white[i] ? (mode === "night" ? [70, 72, 76] : [226, 226, 220]) : (mode === "night" ? [14, 15, 17] : [38, 40, 44]),
         updateTriggers: { getColor: mode }, material: { ambient: .5, diffuse: .65, shininess: 30, specularColor: [60, 60, 60] } }));
+      const S = c.stairs;
+      if (S && S.n) L.push(new SimpleMeshLayer({ id: "stairs" + c.k, data: S.data, shadowEnabled: nearView(c), mesh: BOX, coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS, coordinateOrigin: [O[0], O[1], 0],
+        getPosition: (_, { index: i }) => [S.pos[2 * i], S.pos[2 * i + 1], S.h[i]], getScale: [3.0, 2.6, 2.5], getOrientation: (_, { index: i }) => [0, -S.yaw[i], 0],
+        getColor: mode === "night" ? [52, 54, 60] : [208, 200, 186], updateTriggers: { getColor: mode }, material: { ambient: .55, diffuse: .6, shininess: 8, specularColor: [20, 20, 20] } }));
+      if (map.getZoom() >= 16 && nearView(c)) L.push(new PathLayer({ id: "rims" + c.k, data: rimsFor(c), _pathType: "loop", getWidth: 0.45, widthUnits: "meters", widthMinPixels: 0.5,
+        billboard: false, coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS, coordinateOrigin: [O[0], O[1], 0], shadowEnabled: false,
+        getColor: mode === "night" ? [64, 68, 78] : [226, 220, 206], updateTriggers: { getColor: mode } }));
     }
     if (trees && tilted) {
       const T = trees, at = (_, { index: i }) => [T.pos[2 * i], T.pos[2 * i + 1], 0], size = (_, { index: i }) => [T.h[i], T.h[i], T.h[i]];
@@ -573,8 +617,8 @@
     if (W) L.push(...W.layers(now));
     if (X && module === "fire") L.push(...X.layers());
     if (stations) {
-      L.push(new ScatterplotLayer({ id: "st-halo", data: stations, getPosition: (d) => d.c, getRadius: 22, radiusUnits: "pixels", getFillColor: [255, 106, 61, 55], parameters: { depthTest: false }, shadowEnabled: false }));
-      L.push(new ScatterplotLayer({ id: "st", data: stations, getPosition: (d) => d.c, getRadius: 7, radiusUnits: "pixels", getFillColor: [255, 106, 61], stroked: true,
+      L.push(new ScatterplotLayer({ id: "st-halo", data: stations, getPosition: (d) => d.c, getRadius: 22, radiusUnits: "pixels", getFillColor: (d) => (d.listed ? [244, 176, 65, 55] : [255, 106, 61, 55]), parameters: { depthTest: false }, shadowEnabled: false }));
+      L.push(new ScatterplotLayer({ id: "st", data: stations, getPosition: (d) => d.c, getRadius: 7, radiusUnits: "pixels", getFillColor: (d) => (d.listed ? [244, 176, 65] : [255, 106, 61]), stroked: true,
         getLineColor: [255, 255, 255], lineWidthMinPixels: 2.5, parameters: { depthTest: false }, shadowEnabled: false }));
     }
     if (data.veh && street()) {
@@ -975,7 +1019,7 @@
   Promise.all(["buildings.json", "fire_summary.json", "verify.json", "vehicles.json", "fire_stations.geojson", "wards.geojson"].map(json))
     .then(([idx, s, v, vh, st, wg]) => {
       Object.assign(data, { index: idx, summary: s, verify: v, veh: vh });
-      stations = st.features.map((f) => ({ c: f.geometry.coordinates, name: f.properties.name }));
+      stations = st.features.map((f) => ({ c: f.geometry.coordinates, name: f.properties.name, listed: f.properties.src === "listed" }));
       stations.forEach((s) => { const el = document.createElement("div"); el.className = "stlabel"; el.textContent = s.name;
         new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -16] }).setLngLat(s.c).addTo(map); });
       wardsGeo = wg; if (map.isStyleLoaded()) { styleBase(); applyTheme(); } W.setGeo(wg);

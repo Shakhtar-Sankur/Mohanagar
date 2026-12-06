@@ -6,7 +6,8 @@ Assumptions (all stated in the output, all easy to change):
   * a lane is only marked too narrow where two measuring points in a row (4 m of lane) are narrow, so a single
     mapping glitch does not close a street;
   * driving speeds by road type are set below; one-way rules are not applied to fire engines;
-  * fire stations are those mapped in OpenStreetMap; the official list is larger, so drive times are upper bounds.
+  * fire stations: those mapped in OpenStreetMap, plus stations not yet mapped there that were cross-checked in
+    tools/fire_stations_listed.csv; the city has still more, so drive times are upper bounds.
 """
 import heapq, json, math, os, collections
 import numpy as np
@@ -114,7 +115,7 @@ for k, (state, w) in road_state.items():
                   "properties": {"state": state, "w": round(w, 2), "name": roads[k]["name"], "hw": roads[k]["hw"]}})
 json.dump({"type": "FeatureCollection", "features": lanes}, open(os.path.join(OUT, "fire_lanes.geojson"), "w"), separators=(",", ":"))
 json.dump({"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": list(map(lambda v: round(v, 6), TO_LL.transform(*s["xy"])))},
-            "properties": {"name": s["name"], "osm": s["osm"]}} for s in stations]}, open(os.path.join(OUT, "fire_stations.geojson"), "w"))
+            "properties": {"name": s["name"], "osm": s["osm"], "src": s.get("src", "osm"), "source": s.get("source", "OpenStreetMap")}} for s in stations]}, open(os.path.join(OUT, "fire_stations.geojson"), "w"))
 
 wards = {}
 for w, rows in sorted(per_ward.items()):
@@ -125,7 +126,7 @@ json.dump(wards, open(os.path.join(OUT, "fire_wards.json"), "w"), indent=0)
 states = collections.Counter(s for s, _ in road_state.values())
 inside = [b for b in range(len(blds)) if blds[b]["ward"] >= 0]
 summary = {"assumptions": {"engine_width_m": ENGINE_W, "pass_width_m": PASS_W, "tight_below_m": TIGHT_W, "speeds_kmh": SPEED,
-                           "hose_bands_m": HOSE, "stations": "OpenStreetMap only (" + str(len(stations)) + ")"},
+                           "hose_bands_m": HOSE, "stations": f"{sum(s.get('src', 'osm') == 'osm' for s in stations)} from OpenStreetMap + {sum(s.get('src') == 'listed' for s in stations)} cross-checked from Overture Maps"},
            "drivable_roads": len(road_state), "roads_pass": states["pass"], "roads_tight": states["tight"], "roads_too_narrow": states["narrow"],
            "buildings": len(inside),
            "buildings_easy": int(sum(hose_m[i] <= HOSE[0] for i in inside)),

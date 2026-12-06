@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Field Check · Mohanagar</title>
+<meta name="description" content="Measure 30 Kolkata lanes with a tape and check Mohanagar's clear widths against the street.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f1622">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+<style>
+:root{--ink:#131922;--ink2:#3b4552;--muted:#687383;--line:rgba(17,24,39,.1);--bg:#f4f2ee;--card:#fff;--sunken:#f0f2f5;--acc:#e4502a;--g:#169a5f;--b:#2563eb;
+  --head:"Plus Jakarta Sans","Noto Sans Bengali",system-ui,sans-serif;--body:"Inter","Noto Sans Bengali",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ink:#eef2f7;--ink2:#c5cdd8;--muted:#8e9aaa;--line:rgba(255,255,255,.1);--bg:#0d1117;--card:#151c28;--sunken:#1c2533;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header img{width:34px;height:34px;border-radius:9px}header b{font:700 19px/1 "Fraunces",serif}header small{display:block;font:700 10.5px var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+header a{margin-left:auto;font:700 13px var(--head);color:var(--acc);text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:14px 16px 90px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 15px;margin:0 0 12px}
+h1{font:700 24px/1.15 "Fraunces",serif;margin:4px 0 6px}h2{font:800 12px var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+p{margin:6px 0}.muted{color:var(--muted)}.small{font-size:13px}
+.prog{height:9px;border-radius:99px;background:var(--sunken);overflow:hidden;margin:8px 0 4px}.prog i{display:block;height:100%;background:var(--g);width:0}
+#map{height:46vh;min-height:280px;border-radius:16px;overflow:hidden;border:1px solid var(--line);margin:0 0 12px}
+.list{display:grid;gap:6px}.pt{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--sunken);cursor:pointer;text-align:left;width:100%;color:inherit;font:inherit}
+.pt b{font:800 14px var(--head);min-width:40px}.pt .s{flex:1;min-width:0}.pt .s span{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt .st{font:800 10.5px var(--head);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:color-mix(in srgb,var(--b) 14%,transparent);color:var(--b)}
+.pt.done .st{background:color-mix(in srgb,var(--g) 16%,transparent);color:var(--g)}.pt.on{outline:2px solid var(--acc)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.tabs button{border:1px solid var(--line);background:var(--sunken);color:var(--ink2);font:700 12.5px var(--head);padding:7px 11px;border-radius:99px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+label{display:block;margin:10px 0 0;font:700 12.5px var(--head);color:var(--ink2)}
+input,textarea{width:100%;margin-top:5px;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--sunken);color:var(--ink);font:16px var(--body)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:11px 14px;font:800 14px var(--head);cursor:pointer;text-decoration:none;background:var(--sunken);color:var(--ink);border:1px solid var(--line)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dist{font:800 30px/1 var(--head);font-variant-numeric:tabular-nums}.arrow{display:inline-block;width:34px;height:34px;transition:transform .3s}
+.how li{margin:4px 0}.bn{font-size:13.5px;color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:99px;font:700 13px var(--head);z-index:9}
+.mk{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 9.5px var(--head);color:#fff;background:var(--b);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
+.mk.done{background:var(--g)}.mk.on{background:var(--acc);transform:scale(1.25)}
+.me{width:16px;height:16px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.25)}
+</style>
+</head>
+<body>
+<header><img src="../logo.svg" alt=""><div><b>Field Check</b><small>Mohanagar · 30 lanes</small></div><a href="../">← Mohanagar</a></header>
+<main>
+  <section class="card">
+    <h1>Measure 30 lanes with a tape</h1>
+    <p class="small">These 30 points were chosen at random on three walking routes. Your two measurements show how close Mohanagar's
+      clear widths are to the street. The check is <b>blind</b>: this page does not show what the model says, so the tape decides.</p>
+    <p class="bn" lang="bn">তিনটি হাঁটার পথে ৩০টি গলি। প্রতিটি জায়গায় দুটি মাপ নিন। এই পাতায় মডেলের মাপ দেখানো হয় না, তাই মাপ নিরপেক্ষ থাকে।</p>
+    <div class="prog"><i id="bar"></i></div><p class="small muted" id="progt">0 of 30 measured</p>
+    <details class="small"><summary><b>How to measure</b></summary><ol class="how">
+      <li>Stand on the point (the page shows how far it is). If the point is inside a building or not a lane, write that in the notes.</li>
+      <li><b>Wall to wall:</b> across the lane, square to it, about 1 m above the ground, from wall to wall. This is what the model measures.</li>
+      <li><b>Usable width:</b> the narrowest clear width a vehicle could pass right there, past stalls, steps, parked vehicles or wires.</li>
+      <li>Take a photo looking along the lane and note its number. Everything is saved on this phone as you type.</li>
+    </ol></details>
+  </section>
+  <div id="map" role="application" aria-label="Map of the 30 points"></div>
+  <section class="card" id="cur" hidden></section>
+  <section class="card">
+    <h2>Points</h2>
+    <div class="tabs" id="routes"></div>
+    <div class="list" id="list"></div>
+  </section>
+  <section class="card">
+    <h2>When you are done</h2>
+    <p class="small">Download the measurements (a CSV in the same columns as <code>fieldcheck/points.csv</code>) and put it in the
+      repository as <code>fieldcheck/measurements.csv</code>; then <code>python3 tools/field_check.py score</code> reports how close the model is.
+      Partial files are fine: only measured lanes are scored.</p>
+    <div class="btns"><button class="btn p" id="dl">Download measurements.csv</button><button class="btn" id="share" hidden>Share the file</button></div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+(async () => {
+  const $ = (s) => document.querySelector(s);
+  const KEY = "mh-field-v1";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const save = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
+  let M = load(), pts = await (await fetch("points.json")).json(), route = "all", cur = null, me = null;
+  const done = (p) => M[p.id] && (M[p.id].tape || M[p.id].notes);
+  const toast = (t) => { const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (e.hidden = true), 2200); };
+  const dist = (a, b) => { const R = 6371000, r = Math.PI / 180, x = (b[0] - a[0]) * r * Math.cos((a[1] + b[1]) / 2 * r), y = (b[1] - a[1]) * r; return R * Math.hypot(x, y); };
+  const bearing = (a, b) => { const r = Math.PI / 180, y = Math.sin((b[0] - a[0]) * r) * Math.cos(b[1] * r),
+    x = Math.cos(a[1] * r) * Math.sin(b[1] * r) - Math.sin(a[1] * r) * Math.cos(b[1] * r) * Math.cos((b[0] - a[0]) * r); return (Math.atan2(y, x) / r + 360) % 360; };
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  const map = new maplibregl.Map({ container: "map", style: "https://tiles.openfreemap.org/styles/liberty", bounds: [[88.29, 22.47], [88.40, 22.59]], fitBoundsOptions: { padding: 30 } });
+  map.addControl(new maplibregl.NavigationControl({ showPitch: false }), "top-right");
+  const marks = {};
+  for (const p of pts) { const el = document.createElement("div"); el.className = "mk"; el.textContent = p.id; el.onclick = () => pick(p.id);
+    marks[p.id] = new maplibregl.Marker({ element: el }).setLngLat([p.lon, p.lat]).addTo(map); }
+  const meEl = document.createElement("div"); meEl.className = "me"; const meMk = new maplibregl.Marker({ element: meEl });
+
+  function render() {
+    const n = pts.filter(done).length; $("#bar").style.width = (n / pts.length * 100) + "%"; $("#progt").textContent = `${n} of ${pts.length} measured`;
+    const routes = ["all", ...new Set(pts.map((p) => p.route))];
+    $("#routes").innerHTML = routes.map((r) => `<button data-r="${esc(r)}" aria-pressed="${r === route}">${r === "all" ? "All routes" : esc(r)}</button>`).join("");
+    $("#list").innerHTML = pts.filter((p) => route === "all" || p.route === route).map((p) => `<button class="pt${done(p) ? " done" : ""}${cur === p.id ? " on" : ""}" data-id="${p.id}">
+      <b>${p.id}</b><span class="s">${esc(p.street)}<span>${esc(p.route)}${me ? " · " + Math.round(dist(me, [p.lon, p.lat])) + " m away" : ""}</span></span><span class="st">${done(p) ? "done" : "to do"}</span></button>`).join("");
+    for (const p of pts) marks[p.id].getElement().className = "mk" + (done(p) ? " done" : "") + (cur === p.id ? " on" : "");
+  }
+  $("#routes").onclick = (e) => { const b = e.target.closest("button"); if (b) { route = b.dataset.r; render(); } };
+  $("#list").onclick = (e) => { const b = e.target.closest(".pt"); if (b) pick(b.dataset.id); };
+
+  function pick(id) {
+    cur = id; const p = pts.find((x) => x.id === id), m = M[id] || {};
+    const s = $("#cur"); s.hidden = false;
+    s.innerHTML = `<h2>Point ${p.id} · ${esc(p.route)}</h2><h1 style="font-size:21px">${esc(p.street)}</h1>
+      <p id="nav" class="small muted">Turn on your location to see how far the point is.</p>
+      <div class="btns"><button class="btn" id="loc">Use my location</button>
+        <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking">Walk there</a>
+        <a class="btn" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=19/${p.lat}/${p.lon}">OpenStreetMap</a></div>
+      <div class="row"><label>Wall to wall (m)<input id="tape" inputmode="decimal" placeholder="e.g. 2.85" value="${esc(m.tape)}"></label>
+        <label>Usable width (m)<input id="use" inputmode="decimal" placeholder="e.g. 2.10" value="${esc(m.use)}"></label></div>
+      <div class="row"><label>Measured by<input id="by" value="${esc(m.by || localStorage.getItem("mh-field-by") || "")}"></label>
+        <label>Photo number<input id="photo" value="${esc(m.photo)}"></label></div>
+      <label>Notes (stalls, steps, vehicles, or why it could not be measured)<textarea id="notes" rows="2">${esc(m.notes)}</textarea></label>
+      <p class="small muted" id="when">${m.time ? "Saved " + esc(m.time) : "Not measured yet."}</p>
+      <div class="btns"><button class="btn p" id="next">Save and go to the next point</button></div>`;
+    s.querySelectorAll("input,textarea").forEach((el) => (el.oninput = () => store(p)));
+    $("#loc").onclick = locate; $("#next").onclick = () => { store(p, true); const i = pts.findIndex((x) => x.id === p.id); const nx = pts.slice(i + 1).find((x) => !done(x)) || pts.find((x) => !done(x)); if (nx) pick(nx.id); else toast("All points have a measurement"); };
+    map.flyTo({ center: [p.lon, p.lat], zoom: 18, duration: 900 }); render(); nav(); s.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function store(p, final) {
+    const num = (v) => v.replace(",", ".").trim();
+    const t = num($("#tape").value), u = num($("#use").value);
+    if ((t && !(+t > 0 && +t < 40)) || (u && !(+u >= 0 && +u < 40))) { if (final) toast("Widths are in metres, for example 2.85"); return; }
+    M[p.id] = { tape: t, use: u, by: $("#by").value.trim(), photo: $("#photo").value.trim(), notes: $("#notes").value.trim(),
+      time: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", hour12: false }) };
+    try { localStorage.setItem("mh-field-by", M[p.id].by); } catch {}
+    save(M); $("#when").textContent = "Saved " + M[p.id].time; if (final) toast("Saved on this phone"); render();
+  }
+  function nav() {
+    const e = $("#nav"); if (!e || !cur || !me) return; const p = pts.find((x) => x.id === cur);
+    const d = dist(me, [p.lon, p.lat]), b = bearing(me, [p.lon, p.lat]);
+    e.innerHTML = `<span class="dist">${d < 1000 ? Math.round(d) + " m" : (d / 1000).toFixed(1) + " km"}</span>
+      <svg class="arrow" viewBox="0 0 24 24" style="transform:rotate(${b}deg)"><path d="M12 2l6 18-6-4-6 4z" fill="currentColor"/></svg>
+      <span class="small muted"> from you (north is up)${me.acc ? " · location within " + Math.round(me.acc) + " m" : ""}${d < 15 ? " · <b>you are at the point</b>" : ""}</span>`;
+  }
+  function locate() {
+    if (!navigator.geolocation) return toast("This phone cannot share its location");
+    navigator.geolocation.watchPosition((g) => { me = [g.coords.longitude, g.coords.latitude]; me.acc = g.coords.accuracy;
+      meMk.setLngLat(me).addTo(map); nav(); render(); }, () => toast("Location is off or not allowed"), { enableHighAccuracy: true, maximumAge: 5000 });
+  }
+
+  function csv() {
+    const cols = ["id", "route", "ward", "street", "lat", "lon", "map_link", "tape_width_m", "usable_width_m", "measured_by", "date_time", "photo_no", "notes"];
+    const q = (v) => { v = String(v ?? ""); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    return [cols.join(","), ...pts.map((p) => { const m = M[p.id] || {};
+      return [p.id, p.route, p.ward, p.street, p.lat, p.lon, `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`, m.tape, m.use, m.by, m.time, m.photo, m.notes].map(q).join(","); })].join("\n") + "\n";
+  }
+  $("#dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv()], { type: "text/csv" })); a.download = "measurements.csv"; a.click(); };
+  const file = () => new File([csv()], "measurements.csv", { type: "text/csv" });
+  if (navigator.canShare && navigator.canShare({ files: [file()] })) { $("#share").hidden = false; $("#share").onclick = () => navigator.share({ files: [file()], title: "Mohanagar field check" }).catch(() => {}); }
+  render();
+})();
+</script>
+</body>
+</html>

@@ -69,7 +69,9 @@ Only 12 hydrants and 3 water tanks are on the open map for this area.
    * every building in 3D with **real sun shadows** for any hour of the day over Kolkata, from the whole city's skyline
      down to one lane: buildings stream in nearest first; windows, wall shading and shadows fade in as you come closer
      (only the buildings in and next to the view cast shadows, so the shadow map stays sharp);
-   * flat concrete roofs with rooftop water tanks on about half the houses (a visual effect, like the windows);
+   * flat concrete roofs with a parapet rim close up, rooftop water tanks on about half the houses and stair rooms
+     ("chilekotha") on about seven in ten buildings of three floors or more (visual effects, like the windows; only 15 of
+     the 392,783 OpenStreetMap buildings here record a sloped or domed roof);
    * **live dispatch**: choose a vehicle, tap a building, and it drives there from the nearest station along the real
      streets, routed in the browser (Dijkstra on 455,501 street points) around the lanes too narrow for that vehicle,
      with the hose run to the door and a line to the nearest water;
@@ -103,11 +105,37 @@ sub-millimetre change. Both use the same written rule: a ray passing within 2 mm
 
 ### What it cannot see
 
-* Only **7 fire stations** are on the open map; the city has more, so drive times are upper limits.
+* **Fire stations:** the 7 on OpenStreetMap, plus 5 not yet mapped there, from Overture Maps places and cross-checked
+  ([`tools/fire_stations_listed.csv`](tools/fire_stations_listed.csv)): each is confirmed by a second source (an old
+  Calcutta directory's address or phone, or the official station names), its point lies on the street of its address
+  (OpenStreetMap reverse lookup) and inside the wards. Stations whose position could not be confirmed this way are left
+  out: Gariahat, Alifnagar, Pragati Maidan, Nimtollah, Tollygunge and Patuli. The city has more, so drive times are
+  upper limits. Adding the missing stations to OpenStreetMap is the lasting fix; the weekly refresh picks them up.
 * Buildings missing from both the open map and the machine-traced sets make a lane look wider than it is; a ward whose
   streets are thinly mapped can make hose runs look longer than they are (the Wards module flags those wards).
   Parked vehicles, stalls, balconies and overhead wires are not measured.
 * **For planning and preparation only. It is not a safety certificate for any building or lane.**
+
+### Heights: what was tried
+
+Most heights come from the 2023 satellite height grid (the 75th percentile of the 4 m cells under each building).
+[`tools/height_check.py`](tools/height_check.py) tested whether a correction could do better, against the 1,052 buildings
+in the wards with a mapped height or floor count, always scoring on 1 km squares the model was not fitted on:
+
+| Estimate | Median error | Within 3 m | Within 5 m |
+|---|---|---|---|
+| 75th percentile (used) | 3.0 m | 49.7% | 69.9% |
+| Robust linear correction | 2.8 m | 53.1% | 74.0% |
+| Gradient boosting (machine learning) | 2.9 m | 52.6% | 73.8% |
+
+The correction helps buildings of 8-20 m but makes small houses worse (within 3 m falls from 67% to 39% for buildings
+under 8 m), and most of the city's buildings are small, so it is **not** used. Buildings over 20 m come out about 10 m
+too short with every method: that is the limit of the satellite data. (Inside the wards the estimate in use is within
+3 m for 49.7% of mapped buildings; the 57% quoted above covers all 1,635 mapped buildings in the download box, Howrah
+included.) The lasting fix is mapping heights and floor
+counts on OpenStreetMap. [`docs/data/mapping_priorities.csv`](docs/data/mapping_priorities.csv) (rebuilt every week)
+ranks the wards where mapping outlines and heights would help most: wards with thinly mapped streets first, then by
+buildings still machine-traced or without a mapped height.
 
 ### What if a lane were wider?
 
@@ -169,6 +197,8 @@ opens the same ward here, and its old links (`#ward=N`, `/trace/`) keep working.
 
 ## Field check (ground truth)
 
+**On a phone:** [shakhtar-sankur.github.io/Mohanagar/field/](https://shakhtar-sankur.github.io/Mohanagar/field/) walks you to each
+point with GPS, records both measurements as you type (kept on the phone) and exports `measurements.csv` for the score.
 [`fieldcheck/Field-Check-Sheet.pdf`](fieldcheck/Field-Check-Sheet.pdf) is a printable A4 sheet in English and Bengali
 for measuring 30 real lanes with a tape, on three walking routes: Topsia (ward 66), Burrabazar (wards 42-43) and
 ward 129. Points are chosen by `tools/field_check.py pick`: public lanes with a wall on both sides, away from junctions,

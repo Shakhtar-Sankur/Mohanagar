@@ -1,0 +1,242 @@
+[
+{
+"id": "A01",
+"route": "Topsia (ward 66)",
+"ward": 66,
+"street": "(unnamed lane)",
+"lat": 22.53489,
+"lon": 88.386041
+},
+{
+"id": "A02",
+"route": "Topsia (ward 66)",
+"ward": 66,
+"street": "(unnamed lane)",
+"lat": 22.534277,
+"lon": 88.386149
+},
+{
+"id": "A03",
+"route": "Topsia (ward 66)",
+"ward": 66,
+"street": "(unnamed lane)",
+"lat": 22.534749,
+"lon": 88.387147
+},
+{
+"id": "A04",
+"route": "Topsia (ward 66)",
+"ward": 66,
+"street": "(unnamed lane)",
+"lat": 22.535938,
+"lon": 88.390384
+},
+{
+"id": "A05",
+"route": "Topsia (ward 66)",
+"ward": 66,
+"street": "(unnamed lane)",
+"lat": 22.537095,
+"lon": 88.387375
+},
+{
+"id": "A06",
+"route": "Topsia (ward 66)",
+"ward": 66,
+"street": "(unnamed lane)",
+"lat": 22.53574,
+"lon": 88.38278
+},
+{
+"id": "A07",
+"route": "Topsia (ward 66)",
+"ward": 66,
+"street": "(unnamed lane)",
+"lat": 22.534181,
+"lon": 88.383642
+},
+{
+"id": "A08",
+"route": "Topsia (ward 66)",
+"ward": 66,
+"street": "(unnamed lane)",
+"lat": 22.533489,
+"lon": 88.382667
+},
+{
+"id": "A09",
+"route": "Topsia (ward 66)",
+"ward": 66,
+"street": "(unnamed lane)",
+"lat": 22.533179,
+"lon": 88.381198
+},
+{
+"id": "A10",
+"route": "Topsia (ward 66)",
+"ward": 66,
+"street": "(unnamed lane)",
+"lat": 22.529412,
+"lon": 88.385492
+},
+{
+"id": "B01",
+"route": "Burrabazar (wards 42-43)",
+"ward": 42,
+"street": "Sambhu Mullick Street",
+"lat": 22.580761,
+"lon": 88.355688
+},
+{
+"id": "B02",
+"route": "Burrabazar (wards 42-43)",
+"ward": 42,
+"street": "Jag Mohan Mullick Lane",
+"lat": 22.581821,
+"lon": 88.354754
+},
+{
+"id": "B03",
+"route": "Burrabazar (wards 42-43)",
+"ward": 42,
+"street": "Nurmall Lohia St",
+"lat": 22.580739,
+"lon": 88.352599
+},
+{
+"id": "B04",
+"route": "Burrabazar (wards 42-43)",
+"ward": 42,
+"street": "(unnamed lane)",
+"lat": 22.580008,
+"lon": 88.354154
+},
+{
+"id": "B05",
+"route": "Burrabazar (wards 42-43)",
+"ward": 42,
+"street": "Armenian Street",
+"lat": 22.579364,
+"lon": 88.35399
+},
+{
+"id": "B06",
+"route": "Burrabazar (wards 42-43)",
+"ward": 42,
+"street": "Gobinda Chandra Char Ln",
+"lat": 22.579085,
+"lon": 88.35518
+},
+{
+"id": "B07",
+"route": "Burrabazar (wards 42-43)",
+"ward": 42,
+"street": "Amratola Ln",
+"lat": 22.577859,
+"lon": 88.35412
+},
+{
+"id": "B08",
+"route": "Burrabazar (wards 42-43)",
+"ward": 43,
+"street": "(unnamed lane)",
+"lat": 22.576061,
+"lon": 88.355476
+},
+{
+"id": "B09",
+"route": "Burrabazar (wards 42-43)",
+"ward": 43,
+"street": "(unnamed lane)",
+"lat": 22.57465,
+"lon": 88.356242
+},
+{
+"id": "B10",
+"route": "Burrabazar (wards 42-43)",
+"ward": 43,
+"street": "(unnamed lane)",
+"lat": 22.578605,
+"lon": 88.359047
+},
+{
+"id": "C01",
+"route": "Ward 129",
+"ward": 129,
+"street": "(unnamed lane)",
+"lat": 22.495412,
+"lon": 88.299639
+},
+{
+"id": "C02",
+"route": "Ward 129",
+"ward": 129,
+"street": "(unnamed lane)",
+"lat": 22.492864,
+"lon": 88.299227
+},
+{
+"id": "C03",
+"route": "Ward 129",
+"ward": 129,
+"street": "(unnamed lane)",
+"lat": 22.491217,
+"lon": 88.299288
+},
+{
+"id": "C04",
+"route": "Ward 129",
+"ward": 129,
+"street": "(unnamed lane)",
+"lat": 22.492306,
+"lon": 88.300624
+},
+{
+"id": "C05",
+"route": "Ward 129",
+"ward": 129,
+"street": "(unnamed lane)",
+"lat": 22.49857,
+"lon": 88.305378
+},
+{
+"id": "C06",
+"route": "Ward 129",
+"ward": 129,
+"street": "Becharam Chatterjee Road",
+"lat": 22.498843,
+"lon": 88.301228
+},
+{
+"id": "C07",
+"route": "Ward 129",
+"ward": 129,
+"street": "(unnamed lane)",
+"lat": 22.500766,
+"lon": 88.301122
+},
+{
+"id": "C08",
+"route": "Ward 129",
+"ward": 129,
+"street": "(unnamed lane)",
+"lat": 22.498393,
+"lon": 88.297434
+},
+{
+"id": "C09",
+"route": "Ward 129",
+"ward": 129,
+"street": "(unnamed lane)",
+"lat": 22.498192,
+"lon": 88.296045
+},
+{
+"id": "C10",
+"route": "Ward 129",
+"ward": 129,
+"street": "(unnamed lane)",
+"lat": 22.497954,
+"lon": 88.294987
+}
+]
