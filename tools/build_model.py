@@ -116,9 +116,16 @@ json.dump([{"id": r["id"], "nodes": r["nodes"], "hw": r["hw"], "name": r["name"]
 json.dump([{"id": b["id"], "ward": int(w), "h": b["h"], "hs": b.get("hs", "none"), "src": b.get("src", "osm"), "kind": b["kind"], "name": b["name"],
             "xy": [np.round(np.asarray(r)[:, :2], 2).tolist() for r in rings(b["g"])]} for b, w in zip(blds, bward)], open(os.path.join(MODEL, "buildings.json"), "w"))
 json.dump(fs, open(os.path.join(MODEL, "fire_stations.json"), "w"), indent=1)
+def osm_date():
+    """The date of the OpenStreetMap data, as Overpass stamps it in the first building file (the first 1 kB is enough)."""
+    import re
+    m = re.search(r'"timestamp_osm_base":\s*"(\d{4}-\d\d-\d\d)', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "cache", "osm", "b_0_0.json")).read(1024))
+    return m.group(1) if m else None
+
+
 area = sum(b["g"].area for b in blds)
 inside = bward >= 0
-summary = {"osm_snapshot": "2026-12-02", "buildings": int(inside.sum()), "buildings_near_city_edge": int((~inside).sum()),
+summary = {"osm_snapshot": osm_date(), "buildings": int(inside.sum()), "buildings_near_city_edge": int((~inside).sum()),
            "footprint_km2": round(area / 1e6, 2), "city_km2": round(city.area / 1e6, 1), "wall_segments": int(len(edges)),
            "roads": len(roads), "road_km": round(sum(LineString(r["xy"]).length for r in roads) / 1000, 1),
            "roads_with_width_tag": sum(1 for r in roads if r["width"]),

@@ -118,6 +118,15 @@ several lanes can be widened together, and a fire engine sent afterwards drives 
 1.61 m, each widened to 3 m) it gives the same counts as the browser: 72, 70 and 62 buildings newly within 30 m.
 It shows the effect on reach only, not cost, ownership or what is practical on the ground.
 
+### Two map designs
+
+Each module has its own map. **Fire Reach** is a cool grey operations map in 3D, so the red and amber lanes, the fire
+stations and the water stand out. **Wards** opens as a full flat street map: every shop, restaurant, school, hospital,
+place of worship, bus stop and petrol pump from OpenStreetMap with its icon and name (in English and Bengali where
+mapped), main roads in yellow, parks in green, the 16 boroughs softly tinted, and the ward lines and numbers on top;
+press **3D** for the city in 3D. Both follow the live day and night. The street map comes from OpenFreeMap, which is
+rebuilt from OpenStreetMap every week.
+
 ## Module 2 · Wards (ওয়ার্ড)
 
 *All 144 wards of the Kolkata Municipal Corporation, inside the 3D city.* The Kolkata Ward Map, merged into Mohanagar.
@@ -164,6 +173,19 @@ measures) and the usable width past stalls, steps and parked vehicles (what a fi
 sheet and `fieldcheck/points.csv` carry no model widths; those stay out of the repository until all lanes are
 measured. Then `tools/field_check.py score` reports how close the model is.
 
+## Weekly refresh
+
+The city data is rebuilt every Sunday night by [`.github/workflows/refresh.yml`](.github/workflows/refresh.yml)
+(and whenever the build changes): fresh OpenStreetMap data, the city model, the clear width of every road (on a
+software GPU), Fire Reach, the three vehicles and nearest water, the 3D scene and Fire Reach by ward. The Google,
+Microsoft and satellite-height data do not change and are kept in the `source-data` release. Before anything is
+published, [`tools/check_refresh.py`](tools/check_refresh.py) checks that the GPU widths still agree with the exact CPU
+re-measurement, that the fire engine gives exactly the same result in both runs, that the number of buildings, narrow
+lanes and roads has not jumped or collapsed since last week, and that every viewer file is there. If any check fails,
+the site keeps last week's data. The checked data goes to the `data-latest` release, and
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) publishes the viewer with it. The viewer shows the date
+of the OpenStreetMap data it is built from (`docs/data/snapshot.json`).
+
 ## Rebuild
 
 ```sh
@@ -178,8 +200,10 @@ python3 tools/fire_reach.py           # Fire Reach into data/, viewer files into
 cp data/fire_summary.json data/fire_wards.json data/fire_stations.geojson docs/data/
 python3 tools/fetch_green.py && python3 tools/build_scene.py   # trees, water and hydrants; the 3D scene
 python3 tools/vehicles.py             # three vehicles, nearest water, the street graph for the viewer
-# Fire Reach by ward for the Wards module's downloads: see tools/wardmap/README.md
+python3 tools/snapshot.py             # the date of the OpenStreetMap data, shown in the viewer
+python3 tools/wardmap/build_firereach.py   # Fire Reach by ward
 python3 tools/import_wards.py         # ward facts, search index, labels and Fire Reach by ward for the Wards module
+python3 tools/check_refresh.py OLD_DATA docs/data   # the checks the weekly refresh must pass
 ```
 
 ## Next modules

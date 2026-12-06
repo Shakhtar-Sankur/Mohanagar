@@ -27,26 +27,27 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="day">
 <div id="map" role="application" aria-label="3D digital twin of Kolkata"></div>
 
-<header class="brand glass">
-  <img src="logo.svg" alt="" width="38" height="38">
-  <div><h1 data-t="brand">Mohanagar</h1><p data-t="sub">Open digital twin · Kolkata</p></div>
+<header class="topbar surface">
+  <div class="brand">
+    <img src="logo.svg" alt="" width="40" height="40">
+    <div class="wm"><p class="wm-names"><b class="wm-en">Mohanagar</b><b class="wm-bn" lang="bn">মহানগর</b></p><p class="wm-sub" data-t="sub">Open digital twin · Kolkata</p></div>
+  </div>
+  <nav class="modules" aria-label="Modules">
+    <button class="mod on" data-m="fire" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.6 5 10a5 5 0 0 1-10 0c0-2.3 1.2-3.7 2.3-4.8.3 1.6 1.1 2.6 2.2 3 .2-2.9-.2-5.4.5-8.2z"/></svg><span data-t="m1">Fire Reach</span></button>
+    <button class="mod" data-m="wards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg><span data-t="mw">Wards</span></button>
+    <span class="soonset" tabindex="0"><span class="soonchip" data-t="soonmore">3 more soon</span>
+      <span class="soonpop" role="list"><span role="listitem" data-t="m2">Puja crowds</span><span role="listitem" data-t="m3">Flood &amp; surge</span><span role="listitem" data-t="m4">Ground movement</span></span></span>
+  </nav>
+  <div class="tright"><button id="wx" class="wx" type="button" hidden></button><button id="lang" class="btn lang">বাংলা</button></div>
 </header>
 
-<nav class="modules glass" aria-label="Modules">
-  <button class="mod on" data-m="fire" aria-current="true"><span class="dot"></span><span data-t="m1">Fire Reach</span></button>
-  <button class="mod" data-m="wards"><span class="dot w"></span><span data-t="mw">Wards</span></button>
-  <button class="mod" disabled><span data-t="m2">Puja crowds</span><em data-t="soon">soon</em></button>
-  <button class="mod" disabled><span data-t="m3">Flood &amp; surge</span><em data-t="soon">soon</em></button>
-  <button class="mod" disabled><span data-t="m4">Ground movement</span><em data-t="soon">soon</em></button>
-</nav>
-
-<aside id="panel" class="glass">
+<aside id="panel" class="surface">
   <button id="grip" class="grip" aria-label="Show or hide the panel"></button>
   <div class="search" role="search">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
@@ -90,7 +91,7 @@
     <p data-t="lim4"></p>
     <p data-t="lim5"></p>
     <p data-t="lim3">For planning and preparation only. Not a safety certificate for any building or lane.</p>
-    <p class="src" data-t="data">© OpenStreetMap contributors (ODbL), 2 Dec 2026 · Wards: DataMeet (CC BY-SA) · Basemap: OpenFreeMap</p>
+    <p class="src" data-t="data">© OpenStreetMap contributors (ODbL) · Wards: DataMeet (CC BY-SA) · Basemap: OpenFreeMap</p>
   </details>
   </div>
   <div id="mod-wards" hidden>
@@ -118,16 +119,16 @@
   </div>
 </aside>
 
-<div class="dock glass" role="toolbar">
-  <div class="seg" id="mode"><button data-v="day" data-t="day">Day</button><button data-v="night" data-t="night">Night</button></div>
+<div class="dock surface" role="toolbar" aria-label="View">
+  <div class="seg" id="mode"><button data-v="day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span data-t="day">Day</span></button><button data-v="night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span data-t="night">Night</span></button></div>
   <div class="seg" id="lens"><button data-v="real" data-t="real">Realistic</button><button data-v="risk" data-t="risk">Risk</button></div>
-  <div class="sun" id="sunbox"><button id="live" class="live on" type="button" aria-pressed="true"><i aria-hidden="true"></i><span data-t="live">Live</span></button><label><span id="sunlabel">☀ --:--</span><input id="sun" type="range" min="0" max="23.75" step="0.25" value="12" aria-label="Time of day (Kolkata)"></label></div>
-  <button id="skyline" class="btn" data-t="skyline">Skyline</button>
+  <div class="sun" id="sunbox"><button id="live" class="live on" type="button" aria-pressed="true"><i aria-hidden="true"></i><span data-t="live">Live</span></button><label><span id="sunlabel">☀ --:--</span><input id="sun" class="sky" type="range" min="0" max="23.75" step="0.25" value="12" aria-label="Time of day (Kolkata)"></label></div>
+  <span class="dsep" aria-hidden="true"></span>
+  <button id="skyline" class="btn ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V11h4v10M7 21V6h5v15M12 21V9h4v12M16 21v-7h5v7M2 21h20"/></svg><span data-t="skyline">Skyline</span></button>
   <button id="tilt" class="btn on" aria-pressed="true">3D</button>
-  <button id="lang" class="btn">বাংলা</button>
 </div>
-<button id="wx" class="wx glass" type="button" hidden></button>
-<div id="nav" class="nav glass" role="group" aria-label="Move around the city">
+<div id="nav" class="nav surface" role="group" aria-label="Move around the city">
+  <button id="navt" class="navt" type="button" aria-expanded="true" aria-label="Show or hide the movement controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg></button>
   <div class="pad">
     <button data-a="turnL" data-k="Q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H4V2M4.5 7A8 8 0 1 1 4 13"/></svg></button>
     <button data-a="fwd" data-k="W"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l-6 7h4v7h4v-7h4z"/></svg></button>

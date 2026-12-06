@@ -118,14 +118,14 @@
       water: "Nearest water", wk1: "pond or lake", wk2: "river or canal", wk3: "fire hydrant", wk4: "water tank", wn: "typical distance to water", wmap: "Everything about this ward",
       lim4: "Vehicle widths are typical values, not a particular model: a standard engine about 2.5 m wide needs 3.0 m of clear lane, a small tender about 2.0 m wide needs 2.5 m, and a fire bike needs 1.5 m and may also use footpaths at 8 km/h. Road speeds are the same for all three.",
       lim5: "Water: the nearest mapped pond, lake, tank, river or canal, or one of the 12 fire hydrants and 3 water tanks on the open map for this area, measured in a straight line from the walls. Whether a pump can draw from it is not checked.",
-      method: "Method, checks and limits", day: "Day", night: "Night", live: "Live", liveOn: "Live: Kolkata's time now, with the real sun and moon. Moves on every minute.", liveOff: "Showing a chosen time. Press to go back to now.",
+      method: "Method, checks and limits", day: "Day", night: "Night", soonmore: "3 more soon", live: "Live", liveOn: "Live: Kolkata's time now, with the real sun and moon. Moves on every minute.", liveOff: "Showing a chosen time. Press to go back to now.",
       wxc: { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Drizzle", 53: "Drizzle", 55: "Drizzle", 56: "Drizzle", 57: "Drizzle", 61: "Rain", 63: "Rain", 65: "Heavy rain", 66: "Rain", 67: "Rain", 80: "Showers", 81: "Showers", 82: "Heavy showers", 95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm" },
       aqi: ["Good", "Moderate", "Unhealthy for sensitive groups", "Unhealthy", "Very unhealthy", "Hazardous"],
-      wxTitle: (w) => `Kolkata now · ${w.temp}°C, feels ${w.feel}°C · humidity ${w.hum}% · wind ${w.wind} km/h` + (w.aqi != null ? ` · air quality ${w.aqi} (US AQI, ${w.aqiTxt}), PM2.5 ${w.pm} µg/m³` : "") + `\nUpdated ${w.at}. Weather and modelled air quality from Open-Meteo, refreshed every 10 minutes. Cloud and fog soften the shadows.\nThe city model (buildings, lanes, Fire Reach) is an OpenStreetMap snapshot of 2 Dec 2026.`, real: "Realistic", risk: "Risk",
+      wxTitle: (w) => `Kolkata now · ${w.temp}°C, feels ${w.feel}°C · humidity ${w.hum}% · wind ${w.wind} km/h` + (w.aqi != null ? ` · air quality ${w.aqi} (US AQI, ${w.aqiTxt}), PM2.5 ${w.pm} µg/m³` : "") + `\nUpdated ${w.at}. Weather and modelled air quality from Open-Meteo, refreshed every 10 minutes. Cloud and fog soften the shadows.\nThe city model (buildings, lanes, Fire Reach) is built from OpenStreetMap data of ${osmDay()}, rebuilt every week.`, real: "Realistic", risk: "Risk",
       lim1: "Only 7 fire stations are on the open map; the city has more, so drive times are upper limits.",
       lim2: "Buildings: 214,359 from OpenStreetMap; where the open map had none, 52,261 traced by machine from satellite images by Google Open Buildings (high-confidence only) and 73,961 by Microsoft. A machine-traced building that a mapped street runs through is left out, so it cannot close a lane by mistake. Heights: about 1,000 mapped; the rest are satellite estimates (Google Open Buildings 2.5D, 2023), which on Kolkata's mapped buildings are within 3 m for 57 per cent; buildings with no clear signal are drawn as 3 floors. Parked vehicles, stalls, balconies and wires are not measured. Windows, rooftop water tanks and roof weathering are visual effects, not mapped. Trees: 629 stand where OpenStreetMap maps them; the others are spread evenly through mapped woods and parks to show green areas.",
       lim3: "For planning and preparation only. Not a safety certificate for any building or lane.",
-      data: "© OpenStreetMap contributors (ODbL), 2 Dec 2026 · Google Open Buildings v3 and 2.5D (CC BY 4.0) · Microsoft Building Footprints (CDLA Permissive 2.0) · Wards: DataMeet (CC BY-SA) · Basemap: OpenFreeMap",
+      data: "© OpenStreetMap contributors (ODbL), {osm} · Google Open Buildings v3 and 2.5D (CC BY 4.0) · Microsoft Building Footprints (CDLA Permissive 2.0) · Wards: DataMeet (CC BY-SA) · Basemap: OpenFreeMap",
       verify: (v) => `Every lane is measured by 4.5 million GPU rays between the mapped walls. ${v.n} rays picked at random were measured again with exact double-precision maths: ${v.a} agree to within ${v.mm} mm` + (v.r ? `; the other ${v.r} pass within about 2 mm of a wall's corner, right on the 2 mm touching rule, where 32-bit and 64-bit arithmetic round differently.` : "."),
       dispatch: (w) => `Dispatch · Ward ${w}`, min: "min", from: "From", route: "Route", hose: "Hose to the door", height: "Height", m: "m", km: "km",
       hUnknown: "not known (3 floors shown)", hMapped: "mapped", hSat: "satellite estimate", outline: "Outline", srcs: ["OpenStreetMap", "Google (machine-traced)", "Microsoft (machine-traced)"], s0: "Reaches within 30 m", s1: "Long hose run needed", s2: "Beyond 90 m of hose", noRoute: "No drivable route found",
@@ -142,14 +142,14 @@
       water: "নিকটতম জল", wk1: "পুকুর বা জলাশয়", wk2: "নদী বা খাল", wk3: "ফায়ার হাইড্রেন্ট", wk4: "জলের ট্যাঙ্ক", wn: "জলের সাধারণ দূরত্ব", wmap: "এই ওয়ার্ডের সব তথ্য",
       lim4: "গাড়ির মাপগুলি সাধারণ মান, কোনও নির্দিষ্ট মডেল নয়: প্রায় ২.৫ মিটার চওড়া সাধারণ দমকলের গাড়ির ৩.০ মিটার ফাঁকা গলি লাগে, প্রায় ২.০ মিটার চওড়া ছোট টেন্ডারের ২.৫ মিটার, আর ফায়ার বাইকের ১.৫ মিটার; বাইক ঘণ্টায় ৮ কিমি বেগে ফুটপাথেও চলতে পারে। রাস্তায় তিনটির গতি একই ধরা হয়েছে।",
       lim5: "জল: মানচিত্রে থাকা নিকটতম পুকুর, জলাশয়, ট্যাঙ্ক, নদী বা খাল, অথবা এই এলাকার উন্মুক্ত মানচিত্রে থাকা ১২টি ফায়ার হাইড্রেন্ট ও ৩টি জলের ট্যাঙ্কের একটি, দেওয়াল থেকে সোজা লাইনে মাপা। সেখান থেকে পাম্প জল টানতে পারবে কি না, তা যাচাই করা হয়নি।",
-      method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", live: "লাইভ", liveOn: "লাইভ: কলকাতার এখনকার সময়, আসল সূর্য আর চাঁদ সমেত। প্রতি মিনিটে এগোয়।", liveOff: "বেছে নেওয়া সময় দেখানো হচ্ছে। এখনকার সময়ে ফিরতে চাপুন।",
+      method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", soonmore: "আরও ৩টি শীঘ্রই", live: "লাইভ", liveOn: "লাইভ: কলকাতার এখনকার সময়, আসল সূর্য আর চাঁদ সমেত। প্রতি মিনিটে এগোয়।", liveOff: "বেছে নেওয়া সময় দেখানো হচ্ছে। এখনকার সময়ে ফিরতে চাপুন।",
       wxc: { 0: "পরিষ্কার আকাশ", 1: "প্রায় পরিষ্কার", 2: "আংশিক মেঘলা", 3: "মেঘলা", 45: "কুয়াশা", 48: "কুয়াশা", 51: "গুঁড়ি গুঁড়ি বৃষ্টি", 53: "গুঁড়ি গুঁড়ি বৃষ্টি", 55: "গুঁড়ি গুঁড়ি বৃষ্টি", 56: "গুঁড়ি গুঁড়ি বৃষ্টি", 57: "গুঁড়ি গুঁড়ি বৃষ্টি", 61: "বৃষ্টি", 63: "বৃষ্টি", 65: "ভারী বৃষ্টি", 66: "বৃষ্টি", 67: "বৃষ্টি", 80: "বৃষ্টি", 81: "বৃষ্টি", 82: "ভারী বৃষ্টি", 95: "বজ্রবিদ্যুৎ সহ বৃষ্টি", 96: "বজ্রবিদ্যুৎ সহ বৃষ্টি", 99: "বজ্রবিদ্যুৎ সহ বৃষ্টি" },
       aqi: ["ভালো", "মাঝারি", "সংবেদনশীলদের জন্য অস্বাস্থ্যকর", "অস্বাস্থ্যকর", "খুব অস্বাস্থ্যকর", "বিপজ্জনক"],
-      wxTitle: (w) => `কলকাতা এখন · ${num(w.temp)}°C, অনুভূত ${num(w.feel)}°C · আর্দ্রতা ${num(w.hum)}% · বাতাস ${num(w.wind)} কিমি/ঘণ্টা` + (w.aqi != null ? ` · বাতাসের মান ${num(w.aqi)} (US AQI, ${w.aqiTxt}), PM2.5 ${num(w.pm)} µg/m³` : "") + `\nহালনাগাদ ${num(w.at)}। আবহাওয়া ও মডেল-ভিত্তিক বাতাসের মান: Open-Meteo, প্রতি ১০ মিনিটে নতুন। মেঘ ও কুয়াশায় ছায়া নরম হয়।\nশহরের মডেল (বাড়ি, গলি, দমকলের নাগাল) ২ ডিসেম্বর ২০২৬-এর OpenStreetMap থেকে।`, real: "বাস্তব", risk: "ঝুঁকি",
+      wxTitle: (w) => `কলকাতা এখন · ${num(w.temp)}°C, অনুভূত ${num(w.feel)}°C · আর্দ্রতা ${num(w.hum)}% · বাতাস ${num(w.wind)} কিমি/ঘণ্টা` + (w.aqi != null ? ` · বাতাসের মান ${num(w.aqi)} (US AQI, ${w.aqiTxt}), PM2.5 ${num(w.pm)} µg/m³` : "") + `\nহালনাগাদ ${num(w.at)}। আবহাওয়া ও মডেল-ভিত্তিক বাতাসের মান: Open-Meteo, প্রতি ১০ মিনিটে নতুন। মেঘ ও কুয়াশায় ছায়া নরম হয়।\nশহরের মডেল (বাড়ি, গলি, দমকলের নাগাল) ${osmDay()}-এর OpenStreetMap থেকে, প্রতি সপ্তাহে নতুন করে তৈরি।`, real: "বাস্তব", risk: "ঝুঁকি",
       lim1: "উন্মুক্ত মানচিত্রে মাত্র ৭টি দমকল কেন্দ্র আছে; শহরে আরও আছে, তাই পৌঁছোনোর সময় সর্বোচ্চ সীমা।",
       lim2: "বাড়ি: ২,১৪,৩৫৯টি OpenStreetMap থেকে; যেখানে উন্মুক্ত মানচিত্রে বাড়ি ছিল না, সেখানে উপগ্রহচিত্র থেকে যন্ত্রে আঁকা ৫২,২৬১টি Google Open Buildings (শুধু উচ্চ আস্থার) ও ৭৩,৯৬১টি Microsoft থেকে। যে যন্ত্রে-আঁকা বাড়ির মধ্য দিয়ে মানচিত্রের রাস্তা গেছে, সেটি বাদ, যাতে ভুল করে কোনও গলি বন্ধ না হয়। উচ্চতা: প্রায় ১,০০০টি মানচিত্রে মাপা; বাকিগুলি উপগ্রহ থেকে অনুমান (Google Open Buildings 2.5D, ২০২৩), যা কলকাতার মাপা বাড়িগুলির ৫৭ শতাংশে ৩ মিটারের মধ্যে মেলে; স্পষ্ট সংকেত না থাকলে ৩ তলা ধরে আঁকা। দাঁড়িয়ে থাকা গাড়ি, দোকান, বারান্দা ও তার মাপা হয়নি। জানালা, ছাদের জলের ট্যাঙ্ক ও ছাদের দাগ দৃশ্যের জন্য, মানচিত্রের তথ্য নয়। গাছ: ৬২৯টি OpenStreetMap-এ যেখানে আছে সেখানেই; বাকিগুলি সবুজ এলাকা বোঝাতে মানচিত্রের বন ও পার্কে সমানভাবে ছড়ানো।",
       lim3: "শুধু পরিকল্পনা ও প্রস্তুতির জন্য। কোনও বাড়ি বা গলির নিরাপত্তা শংসাপত্র নয়।",
-      data: "© OpenStreetMap অবদানকারীরা (ODbL), ২ ডিসেম্বর ২০২৬ · Google Open Buildings v3 ও 2.5D (CC BY 4.0) · Microsoft Building Footprints (CDLA Permissive 2.0) · ওয়ার্ড: DataMeet (CC BY-SA) · মানচিত্র: OpenFreeMap",
+      data: "© OpenStreetMap অবদানকারীরা (ODbL), {osm} · Google Open Buildings v3 ও 2.5D (CC BY 4.0) · Microsoft Building Footprints (CDLA Permissive 2.0) · ওয়ার্ড: DataMeet (CC BY-SA) · মানচিত্র: OpenFreeMap",
       verify: (v) => `মানচিত্রের দেওয়ালের মাঝে ৪৫ লক্ষ জিপিইউ রশ্মি দিয়ে প্রতিটি গলি মাপা হয়েছে। এলোমেলোভাবে বাছা ${v.n}টি রশ্মি আবার নিখুঁত ডাবল-প্রিসিশন গণিতে মাপা হয়েছে: ${v.a}টি ${v.mm} মিলিমিটারের মধ্যে মিলেছে` + (v.r ? `; বাকি ${v.r}টি দুই দেওয়ালের মাঝে প্রায় ২ মিলিমিটারের ফাঁক দিয়ে গেছে, ঠিক ২ মিলিমিটারের নিয়মের সীমায়, যেখানে ৩২-বিট ও ৬৪-বিট গণিত আলাদাভাবে গোল করে।` : "।"),
       dispatch: (w) => `রওনা · ওয়ার্ড ${w}`, min: "মিনিট", from: "যেখান থেকে", route: "পথ", hose: "দরজা পর্যন্ত হোস", height: "উচ্চতা", m: "মিটার", km: "কিমি",
       hUnknown: "জানা নেই (৩ তলা দেখানো)", hMapped: "মানচিত্রে মাপা", hSat: "উপগ্রহ থেকে অনুমান", outline: "নকশা", srcs: ["OpenStreetMap", "Google (যন্ত্রে আঁকা)", "Microsoft (যন্ত্রে আঁকা)"], s0: "৩০ মিটারের মধ্যে গাড়ি পৌঁছোয়", s1: "লম্বা হোস লাগবে", s2: "৯০ মিটারের বেশি হোস", noRoute: "গাড়ি চলার পথ পাওয়া যায়নি",
@@ -160,6 +160,7 @@
 
   /* ---------- state ---------- */
   let lens = store.get("bt-lens") || "real", tilted = true;
+  const tiltBy = { fire: true, wards: false };   // Wards opens as a flat street map, Fire Reach in 3D
   /* ---------- live sky: Kolkata's own clock, the real sun and moon for today's date, live weather ---------- */
   const RAD = Math.PI / 180, IST = 5.5 * 3600e3;
   // low-precision sun and moon (about 1 degree, a few minutes at sunrise and sunset) over Kolkata, 22.57 N 88.36 E
@@ -186,10 +187,14 @@
   const autoMode = (ms) => (astro(ms).sun.el < -0.833 ? "night" : "day");   // night from sunset to sunrise
   // live: the clock follows now; locked: Day or Night was chosen by hand
   let live = true, locked = false, when = Date.now(), wx = null;
+  // the date of the OpenStreetMap data behind the model (docs/data/snapshot.json, written by each weekly rebuild)
+  let osmStamp = "2026-12-02T15:01:19Z";
+  const osmDay = () => new Intl.DateTimeFormat(lang === "bn" ? "bn-IN" : "en-IN", { day: "numeric", month: lang === "bn" ? "long" : "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(osmStamp));
   let mode = autoMode(when), hour = istHour(when);
-  let scenStamp = 0, W = null, X = null, module = store.get("bt-mod") === "wards" ? "wards" : "fire";   // X: the what-if simulator (whatif.js)   // the Wards module (wards.js) and which module is open
+  let scenStamp = 0, W = null, X = null, module = store.get("bt-mod") === "wards" ? "wards" : "fire";
+  tilted = tiltBy[module];   // X: the what-if simulator (whatif.js)   // the Wards module (wards.js) and which module is open
   const chunks = [];            // loaded building chunks
-  let lanes = null, stations = null, wardsGeo = null, graph = null, graphLoading = null, trees = null, glints = null;
+  let boroughsGeo = null, lanes = null, stations = null, wardsGeo = null, graph = null, graphLoading = null, trees = null, glints = null;
   let trip = null, sel = null;  // current dispatch, selected building
   // the three vehicles, as in tools/vehicles.py: width, clear lane needed, tight below, may use footpaths
   const VEH = { engine: { w: 2.5, need: 3.0, tight: 3.5, foot: false }, tender: { w: 2.0, need: 2.5, tight: 3.0, foot: false }, bike: { w: 0.9, need: 1.5, tight: 2.0, foot: true } };
@@ -211,7 +216,13 @@
 
   /* ---------- map + deck ---------- */
   const linked = /view=|ward=/.test(location.hash), linkedView = /view=/.test(location.hash);   // checked before the map writes its own view into the address
-  const map = new maplibregl.Map({ container: "map", style: STYLE[mode], center: [88.355, 22.565], zoom: 12.2, pitch: 35, bearing: -12,
+  // Wards always uses the full street map (every shop, stop and street name); Fire Reach uses a light or dark base
+  function styleUrl() { return module === "wards" ? STYLE.day : STYLE[mode]; }
+  // a full style change (not a diff) only when the base map changes, so "style.load" fires and our layers are added back;
+  // otherwise only the colours change. The buildings, light and shadows never wait for the basemap.
+  function restyle() { const u = styleUrl(); if (u !== curStyle) { curStyle = u; map.setStyle(u, { diff: false }); } else applyTheme(); draw(); }
+  let curStyle = styleUrl();
+  const map = new maplibregl.Map({ container: "map", style: curStyle, center: [88.355, 22.565], zoom: 12.2, pitch: tilted ? 35 : 0, bearing: -12,
     maxPitch: 85, maxBounds: [[87.9, 22.2], [88.8, 22.9]], attributionControl: { compact: true }, hash: "view" });
   window.btMap = map;
   const mapReady = new Promise((ok) => map.once("load", ok));   // the "load" event fires once; map.loaded() stays false while tiles stream in
@@ -257,10 +268,144 @@
       map.addLayer({ id: "ward-line", type: "line", source: "wards", paint: { "line-color": mode === "day" ? "#5a4a3a" : "#8fa3c4", "line-opacity": .35, "line-width": 1 } });
     }
   }
+
+  /* ---------- each module has its own map design (day and night) ----------
+     Fire Reach: a cool, toned-down "operations" map, so narrow lanes, stations and water stand out.
+     Wards: a warm civic atlas, each of the 16 boroughs softly tinted, bolder ward lines. The basemap's own colours are
+     recoloured from the style's originals, so switching module or day/night never compounds. */
+  const THEME = {
+    fire: { day: { h: 214, s: .09, l: [.50, .975], text: .35, water: "#9fb4c9", park: [150, .12] },
+            night: { h: 220, s: .10, l: [.035, .40], text: .3, water: "#0c1b2a", park: [160, .10] } },
+    wards: { day: { h: 36, s: .32, l: [.55, .985], text: .55, water: "#9ccbd2", park: [92, .30] },
+             night: { h: 232, s: .30, l: [.06, .46], text: .5, water: "#152a4f", park: [165, .22] } },
+  };
+  // Wards: a full street map in the familiar style of everyday map apps; [day, night]
+  const G = [
+    [/^background$/, "background-color", ["#f5f3ef", "#1d2533"]],
+    [/^landuse_residential$/, "fill-color", ["#f1eee9", "#212a38"]],
+    [/^(park|landcover_grass)$/, "fill-color", ["#cdeac0", "#1d3a2d"]], [/^park_outline$/, "line-color", ["#b9e0a8", "#24473a"]],
+    [/^park$/, "fill-outline-color", ["#b9e0a8", "#24473a"]],
+    [/^landcover_wood$/, "fill-color", ["#bfe3ae", "#1a3528"]], [/^landuse_(pitch|track)$/, "fill-color", ["#d4eec2", "#22402f"]],
+    [/^landuse_cemetery$/, "fill-color", ["#d5e7cd", "#22342b"]], [/^landuse_hospital$/, "fill-color", ["#fde3e1", "#3a2630"]],
+    [/^landuse_school$/, "fill-color", ["#f2e9cf", "#332f28"]], [/^landcover_sand$/, "fill-color", ["#f5ebc8", "#383427"]],
+    [/^aeroway_fill$/, "fill-color", ["#e7e6ee", "#2a3140"]], [/^aeroway_(runway|taxiway)$/, "line-color", ["#ffffff", "#3a4354"]],
+    [/^(water|waterway_.*)$/, "fill-color", ["#9fd0f5", "#16273f"]], [/^waterway_/, "line-color", ["#9fd0f5", "#16273f"]],
+    [/^building$/, "fill-color", ["#e9e6e1", "#2a3342"]], [/^building$/, "fill-outline-color", ["#d9d5cf", "#323c4d"]],
+    [/motorway.*casing/, "line-color", ["#e3a43a", "#5a4524"]], [/motorway/, "line-color", ["#f8c967", "#8a6a33"]],
+    [/(trunk_primary|_link).*casing/, "line-color", ["#eec26a", "#4e4028"]], [/(trunk_primary|_link)/, "line-color", ["#fde293", "#6c5833"]],
+    [/secondary_tertiary.*casing/, "line-color", ["#d9d3c4", "#2a3341"]], [/secondary_tertiary/, "line-color", ["#ffffff", "#414c5e"]],
+    [/(minor|street|service_track).*casing/, "line-color", ["#dbd8d1", "#262e3b"]], [/(minor|street|service_track)/, "line-color", ["#ffffff", "#353f50"]],
+    [/path_pedestrian.*casing/, "line-color", ["#e2ddd3", "#2b3340"]], [/path_pedestrian/, "line-color", ["#f7f4ee", "#3a4355"]],
+    [/rail/, "line-color", ["#b3b3b3", "#4d5567"]],
+    [/^(water_name|waterway_line_label)/, "text-color", ["#3a78b5", "#7fb1e3"]],
+    [/^highway-name/, "text-color", ["#5f6368", "#b3bccb"]],
+    [/^(label_|airport)/, "text-color", ["#3c4043", "#d8dee8"]],
+    [/./, "text-halo-color", ["#ffffff", "#1d2533"]],
+  ];
+  // place names coloured by kind, as on everyday map apps: food orange, shops blue, health red, learning brown, parks green
+  const POI_COL = (d) => ["match", ["get", "class"],
+    ["restaurant", "fast_food", "cafe", "bar", "beer", "ice_cream", "bakery"], d ? "#f0a15c" : "#c5511a",
+    ["shop", "grocery", "clothing_store", "jewelry", "mobile_phone", "convenience", "supermarket", "furniture", "florist", "hardware", "books", "gift", "music", "optician", "shoes", "stationery", "electronics", "alcohol_shop", "car", "bicycle", "laundry", "hairdresser", "beauty", "marketplace"], d ? "#8ab4f8" : "#1a6fd6",
+    ["hospital", "pharmacy", "doctors", "dentist", "clinic", "veterinary"], d ? "#f28b82" : "#d93025",
+    ["school", "college", "university", "library", "kindergarten"], d ? "#c9a68a" : "#7a5236",
+    ["park", "garden", "playground", "pitch", "sports_centre", "stadium", "zoo"], d ? "#81c995" : "#188038",
+    ["bus", "railway", "rail", "ferry_terminal", "airport", "fuel", "parking"], d ? "#8ab4f8" : "#3367d6",
+    ["place_of_worship", "town_hall", "police", "fire_station", "post", "bank", "museum", "attraction", "cinema", "theatre", "hotel", "lodging"], d ? "#c5cad3" : "#5f6368",
+    d ? "#b3bccb" : "#5f6368"];
+  const PAINT = ["background-color", "fill-color", "fill-outline-color", "line-color", "text-color", "text-halo-color", "circle-color"];
+  const OWN = /^(ward-|borough-|glints)/;
+  let orig = {};   // the style's own paint values, read once per style load
+  function parseColor(c) {
+    if (typeof c !== "string") return null;
+    let m = c.match(/^#([0-9a-f]{3,8})$/i);
+    if (m) { let h = m[1]; if (h.length <= 4) h = [...h].map((x) => x + x).join("");
+      return [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16) / 255).concat(h.length === 8 ? parseInt(h.substr(6, 2), 16) / 255 : 1); }
+    m = c.match(/^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+%?))?\s*\)$/i);
+    if (m) return [m[1] / 255, m[2] / 255, m[3] / 255, m[4] == null ? 1 : parseFloat(m[4]) / (m[4].endsWith("%") ? 100 : 1)];
+    m = c.match(/^hsla?\(\s*([\d.]+)(?:deg)?[ ,]+([\d.]+)%[ ,]+([\d.]+)%(?:[ ,/]+([\d.]+%?))?\s*\)$/i);
+    if (m) { const [r, g, b] = hsl2rgb(+m[1], m[2] / 100, m[3] / 100); return [r, g, b, m[4] == null ? 1 : parseFloat(m[4]) / (m[4].endsWith("%") ? 100 : 1)]; }
+    return null;
+  }
+  function hsl2rgb(h, s, l) { const k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+    return [0, 8, 4].map((n) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))); }
+  const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const css = ([r, g, b], a) => `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},${+a.toFixed(3)})`;
+  function recolor(v, fn) {
+    if (Array.isArray(v)) return v.map((x) => recolor(x, fn));
+    const c = parseColor(v); return c ? fn(c) : v;
+  }
+  function applyTheme() {
+    const st = map.getStyle(); if (!st) return;
+    const th = THEME[module][mode], dark = mode === "night";
+    document.body.dataset.module = module;
+    for (const l of st.layers) {
+      if (OWN.test(l.id)) continue;
+      const green = /park|wood|grass|garden|pitch|cemetery|golf|forest|scrub/.test(l.id + (l["source-layer"] || "")) && l.type === "fill";
+      const water = l["source-layer"] === "water" || l["source-layer"] === "waterway" || /^water/.test(l.id);
+      if (module === "wards" && /^poi/.test(l.id)) {
+        try { map.setPaintProperty(l.id, "text-color", POI_COL(dark)); map.setPaintProperty(l.id, "text-halo-color", dark ? "#1d2533" : "#ffffff"); } catch {}
+        continue;
+      }
+      for (const p of PAINT) {
+        const key = l.id + "|" + p;
+        if (!(key in orig)) { const v = l.paint && l.paint[p]; if (v === undefined) continue; orig[key] = v; }
+        let fn;
+        if (module === "wards") {
+          const r = G.find(([re, pp]) => pp === p && re.test(l.id));
+          if (r) { const want = parseColor(r[2][dark ? 1 : 0]); fn = (c) => css(want, c[3]); }
+          else if (p === "text-color") fn = (c) => css(dark ? [.82, .85, .9] : [.3, .32, .35], c[3]);
+          else fn = (c) => { const L = lum(c); return css(dark ? hsl2rgb(220, .18, .1 + .25 * L) : hsl2rgb(40, .12, .55 + .43 * L), c[3]); };
+          try { map.setPaintProperty(l.id, p, recolor(orig[key], fn)); } catch {}
+          continue;
+        }
+        if (water && p !== "text-color" && p !== "text-halo-color") fn = (c) => css(parseColor(th.water), c[3]);
+        else if (p === "text-color") fn = (c) => css(hsl2rgb(th.h, th.s * .6, dark ? .62 + .3 * lum(c) : th.text * lum(c) + .12), c[3]);
+        else if (p === "text-halo-color") fn = (c) => css(hsl2rgb(th.h, th.s * .4, dark ? .08 : .96), c[3]);
+        else if (green) fn = (c) => css(hsl2rgb(th.park[0], th.park[1], th.l[0] + (th.l[1] - th.l[0]) * lum(c)), c[3]);
+        else fn = (c) => css(hsl2rgb(th.h, th.s, th.l[0] + (th.l[1] - th.l[0]) * lum(c)), c[3]);
+        try { map.setPaintProperty(l.id, p, recolor(orig[key], fn)); } catch {}
+      }
+    }
+    // Wards: the 16 boroughs, each softly tinted; bolder ward lines
+    const wardsOn = module === "wards";
+    if (boroughsGeo && !map.getSource("boroughs")) {
+      map.addSource("boroughs", { type: "geojson", data: boroughsGeo });
+      const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI"];
+      const col = (i, d) => `hsl(${(i * 137.5 + 20) % 360}, ${d ? 40 : 62}%, ${d ? 42 : 70}%)`;
+      map.addLayer({ id: "borough-fill", type: "fill", source: "boroughs", paint: { "fill-opacity": 0,
+        "fill-color": ["match", ["get", "borough"], ...ROMAN.flatMap((r, i) => [r, col(i, false)]), "#ccc"] } }, map.getLayer("ward-hit") ? "ward-hit" : undefined);
+      map.__bcol = { day: ["match", ["get", "borough"], ...ROMAN.flatMap((r, i) => [r, col(i, false)]), "#ccc"],
+                     night: ["match", ["get", "borough"], ...ROMAN.flatMap((r, i) => [r, col(i, true)]), "#333"] };
+    }
+    if (map.getLayer("borough-fill")) {
+      map.setPaintProperty("borough-fill", "fill-color", map.__bcol[mode]);
+      // a soft tint for the city view, fading out at street level so the street map stays clean
+      map.setPaintProperty("borough-fill", "fill-opacity", wardsOn ? ["interpolate", ["linear"], ["zoom"], 11, dark ? .2 : .26, 13.5, dark ? .1 : .14, 15, 0] : 0);
+    }
+    if (map.getLayer("ward-line")) {
+      map.setPaintProperty("ward-line", "line-color", wardsOn ? (dark ? "#9db7ff" : "#3d4f7a") : (dark ? "#8fa3c4" : "#5a4a3a"));
+      map.setPaintProperty("ward-line", "line-opacity", wardsOn ? .7 : .35);
+      map.setPaintProperty("ward-line", "line-width", wardsOn ? ["interpolate", ["linear"], ["zoom"], 11, 1.2, 15, 2.4] : 1);
+    }
+    if (map.getLayer("glints")) map.setPaintProperty("glints", "circle-color", dark ? "#ffcf7a" : "#ffffff");
+    flatBase();
+  }
+  // Wards, seen from above: a full flat street map (its own flat buildings, every place and street name readable);
+  // press 3D for the city in 3D. Fire Reach always shows the 3D city.
+  const flatMap = () => module === "wards" && !tilted;
+  function flatBase() {
+    try { if (!map.getStyle()) return; } catch { return; }
+    const flat = flatMap(), wards = module === "wards";
+    const vis = (id, on) => { if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none"); };
+    vis("building", flat);
+    if (map.getLayer("building")) map.setLayerZoomRange("building", 13, 24);   // the style stops flat buildings at 14 (it draws 3D above)
+    const zr = { poi_r1: wards ? 14 : 15, poi_r7: wards ? 15 : 16, poi_r20: wards ? 16 : 17, "highway-name-minor": wards ? 14.5 : 15 };
+    for (const id in zr) if (map.getLayer(id)) map.setLayerZoomRange(id, zr[id], 24);
+  }
   function addWater() {
     if (!glints || !map.getStyle() || map.getSource("glints")) return;   // the style can be ready while tiles still stream in
     for (const l of map.getStyle().layers) if (l.type === "fill" && l["source-layer"] === "water")
-      try { map.setPaintProperty(l.id, "fill-color", mode === "day" ? "#6fa6cf" : "#0d2740"); } catch {}
+      try { map.setPaintProperty(l.id, "fill-color", THEME[module][mode].water); } catch {}
     map.addSource("glints", { type: "geojson", data: glints });
     map.addLayer({ id: "glints", type: "circle", source: "glints", minzoom: 12, paint: {
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, ["*", ["get", "s"], 0.8], 16, ["*", ["get", "s"], 2.6], 18, ["*", ["get", "s"], 4]],
@@ -273,7 +418,7 @@
     const wave = ["max", 0, ["sin", ["+", ["get", "ph"], ["*", shimmerT, ["get", "s"]]]]];
     map.setPaintProperty("glints", "circle-opacity", ["*", mode === "day" ? 0.9 : 0.75, ["^", wave, 6]]);
   }, 90);
-  map.on("style.load", () => { styleBase(); addWater(); draw(); });
+  map.on("style.load", () => { orig = {}; styleBase(); addWater(); applyTheme(); draw(); });
 
   /* ---------- building chunks ---------- */
   function parseChunk(buf) {
@@ -359,10 +504,10 @@
         coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS, coordinateOrigin: [O[0], O[1], 0],
         getElevation: ELEV(c), getFillColor: buildingColor(c), pickable: true, autoHighlight: !(W && W.spot() && module === "wards"),
         extensions: lens === "real" && tilted && detail() ? [WIN[mode]] : [],
-        highlightColor: [255, 106, 61, 200], material: { ambient: .55, diffuse: .6, shininess: 18, specularColor: [36, 36, 36] }, visible: city() && !(W && W.hideBuildings()),
+        highlightColor: [255, 106, 61, 200], material: { ambient: .55, diffuse: .6, shininess: 18, specularColor: [36, 36, 36] }, visible: city() && !(W && W.hideBuildings()) && !flatMap(),
         updateTriggers: { getFillColor: [lens, mode, vehicle, spotKey(), X && X.any() && !!c.S, scenStamp] } }));
     }
-    if (tilted && lens === "real" && map.getZoom() >= 15 && !(W && W.hideBuildings())) for (const c of chunks) {
+    if (tilted && lens === "real" && map.getZoom() >= 15 && !(W && W.hideBuildings()) && !flatMap()) for (const c of chunks) {
       if (!c || !c.tanks.n) continue;
       const T = c.tanks;
       L.push(new SimpleMeshLayer({ id: "tanks" + c.k, data: T.data, shadowEnabled: nearView(c), mesh: TANK, coordinateSystem: COORDINATE_SYSTEM.LNGLAT_OFFSETS, coordinateOrigin: [O[0], O[1], 0],
@@ -379,7 +524,7 @@
       L.push(new SimpleMeshLayer({ id: "trunks", mesh: TREE.trunk, getColor: mode === "night" ? [40, 32, 26] : [110, 82, 58], ...common }));
       L.push(new SimpleMeshLayer({ id: "crowns", mesh: TREE.crown, getColor: leaf, updateTriggers: { getColor: mode }, ...common }));
     }
-    let lanesV = W && W.hideBuildings() ? null : laneData();
+    let lanesV = (W && W.hideBuildings()) || flatMap() ? null : laneData();
     const sp = W && W.spot();
     if (lanesV && X && X.any()) lanesV = lanesV.filter((d) => !X.changed(d));   // widened lanes are drawn by the simulator
     if (lanesV && sp) {                                // in focus, only the chosen wards' lanes glow
@@ -644,7 +789,7 @@
     const hh = Math.floor(hour), mm = Math.floor((hour - hh) * 60 + 1e-6);
     const day = new Intl.DateTimeFormat(lang === "bn" ? "bn-IN" : "en-IN", { day: "numeric", month: lang === "bn" ? "long" : "short", timeZone: "Asia/Kolkata" }).format(when);
     $("#sunlabel").innerHTML = (mode === "night" ? "☾ " : "☀ ") + num(String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0")) + `<span class="sdate"> · ${day}</span>`;
-    $("#sun").value = hour;
+    $("#sun").value = hour; skyMarks();
     const lv = $("#live"); lv.classList.toggle("on", live); lv.setAttribute("aria-pressed", live);
     lv.title = live ? t("liveOn") : t("liveOff");
   }
@@ -652,7 +797,7 @@
     if (m === mode) return; mode = m; syncControls(); renderWx();
     // a full style change (not a diff), so "style.load" always fires and the ward lines and water are added back;
     // the buildings, light and shadows do not wait for the basemap
-    map.setStyle(STYLE[mode], { diff: false }); draw();
+    restyle();
   }
   function goLive() { live = true; locked = false; when = Date.now(); hour = istHour(when); setMode(autoMode(when)); syncControls(); styleSky(); draw(); }
   // every 20 s: the clock moves on; at sunset the city turns to night and at sunrise back to day
@@ -661,8 +806,22 @@
   // coming back to the tab after a while: catch up at once
   document.addEventListener("visibilitychange", () => { if (!document.hidden && live) { when = Date.now(); hour = istHour(when); setMode(autoMode(when)); syncControls(); draw(); loadWx(); } });
   $("#live").onclick = goLive;
-  // the movement pad sits just above the dock, however many rows the dock takes
+  // the movement pad sits just above the dock, however many rows the dock takes; on phones the dock sits under the top bar
   new ResizeObserver(() => document.documentElement.style.setProperty("--dockh", document.querySelector(".dock").offsetHeight + "px")).observe(document.querySelector(".dock"));
+  new ResizeObserver(() => document.documentElement.style.setProperty("--toph", document.querySelector(".topbar").offsetHeight + "px")).observe(document.querySelector(".topbar"));
+  // the movement pad folds away to one round button (remembered on this device; folded at first on phones)
+  { const nav = $("#nav"), saved = store.get("bt-nav"), fold = (f) => { nav.classList.toggle("folded", f); $("#navt").setAttribute("aria-expanded", !f); };
+    fold(saved ? saved === "folded" : innerWidth <= 860);
+    $("#navt").onclick = () => { const f = !nav.classList.contains("folded"); fold(f); store.set("bt-nav", f ? "folded" : "open"); }; }
+  // the time slider is drawn as today's sky: sunrise and sunset placed where the real sun puts them
+  var skyDay = -1;   // var: syncControls may run before this line
+  function skyMarks() {
+    const day0 = istMidnight(when); if (day0 === skyDay) return; skyDay = day0;
+    let rise = 6, set = 18, prev = null;
+    for (let m = 0; m <= 1440; m += 5) { const el = astro(day0 + m * 60000).sun.el;
+      if (prev !== null && prev < -0.833 && el >= -0.833) rise = m / 60; if (prev !== null && prev >= -0.833 && el < -0.833) set = m / 60; prev = el; }
+    const sl = $("#sun"); sl.style.setProperty("--sr", (rise / 23.75 * 100).toFixed(1) + "%"); sl.style.setProperty("--ss", (set / 23.75 * 100).toFixed(1) + "%");
+  }
   // live weather and air quality for Kolkata from Open-Meteo (open data, no key; nothing about the viewer is sent)
   const AQI_COL = ["#3fb950", "#d4b106", "#f0883e", "#f85149", "#a371f7", "#8e1537"];
   async function loadWx() {
@@ -691,6 +850,7 @@
     el.title = t("wxTitle")(wx); el.setAttribute("aria-label", el.title);
   }
   loadWx(); setInterval(loadWx, 600000);
+  fetch("data/snapshot.json", { cache: "no-cache" }).then((r) => r.json()).then((d) => { if (d && d.osm) { osmStamp = d.osm; render(); renderWx(); } }).catch(() => {});
   document.querySelectorAll("#mode button").forEach((b) => (b.onclick = () => {
     live = false; locked = true; setMode(b.dataset.v); syncControls(); }));
   document.querySelectorAll("#lens button").forEach((b) => (b.onclick = () => { lens = b.dataset.v; store.set("bt-lens", lens); syncControls(); draw(); }));
@@ -702,11 +862,13 @@
     if (sel && chunks[sel.c.k]) dispatch(sel.c, sel.i); }));
   $("#sun").oninput = (e) => { live = false; hour = +e.target.value; when = istMidnight(when) + hour * 3600e3;
     if (!locked) setMode(autoMode(when)); syncControls(); draw(); };
-  $("#tilt").onclick = () => { tilted = !tilted; $("#tilt").classList.toggle("on", tilted); $("#tilt").setAttribute("aria-pressed", tilted);
-    map.easeTo({ pitch: tilted ? 58 : 0, duration: 800 }); draw(); };
+  function setTilt(on, ease = true) { tilted = on; tiltBy[module] = on; $("#tilt").classList.toggle("on", on); $("#tilt").setAttribute("aria-pressed", on);
+    if (ease) map.easeTo({ pitch: on ? 58 : 0, duration: 800 }); flatBase(); draw(); }
+  $("#tilt").onclick = () => setTilt(!tilted);
+  $("#tilt").classList.toggle("on", tilted); $("#tilt").setAttribute("aria-pressed", tilted);
   // skyline: drop to street height and look across the city to the horizon
   $("#skyline").onclick = () => {
-    if (!tilted) { tilted = true; $("#tilt").classList.add("on"); $("#tilt").setAttribute("aria-pressed", true); draw(); }
+    if (!tilted) setTilt(true, false);
     map.easeTo({ pitch: 84, zoom: Math.max(map.getZoom(), 16.6), duration: 1600 });
   };
   $("#lang").onclick = () => { lang = lang === "bn" ? "en" : "bn"; store.set("bt-lang", lang); render(); renderWx(); syncControls(); if (W) W.onLang(); if (X) X.onLang(); draw(); };
@@ -714,7 +876,7 @@
 
   function render() {
     document.documentElement.lang = lang;
-    document.querySelectorAll("[data-t]").forEach((el) => { const v = t(el.dataset.t); if (typeof v === "string") el.textContent = v; });
+    document.querySelectorAll("[data-t]").forEach((el) => { const v = t(el.dataset.t); if (typeof v === "string") el.textContent = v.replace("{osm}", osmDay()); });
     $("#lang").textContent = lang === "bn" ? "EN" : "বাংলা";
     document.querySelectorAll("#nav button[data-a]").forEach((b) => { const l = t("nav")[b.dataset.a] + (b.dataset.k ? ` (${b.dataset.k})` : ""); b.title = l; b.setAttribute("aria-label", l); });
     syncControls();
@@ -740,7 +902,8 @@
     document.querySelectorAll(".modules .mod[data-m]").forEach((b) => { const on = b.dataset.m === m; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
     if (W) W.activate(m === "wards");
     if (innerWidth <= 860) $("#panel").classList.remove("min");
-    draw();
+    if (tiltBy[m] !== tilted) setTilt(tiltBy[m]);
+    restyle();
   }
   W = window.MHWards({
     map, mapReady, $, store, O, lang: () => lang, mode: () => mode, vehicle: () => vehicle, vlabel: (v) => t("v" + v), draw: () => draw(), kick: () => kickWards(),
@@ -765,7 +928,8 @@
       stations = st.features.map((f) => ({ c: f.geometry.coordinates, name: f.properties.name }));
       stations.forEach((s) => { const el = document.createElement("div"); el.className = "stlabel"; el.textContent = s.name;
         new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -16] }).setLngLat(s.c).addTo(map); });
-      wardsGeo = wg; if (map.isStyleLoaded()) styleBase(); W.setGeo(wg);
+      wardsGeo = wg; if (map.isStyleLoaded()) { styleBase(); applyTheme(); } W.setGeo(wg);
+      json("boroughs.geojson").then((b) => { boroughsGeo = b; if (map.isStyleLoaded()) applyTheme(); }).catch(() => {});
       render(); loadVisible();
       gunzip("data/trees.bin.gz").then((buf) => {
         const n = new Uint32Array(buf, 0, 1)[0], pos = new Float32Array(buf, 4, n * 2), h = new Uint8Array(buf, 4 + n * 8, n), kind = new Uint8Array(buf, 4 + n * 9, n);

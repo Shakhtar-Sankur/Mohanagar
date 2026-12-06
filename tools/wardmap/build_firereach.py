@@ -1,7 +1,7 @@
 """Fire Reach and mapped-city facts for every ward, from Mohanagar (https://github.com/Shakhtar-Sankur/Mohanagar).
 
-Run Mohanagar's pipeline first (its README, "Rebuild"), with Mohanagar checked out next to this repository.
-Writes data/firereach.json (read by the map) and data/firereach.csv (a download).
+Run Mohanagar's pipeline first (its README, "Rebuild"); this script now lives in Mohanagar (tools/wardmap/).
+Writes docs/data/firereach.json (read by the Wards module through import_wards.py) and docs/data/firereach.csv (a download).
 
 Per ward: buildings on the open map and how many have a mapped height; for each vehicle (fire engine, small tender,
 fire bike) the buildings needing a 30-90 m hose run, those beyond 90 m, the typical (median) drive from the nearest
@@ -13,8 +13,8 @@ import numpy as np
 from shapely import STRtree, points, unary_union
 from shapely.geometry import shape
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..")
-MH = os.path.join(ROOT, "..", "mohanagar"); sys.path.insert(0, os.path.join(MH, "tools"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+MH = os.path.join(HERE, "..", ".."); ROOT = os.path.join(MH, "docs"); sys.path.insert(0, os.path.join(MH, "tools"))
 from osm_shapes import TO_M, polys, m   # noqa: E402  (Mohanagar's own reader, so the shapes match its model)
 
 wards = json.load(open(os.path.join(ROOT, "data", "wards144.geojson")))["features"]
@@ -70,7 +70,9 @@ for w, g in zip(wid, wgeo):
 # rank: share of buildings an engine cannot reach within 30 m (rank 1 = the hardest to reach)
 share = {k: (v["engine"][0] + v["engine"][1]) / v["buildings"] for k, v in out.items() if v["engine"] and v["buildings"] >= 200 and not v["streets_thin"]}
 for i, k in enumerate(sorted(share, key=lambda k: -share[k])): out[k]["rank"] = i + 1
-meta = {"source": "Mohanagar Fire Reach: OpenStreetMap snapshot 2 December 2026, filled in with Google Open Buildings and Microsoft Building Footprints; heights from Google Open Buildings 2.5D (2023)",
+snap = os.path.join(ROOT, "data", "snapshot.json")
+osm_day = json.load(open(snap))["osm"][:10] if os.path.exists(snap) else "2026-12-02"
+meta = {"osm_snapshot": osm_day, "source": f"Mohanagar Fire Reach: OpenStreetMap snapshot {osm_day}, filled in with Google Open Buildings and Microsoft Building Footprints; heights from Google Open Buildings 2.5D (2023)",
         "ranked": len(share), "min_buildings_for_rank": 200, "street_km_per_km2_median": round(street_median, 1),
         "thin_rule": "not ranked where more than half the buildings are machine-traced and mapped streets are below the median ward's density",
         "vehicles": veh["assumptions"]["vehicles"], "stations": veh["assumptions"]["stations"], "hydrants": veh["assumptions"]["hydrants"]}

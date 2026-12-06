@@ -1,0 +1,49 @@
+# Publishes the site: the viewer from main (docs/), with the newest checked city data from the weekly refresh.
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Weekly data refresh"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # after a refresh, publish only if it succeeded (a failed refresh leaves the site as it is)
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Newest weekly city data, if there is any yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view data-latest >/dev/null 2>&1; then
+            gh release download data-latest -p mohanagar-data.tar.gz -D /tmp
+            tar -xzf /tmp/mohanagar-data.tar.gz -C docs/data
+            cat docs/data/snapshot.json
+          else
+            echo "no weekly data yet: publishing the data in the repository"
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: pages
+        uses: actions/deploy-pages@v4

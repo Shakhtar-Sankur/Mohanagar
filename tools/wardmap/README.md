@@ -1,7 +1,7 @@
 # Ward map build scripts
 
 These scripts built the ward data of the [Kolkata Ward Map](https://github.com/Shakhtar-Sankur/kolkata-ward-map), which is
-now part of Mohanagar (the Wards module and `docs/trace/`). They are kept here for the record and run from that
+now part of Mohanagar (the Wards module and `docs/trace/`). Most are kept here for the record and run from that
 repository's layout (its `tools/src/` snapshots, `tools/graph/` and `tools/wards_schedule.json`), with Mohanagar checked
 out next to it as `../mohanagar`.
 
@@ -13,4 +13,5 @@ out next to it as `../mohanagar`.
 | `build_firereach.py` | `firereach.json` and `firereach.csv` from Mohanagar's model |
 | `build_graph.py`, `autotrace.py`, `export_editor.py` | the street graph, automatic drafts and the files of the Ward Tracer |
 
-Copy the outputs into `docs/data/` (and the tracer's into `docs/trace/`).
+`build_firereach.py` now runs inside Mohanagar as part of the weekly refresh (it writes `docs/data/firereach.*`). The others
+need the Kolkata Ward Map repository; copy their outputs into `docs/data/` (and the tracer's into `docs/trace/`).

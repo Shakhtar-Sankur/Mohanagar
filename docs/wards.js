@@ -221,13 +221,13 @@ window.MHWards = (api) => {
       out.push(new PathLayer({ id: "wcol-tops", data: D.lines, getPath: (d) => d.path.map((c) => [c[0], c[1], H(d.w) * ease + 2]), getColor: night ? [10, 14, 24, 200] : [20, 24, 32, 150],
         getWidth: 1, widthUnits: "pixels", shadowEnabled: false, updateTriggers: { getPath: [rk.key, ease] } }));
       if (D.labels) out.push(new TextLayer({ id: "wcol-labels", data: D.labels, getPosition: (d) => [d.at[0], d.at[1], H(d.w) * ease + 40], getText: (d) => (L() === "bn" ? d.lb : d.l),
-        getSize: z < 11.5 ? 10 : 12.5, sizeUnits: "pixels", getColor: [255, 255, 255], fontFamily: "Space Grotesk, Noto Sans Bengali, sans-serif", fontWeight: 700, characterSet: "auto",
+        getSize: z < 11.5 ? 10 : 12.5, sizeUnits: "pixels", getColor: [255, 255, 255], fontFamily: "Plus Jakarta Sans, Noto Sans Bengali, sans-serif", fontWeight: 700, characterSet: "auto",
         fontSettings: { sdf: true }, outlineWidth: 3, outlineColor: [10, 14, 22, 230], parameters: { depthTest: false }, shadowEnabled: false, updateTriggers: { getPosition: [rk.key, ease], getText: L() } }));
     } else {
       out.push(new PathLayer({ id: "wlines", data: D.lines, getPath: (d) => d.path, getColor: night ? [150, 175, 220, 120] : [60, 50, 40, 120], getWidth: 1.4, widthUnits: "pixels", shadowEnabled: false }));
       if (D.boroughs) out.push(new PathLayer({ id: "blines", data: D.boroughs, getPath: (d) => d, getColor: night ? [255, 213, 138, 150] : [150, 100, 30, 150], getWidth: 3, widthUnits: "pixels", shadowEnabled: false }));
       if (D.labels && z < 15.6) out.push(new TextLayer({ id: "wlabels", data: D.labels.filter((d) => !spot || spot.has(d.w) || z < 14), getPosition: (d) => d.at, getText: (d) => (L() === "bn" ? d.lb : d.l),
-        getSize: (d) => (spot && spot.has(d.w) ? 22 : 13), sizeUnits: "pixels", getColor: (d) => (spot && spot.has(d.w) ? [255, 140, 90] : [255, 255, 255]), fontFamily: "Space Grotesk, Noto Sans Bengali, sans-serif",
+        getSize: (d) => (spot && spot.has(d.w) ? 22 : 13), sizeUnits: "pixels", getColor: (d) => (spot && spot.has(d.w) ? [255, 140, 90] : [255, 255, 255]), fontFamily: "Plus Jakarta Sans, Noto Sans Bengali, sans-serif",
         fontWeight: 700, characterSet: "auto", fontSettings: { sdf: true }, outlineWidth: 3, outlineColor: [10, 14, 22, 230], parameters: { depthTest: false }, shadowEnabled: false,
         updateTriggers: { getText: L(), getSize: spot && [...spot].join(), getColor: spot && [...spot].join() } }));
     }
@@ -638,7 +638,7 @@ window.MHWards = (api) => {
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Noto+Sans+Bengali:wght@400;600&display=swap">
       <style>@page{size:A4;margin:14mm}body{font:11pt/1.45 system-ui,"Noto Sans Bengali",sans-serif;color:#1d1a17;margin:0}
       .bar{height:5px;background:linear-gradient(90deg,#ff6a3d 0 60%,#ffb547 60% 75%,#2f5d4a 75%)}.k{display:flex;justify-content:space-between;font-size:8.5pt;letter-spacing:.14em;text-transform:uppercase;color:#6b655d;margin-top:8px}
-      h1{font:700 38pt/1 "Space Grotesk","Noto Sans Bengali",sans-serif;color:#b5401f;margin:6px 0 2px}h1 small{font:600 14pt "Space Grotesk",sans-serif;color:#6b655d}
+      h1{font:700 38pt/1 "Plus Jakarta Sans","Noto Sans Bengali",sans-serif;color:#b5401f;margin:6px 0 2px}h1 small{font:600 14pt "Plus Jakarta Sans",sans-serif;color:#6b655d}
       svg{width:100%;height:auto;max-height:110mm;border:1px solid #e3d7c3;border-radius:6px;margin:8px 0;background:#fbf8f2}
       table{border-collapse:collapse;width:100%}td{border-bottom:1px dotted #cdb894;padding:5px 4px;vertical-align:top}td:first-child{color:#6b655d;width:38%}
       .f{font-size:8.5pt;color:#6b655d;margin-top:10px;border-top:1px solid #e3d7c3;padding-top:6px}</style></head><body>

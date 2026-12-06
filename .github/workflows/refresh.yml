@@ -1,0 +1,106 @@
+# Rebuilds Mohanagar's city data every week from fresh OpenStreetMap data, checks it, and publishes it.
+# The new data goes live only if every check in tools/check_refresh.py passes; otherwise the site keeps last week's data.
+name: Weekly data refresh
+
+on:
+  schedule:
+    - cron: "41 20 * * 6"   # Saturday 20:41 UTC = Sunday 02:11 in Kolkata
+  workflow_dispatch:
+  push:                     # and whenever the build itself changes
+    branches: [main]
+    paths: ["tools/**", "engine/src/**", "engine/Cargo.*", ".github/workflows/refresh.yml"]
+
+permissions:
+  contents: write           # to replace the files of the data-latest release
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Python packages
+        run: pip install numpy==2.5.3 scipy==1.18.1 shapely==2.2.0 pyproj==3.7.2 rasterio==1.4.4
+
+      - name: Software GPU (Vulkan on the CPU) for the clear-width engine
+        run: sudo apt-get update -q && sudo apt-get install -y -q mesa-vulkan-drivers libvulkan1
+
+      - name: Engine build cache
+        uses: actions/cache@v4
+        with:
+          path: engine/target
+          key: engine-${{ runner.os }}-${{ hashFiles('engine/Cargo.lock', 'engine/src/**') }}
+
+      # Google Open Buildings, Microsoft footprints and the 2023 satellite heights never change: they are downloaded
+      # once and kept in the source-data release, so each week only OpenStreetMap is fetched again.
+      - name: Fixed source data
+        run: |
+          mkdir -p cache/ext
+          if gh release view source-data >/dev/null 2>&1; then
+            gh release download source-data -D cache/ext --clobber
+          else
+            python3 tools/fetch_ai_buildings.py
+            python3 tools/fetch_heights.py
+            gh release create source-data --title "Fixed source data (not OpenStreetMap)" \
+              --notes "Google Open Buildings v3 and 2.5D (2023) and Microsoft Building Footprints for the Kolkata box, as downloaded by tools/fetch_ai_buildings.py and tools/fetch_heights.py. Used by the weekly rebuild." \
+              cache/ext/*
+          fi
+          ls -la cache/ext
+
+      - name: Data the site serves now (for the comparison checks)
+        run: |
+          mkdir -p /tmp/prev
+          if gh release view data-latest >/dev/null 2>&1; then
+            gh release download data-latest -p mohanagar-data.tar.gz -D /tmp && tar -xzf /tmp/mohanagar-data.tar.gz -C /tmp/prev
+          else
+            cp -r docs/data/. /tmp/prev/
+          fi
+
+      - name: Fresh OpenStreetMap data
+        run: python3 tools/fetch_osm.py && python3 tools/fetch_green.py
+
+      - name: City model
+        run: python3 tools/build_model.py
+
+      - name: Clear width of every road (GPU engine, checked on the CPU)
+        run: |
+          cargo build --release --manifest-path engine/Cargo.toml
+          python3 tools/clearance.py
+          cp model/verify.json docs/data/
+
+      - name: Fire Reach
+        run: |
+          python3 tools/fire_reach.py
+          cp data/fire_summary.json data/fire_wards.json data/fire_stations.geojson docs/data/
+
+      - name: 3D scene, vehicles and water
+        run: python3 tools/build_scene.py && python3 tools/vehicles.py
+
+      - name: Wards module (Fire Reach by ward) and the data date
+        run: |
+          python3 tools/snapshot.py
+          python3 tools/wardmap/build_firereach.py
+          python3 tools/import_wards.py
+
+      - name: Quality checks (the new data is published only if all pass)
+        run: python3 tools/check_refresh.py /tmp/prev docs/data
+
+      - name: Publish the new data
+        run: |
+          tar -czf /tmp/mohanagar-data.tar.gz -C docs/data .
+          gh release view data-latest >/dev/null 2>&1 || gh release create data-latest --title "City data (rebuilt weekly)" \
+            --notes "The latest checked city data for the Mohanagar viewer, rebuilt every week from OpenStreetMap by .github/workflows/refresh.yml. The site is published with these files."
+          gh release upload data-latest /tmp/mohanagar-data.tar.gz docs/data/snapshot.json docs/data/fire_summary.json --clobber
+          echo "### City data refreshed" >> "$GITHUB_STEP_SUMMARY"
+          python3 -c "import json; s=json.load(open('docs/data/fire_summary.json')); d=json.load(open('docs/data/snapshot.json')); print(f\"OpenStreetMap {d['osm']}: {s['buildings']:,} buildings, {s['roads_too_narrow']:,} lanes too narrow for a fire engine\")" >> "$GITHUB_STEP_SUMMARY"
