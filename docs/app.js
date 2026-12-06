@@ -700,6 +700,7 @@
       if (!linked) { if (map.loaded()) setTimeout(fly, 400); else map.once("load", () => setTimeout(fly, 400)); }
       const wh = location.hash.match(/ward=(\d+)/);   // a link to one ward: open it in the Wards module
       if (wh) W.open(+wh[1], { fly: !linkedView });
+      else if (/(^#|&)wards\b/.test(location.hash)) setModule("wards");   // #wards opens the Wards module (old Ward Map links land here)
       else if (module === "wards") W.activate(true);
     });
   render();

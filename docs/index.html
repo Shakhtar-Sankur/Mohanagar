@@ -6,7 +6,24 @@
 <title>Mohanagar · মহানগর</title>
 <meta name="description" content="Mohanagar (মহানগর): an open digital twin of Kolkata. 340,581 buildings and all 144 wards in 3D with real sun shadows; Fire Reach measures every lane's clear width and dispatches a fire engine to any building live; search any address, ward or PIN.">
 <meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://shakhtar-sankur.github.io/Mohanagar/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mohanagar">
+<meta property="og:title" content="Mohanagar · মহানগর: open digital twin of Kolkata">
+<meta property="og:description" content="340,581 buildings and all 144 wards in 3D. Fire Reach checks every lane for fire-engine access; find your ward, borough and the notified 209-ward schedule. English and Bengali.">
+<meta property="og:url" content="https://shakhtar-sankur.github.io/Mohanagar/">
+<meta property="og:image" content="https://shakhtar-sankur.github.io/Mohanagar/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mohanagar: Kolkata's buildings in 3D">
+<meta property="og:locale" content="en_IN">
+<meta property="og:locale:alternate" content="bn_IN">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,12 +96,25 @@
   <div id="mod-wards" hidden>
     <p class="eyebrow" data-wt="eyebrow">Module 2 · Wards</p>
     <h2 data-wt="title">All 144 wards, in 3D</h2>
+    <nav class="wtabs" id="wtabs" role="tablist"><button role="tab" data-wtab="ward" aria-selected="true" data-wt="tWard">Ward</button><button role="tab" data-wtab="new" aria-selected="false" data-wt="t209">New 209 wards</button><button role="tab" data-wtab="data" aria-selected="false" data-wt="tData">About &amp; data</button></nav>
+    <div id="wtab-ward">
     <div class="wctl">
       <div class="seg" id="wmetric" role="group"><button data-v="reach" data-wt="mReach">Hard to reach</button><button data-v="density" data-wt="mDens">People per km²</button><button data-v="pop" data-wt="mPop">People</button></div>
       <button id="wcols" class="btn on" aria-pressed="true" data-wt="cols">Ward columns</button>
+      <button id="wpins" class="btn" aria-pressed="false" data-wt="pins">Public places</button>
+      <button id="wloc" class="btn" data-wt="locate">Find my ward</button>
     </div>
     <div id="wlegend" class="wlegend"></div>
     <div id="wcard" class="wcard"></div>
+    </div>
+    <div id="wtab-new" class="wcard" hidden>
+      <div class="notice" data-wt="n209"></div>
+      <label class="field"><span data-wt="q209">Search a road, canal or railway in the official list</span><input id="q209" type="search" autocomplete="off"></label>
+      <div id="r209" class="r209"></div>
+      <p><a class="btn on" href="trace/" target="_blank" rel="noopener" data-wt="tracer">Open the Ward Tracer →</a></p>
+      <p class="muted small" data-wt="tracerNote"></p>
+    </div>
+    <div id="wtab-data" class="wcard" hidden></div>
   </div>
 </aside>
 

@@ -41,6 +41,21 @@ window.MHWards = (api) => {
       kmc: "Kolkata Municipal Corporation", jokaShown: "Joka (wards 142–144, shown as one)", wardRange: "Wards run from 1 to 144",
       noRes: "No match in Kolkata", searchDown: "Place search is not available right now", outside: "is outside the Kolkata Municipal Corporation",
       src: "Wards: DataMeet (CC BY-SA). Ward facts: each ward's Wikipedia page. Places search: Photon (OpenStreetMap). Fire Reach: Mohanagar.",
+      tWard: "Ward", t209: "New 209 wards", tData: "About & data",
+      n209: "<b>Notified, not yet in force for elections.</b> The State notified a new map of <b>209 wards</b> on 11 September 2026 (No. 1728/UDMA-15011(22)/57/2026-LS-MA SEC). On 30 November 2026 the Supreme Court said no election notification may issue until the Calcutta High Court decides the challenge to it.",
+      q209: "Search a road, canal or railway in the official list", q209ph: "e.g. Rash Behari Avenue", newWard: "New ward",
+      none209: (v) => `No boundary in the official list mentions “${v}”. Only the roads that form ward boundaries are listed, not roads inside a ward.`,
+      first40: "Showing the first 40. Type more of the name to narrow it down.", side: { north: "north", south: "south", east: "east", west: "west" },
+      tracer: "Open the Ward Tracer →",
+      tracerNote: "The Ward Tracer drafts each new ward from the official text on real streets, and checks every named road against the line. New ward lines are drawn on the map only once each one is verified. Source: <a href=\"https://www.kmcgov.in/KMCPortal/downloads/1728_UDMA_KMC_Act_Schedule_II_Amendment.pdf\" target=\"_blank\" rel=\"noopener\">official notification (kmcgov.in)</a>.",
+      n209short: "In the notified 209-ward list", new209: (n) => `New ward ${n}`,
+      locate: "Find my ward", locating: "Finding your location…", noLoc: "Location is not available on this device", locFail: "Could not get your location",
+      youOutside: "You seem to be outside the Kolkata Municipal Corporation area", you: "You are here",
+      pins: "Public places", pinsOn: "Public places shown", pinsOff: "Public places hidden",
+      cat: { Education: "School or college", Health: "Hospital or clinic", Safety: "Police or fire", Civic: "Civic office", Market: "Market", Park: "Park" },
+      share: "Share", print: "Print ward sheet", recent: "Recent", popups: "Allow pop-ups to print",
+      sheetTitle: "Ward sheet", sheetFoot: "Independent public map, not an official Corporation document. Wards: DataMeet (CC BY-SA 2.5 IN). © OpenStreetMap contributors.",
+      fSheet: (v) => `Fire Reach (${v})`, fSheetRow: (a, b, d, l) => `${a} need a 30–90 m hose, ${b} beyond 90 m; typical drive ${d} min; ${l} lanes too narrow`,
       tapWard: "Tap a ward to open it", tip: (w, v) => `Ward ${w} · ${v}`,
     },
     bn: {
@@ -69,6 +84,21 @@ window.MHWards = (api) => {
       kmc: "কলকাতা পুরসভা", jokaShown: "জোকা (১৪২–১৪৪, একসঙ্গে)", wardRange: "ওয়ার্ড নম্বর ১ থেকে ১৪৪",
       noRes: "কলকাতায় কিছু পাওয়া গেল না", searchDown: "এখন জায়গা খোঁজা যাচ্ছে না", outside: "কলকাতা পুরসভা এলাকার বাইরে",
       src: "ওয়ার্ড: DataMeet (CC BY-SA)। ওয়ার্ডের তথ্য: প্রতিটি ওয়ার্ডের উইকিপিডিয়া পাতা। জায়গা খোঁজা: Photon (OpenStreetMap)। দমকলের নাগাল: মহানগর।",
+      tWard: "ওয়ার্ড", t209: "নতুন ২০৯ ওয়ার্ড", tData: "তথ্য ও ডাউনলোড",
+      n209: "<b>বিজ্ঞপ্তি জারি হয়েছে, তবে নির্বাচনের জন্য এখনও কার্যকর নয়।</b> রাজ্য সরকার ১১ সেপ্টেম্বর ২০২৬ তারিখে <b>২০৯টি ওয়ার্ডের</b> নতুন মানচিত্রের বিজ্ঞপ্তি জারি করেছে (নং 1728/UDMA-15011(22)/57/2026-LS-MA SEC)। ৩০ নভেম্বর ২০২৬ সুপ্রিম কোর্ট জানিয়েছে, এ নিয়ে মামলায় কলকাতা হাইকোর্টের সিদ্ধান্তের আগে নির্বাচনের বিজ্ঞপ্তি জারি করা যাবে না।",
+      q209: "সরকারি তালিকায় রাস্তা, খাল বা রেললাইন খুঁজুন", q209ph: "যেমন Rash Behari Avenue", newWard: "নতুন ওয়ার্ড",
+      none209: (v) => `সরকারি তালিকায় “${v}” কোনও সীমানায় নেই। শুধু যে রাস্তাগুলি ওয়ার্ডের সীমানা, সেগুলিই তালিকায় আছে।`,
+      first40: "প্রথম ৪০টি দেখানো হচ্ছে। আরও লিখে খোঁজ ছোট করুন।", side: { north: "উত্তর", south: "দক্ষিণ", east: "পূর্ব", west: "পশ্চিম" },
+      tracer: "ওয়ার্ড ট্রেসার খুলুন →",
+      tracerNote: "ওয়ার্ড ট্রেসার সরকারি পাঠ থেকে আসল রাস্তায় প্রতিটি নতুন ওয়ার্ডের খসড়া আঁকে এবং প্রতিটি উল্লিখিত রাস্তা রেখার সঙ্গে মিলিয়ে দেখে। প্রতিটি যাচাই হলে তবেই নতুন সীমানা মানচিত্রে আঁকা হবে। সূত্র: <a href=\"https://www.kmcgov.in/KMCPortal/downloads/1728_UDMA_KMC_Act_Schedule_II_Amendment.pdf\" target=\"_blank\" rel=\"noopener\">সরকারি বিজ্ঞপ্তি (kmcgov.in)</a>।",
+      n209short: "বিজ্ঞাপিত ২০৯ ওয়ার্ডের তালিকায়", new209: (n) => `নতুন ওয়ার্ড ${n}`,
+      locate: "আমার ওয়ার্ড", locating: "আপনার অবস্থান খোঁজা হচ্ছে…", noLoc: "এই ডিভাইসে অবস্থান পাওয়া যাচ্ছে না", locFail: "অবস্থান পাওয়া গেল না",
+      youOutside: "আপনি সম্ভবত কলকাতা পুরসভা এলাকার বাইরে আছেন", you: "আপনি এখানে",
+      pins: "জনপরিষেবা", pinsOn: "জনপরিষেবা দেখানো হচ্ছে", pinsOff: "জনপরিষেবা লুকোনো হয়েছে",
+      cat: { Education: "স্কুল বা কলেজ", Health: "হাসপাতাল বা ক্লিনিক", Safety: "থানা বা দমকল", Civic: "নাগরিক দপ্তর", Market: "বাজার", Park: "পার্ক" },
+      share: "শেয়ার", print: "ওয়ার্ড শিট প্রিন্ট", recent: "সাম্প্রতিক", popups: "প্রিন্ট করতে পপ-আপ চালু করুন",
+      sheetTitle: "ওয়ার্ড শিট", sheetFoot: "স্বাধীন সর্বজনীন মানচিত্র, পুরসভার সরকারি নথি নয়। ওয়ার্ড: DataMeet (CC BY-SA 2.5 IN)। © ওপেনস্ট্রিটম্যাপ অবদানকারীরা।",
+      fSheet: (v) => `দমকলের নাগাল (${v})`, fSheetRow: (a, b, d, l) => `${a}টি বাড়িতে ৩০–৯০ মিটার হোস, ${b}টিতে ৯০ মিটারের বেশি; সাধারণ সময় ${d} মিনিট; ${l}টি খুব সরু গলি`,
       tapWard: "খুলতে একটি ওয়ার্ডে ট্যাপ করুন", tip: (w, v) => `ওয়ার্ড ${w} · ${v}`,
     },
   };
@@ -83,8 +113,9 @@ window.MHWards = (api) => {
     const j = (f) => fetch("data/" + f).then((r) => r.json());
     loading = Promise.all([j("wardinfo.json"), j("search.json"), j("ward_labels.geojson"), j("ward_fire.json")]).then(([info, search, lab, fire]) => {
       Object.assign(D, { info, search, fire, labels: lab.features.map((f) => ({ w: f.properties.ward, at: f.geometry.coordinates, l: f.properties.label, lb: f.properties.label_bn })) });
+      j("schedule209.json").then((x) => { D.s209 = x; if ($("#q209").value) render209($("#q209").value); });
       j("boroughs.geojson").then((b) => { D.boroughs = b.features.flatMap((f) => rings(f.geometry)); api.draw(); });
-      j("places.geojson").then((p) => { D.places = p.features.map((f) => f.properties); if (sel != null && !many) card(); });
+      j("places.geojson").then((p) => { D.places = p.features.map((f) => ({ ...f.properties, at: f.geometry.coordinates })); api.draw(); if (sel != null && !many) card(); });
       return geoReady.then(() => { build(); api.draw(); });
     });
     return loading;
@@ -177,6 +208,9 @@ window.MHWards = (api) => {
     const night = api.mode() === "night", z = map.getZoom(), cv = colsVisible(), rk = ranking();
     if (grow < 1) grow = Math.min(1, (now - growT0) / 1100);
     const ease = 1 - Math.pow(1 - grow, 3);
+    if (pinsOn && D.places) out.push(new ScatterplotLayer({ id: "wpins", data: D.places, getPosition: (d) => d.at, getRadius: z > 14 ? 6 : 4, radiusUnits: "pixels",
+      getFillColor: (d) => PC[d.cat] || [140, 140, 140], stroked: true, getLineColor: [255, 255, 255, 220], lineWidthMinPixels: 1.2, pickable: true,
+      parameters: { depthTest: false }, shadowEnabled: false, updateTriggers: { getRadius: z > 14 } }));
     if (cv) {
       const H = (w) => { const v = value(w); return v == null ? 25 : 60 + 2300 * v / rk.max; };
       const C = (w) => { const v = value(w); let c = v == null ? [120, 128, 140] : ramp(v / rk.max);
@@ -220,6 +254,8 @@ window.MHWards = (api) => {
     }
     return out;
   }
+  const PC = { Education: [93, 120, 230], Health: [235, 87, 70], Safety: [240, 240, 240], Civic: [214, 170, 80], Market: [245, 190, 60], Park: [70, 190, 120] };
+  let pinsOn = store.get("bt-wpins") === "1";
   const animating = () => active && (!!point && performance.now() - pointT0 < 14000 || grow < 1);
 
   /* ---------- focus ---------- */
@@ -238,7 +274,7 @@ window.MHWards = (api) => {
     return load().then(() => {
       if (!D.byWard[w]) return;
       api.setModule("wards");
-      sel = w; many = null; spot = new Set([w]);
+      sel = w; many = null; spot = new Set([w]); showTab("ward");
       if (!opts.keepPoint) { point = null; pointInfo = null; }
       setHash(w); card();
       if (opts.fly !== false) api.mapReady.then(() => fly(D.bbox[w]));
@@ -308,7 +344,10 @@ window.MHWards = (api) => {
   function sync() {
     document.querySelectorAll("#wmetric button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === metric));
     $("#wcols").classList.toggle("on", colsOn); $("#wcols").setAttribute("aria-pressed", colsOn);
-    document.querySelectorAll("[data-wt]").forEach((el) => (el.textContent = t(el.dataset.wt)));
+    document.querySelectorAll("[data-wt]").forEach((el) => (/^(n209|tracerNote)$/.test(el.dataset.wt) ? (el.innerHTML = t(el.dataset.wt)) : (el.textContent = t(el.dataset.wt))));
+    if ($("#q209")) $("#q209").placeholder = t("q209ph");
+    $("#wpins").classList.toggle("on", pinsOn); $("#wpins").setAttribute("aria-pressed", pinsOn);
+    aboutData();
     $("#q").placeholder = t("ph");
     legend();
   }
@@ -362,7 +401,7 @@ window.MHWards = (api) => {
         ${pointInfo ? `<div class="wsearched"><span>${t("searched")}</span><b>${esc(pointInfo.title)}</b>${pointInfo.sub ? `<small>${esc(pointInfo.sub)}</small>` : ""}<button class="btn on wsend">${t("send")}</button></div>` : ""}
         <div class="whead"><div class="wno"><b>${label(w)}</b><span>${t("ward")}</span></div>
           <div class="wmeta"><span class="chip2">${t("borough")} ${p.borough}</span><span class="chip2">${num(p.area_km2)} km²</span><div class="warea">${esc(areaName(w))}</div></div></div>
-        <div class="wact"><button class="btn wwalk">${t("walk")}</button><button class="btn worbit">${t("orbit")}</button><button class="btn wreach">${t("reach")}</button><button class="btn wlink2">${t("link")}</button></div>
+        <div class="wact"><button class="btn wwalk">${t("walk")}</button><button class="btn worbit">${t("orbit")}</button><button class="btn wreach">${t("reach")}</button><button class="btn wlink2">${t("share")}</button><button class="btn wprint">${t("print")}</button></div>
         ${p.joka ? `<div class="notice">${t("joka")}</div>` : ""}
         ${fireBlock(w)}
         ${p.pop ? `<h3>${t("census")}</h3><div class="wstats">
@@ -394,7 +433,9 @@ window.MHWards = (api) => {
     if (e.target.closest(".worbit")) { api.orbit(); return; }
     if (e.target.closest(".wreach") && sel != null) { api.setModule("fire"); api.setLens("risk"); fly(D.bbox[sel], { maxZoom: 16 }); return; }
     if (e.target.closest(".wlink2")) { const u = location.origin + location.pathname + "#ward=" + sel;
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { navigator.share({ title: `${t("ward")} ${label(sel)} · Mohanagar`, url: u }).catch(() => {}); return; }
       (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => api.toast(t("copied")), () => prompt("", u)); }
+    if (e.target.closest(".wprint") && sel != null) printSheet(sel);
   });
 
   /* ---------- search: ward numbers, the local index of areas, roads, constituencies and police stations, then places and PINs online ---------- */
@@ -454,16 +495,17 @@ window.MHWards = (api) => {
   function quick(v) {
     const raw = v.trim().replace(/[০-৯]/g, (d) => BD.indexOf(d)).replace(/^(ward|ওয়ার্ড)\s*(no\.?)?\s*/i, "");
     if (/^\d{1,3}$/.test(raw)) { const n = +raw;
-      return n >= 1 && n <= 144 ? [{ sc: 100, title: `${t("ward")} ${num(n)}`, sub: n >= 142 ? t("jokaShown") : t("kmc"), ward: norm(n), type: "ward" }] : [{ title: t("wardRange") }]; }
+      const nw = n >= 1 && n <= 209 ? [{ sc: 90, title: t("new209")(num(n)), sub: t("n209short"), new209: n, type: "new" }] : [];
+      return n >= 1 && n <= 144 ? [{ sc: 100, title: `${t("ward")} ${num(n)}`, sub: n >= 142 ? t("jokaShown") : t("kmc"), ward: norm(n), type: "ward" }, ...nw] : nw.length ? nw : [{ title: t("wardRange") }]; }
     if (/^7\d{5}$/.test(raw)) return "pin";
     const m = raw.match(/^\s*(-?\d{1,3}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)\s*$/);
     if (m) { let a = +m[1], b = +m[2]; if (a > 80) [a, b] = [b, a]; return [{ sc: 100, title: `${a.toFixed(5)}, ${b.toFixed(5)}`, sub: t("types").coord, pt: [b, a], type: "coord" }]; }
     return null;
   }
   function render(arr, more) {
-    items = arr.filter((x) => x.ward || x.wards || x.pt); act = -1;
+    items = arr.filter((x) => x.ward || x.wards || x.pt || x.new209); act = -1;
     let i = 0;
-    sug.innerHTML = arr.map((x) => (x.ward || x.wards || x.pt) ? `<li role="option" data-i="${i++}"><b>${esc(x.title)}</b><small>${esc(x.sub || "")}</small></li>` : `<li class="none">${esc(x.title)}</li>`).join("")
+    sug.innerHTML = arr.map((x) => x.head ? `<li class="none head">${esc(x.head)}</li>` : (x.ward || x.wards || x.pt || x.new209) ? `<li role="option" data-i="${i++}"><b>${esc(x.title)}</b><small>${esc(x.sub || "")}</small></li>` : `<li class="none">${esc(x.title)}</li>`).join("")
       + (more ? `<li class="none busy">…</li>` : "");
     sug.hidden = !arr.length && !more;
   }
@@ -498,15 +540,25 @@ window.MHWards = (api) => {
     const online = v.trim().length >= 3; render(lastLocal, online);
     if (online) { clearTimeout(timer); timer = setTimeout(() => places(v.trim()), 220); }
   }
+  function remember(it) {
+    try { const r = JSON.parse(store.get("bt-recent") || "[]").filter((x) => x.title !== it.title);
+      r.unshift({ title: it.title, sub: it.sub, ward: it.ward, pt: it.pt, wards: it.wards, type: it.type, new209: it.new209 });
+      store.set("bt-recent", JSON.stringify(r.slice(0, 6))); } catch {}
+  }
+  function showRecent() {
+    let r = []; try { r = JSON.parse(store.get("bt-recent") || "[]"); } catch {}
+    if (r.length && !q.value.trim()) render([{ head: t("recent") }, ...r]);
+  }
   function pick(it) {
-    seq++; clearTimeout(timer); busy = false; sug.hidden = true; q.blur();
+    seq++; clearTimeout(timer); busy = false; sug.hidden = true; q.blur(); remember(it);
+    if (it.new209) { api.setModule("wards"); showTab("new"); $("#q209").value = String(it.new209); load().then(() => render209(String(it.new209))); return; }
     if (it.ward) return open(it.ward);
     if (it.wards) return it.wards.length === 1 ? open(it.wards[0]) : openMany(it.wards, it.title, it.type);
     goPoint(it.pt, it.title, it.sub);
   }
   sug.addEventListener("mousedown", (e) => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); pick(items[+li.dataset.i]); } });
-  q.addEventListener("input", () => { const v = q.value; if (!v.trim()) { seq++; render([]); return; } load().then(() => run(v)); });
-  q.addEventListener("focus", () => load());
+  q.addEventListener("input", () => { const v = q.value; if (!v.trim()) { seq++; render([]); showRecent(); return; } load().then(() => run(v)); });
+  q.addEventListener("focus", () => load().then(showRecent));
   q.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!items.length) return;
       act = (act + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
@@ -516,7 +568,100 @@ window.MHWards = (api) => {
   });
   document.addEventListener("click", (e) => { if (!e.target.closest(".search")) sug.hidden = true; });
 
+  /* ---------- the notified 209-ward schedule ---------- */
+  const SIDES = ["north", "south", "east", "west"];
+  const normT = (v) => v.toLowerCase().replace(/[^a-z0-9ঀ-৿ ]+/g, " ").replace(/\s+/g, " ").trim();
+  function hl(text, needle) {
+    if (!needle) return esc(text);
+    const re = new RegExp(needle.split(" ").map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[^a-z0-9]+"), "i");
+    const m = text.match(re);
+    return m ? esc(text.slice(0, m.index)) + "<mark>" + esc(m[0]) + "</mark>" + esc(text.slice(m.index + m[0].length)) : esc(text);
+  }
+  function render209(v) {
+    const out = $("#r209"); if (!out || !D.s209) return;
+    const n = normT(String(v).replace(/[০-৯]/g, (d) => BD.indexOf(d)));
+    if (!n) { out.innerHTML = ""; return; }
+    const isNum = /^\d{1,3}$/.test(n);
+    const hits = Object.entries(D.s209).filter(([w, s]) => isNum ? w === String(+n) : SIDES.some((k) => s[k] && normT(s[k]).includes(n))).slice(0, 40);
+    out.innerHTML = hits.length ? hits.map(([w, s]) => `<div class="res"><h4>${t("newWard")} ${num(w)}</h4><dl>${SIDES.map((k) => `<dt>${t("side")[k]}</dt><dd>${hl(s[k] || "—", isNum ? "" : n)}</dd>`).join("")}</dl></div>`).join("")
+      + (hits.length === 40 ? `<p class="muted small">${t("first40")}</p>` : "")
+      : `<p class="muted">${esc(t("none209")(v))}</p>`;
+  }
+  function showTab(name) {
+    document.querySelectorAll("#wtabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.wtab === name));
+    ["ward", "new", "data"].forEach((k) => { const el = $("#wtab-" + k); if (el) el.hidden = k !== name; });
+  }
+  /* ---------- about & downloads (the Kolkata Ward Map's data, now part of Mohanagar) ---------- */
+  function aboutData() {
+    const el = $("#wtab-data"); if (!el) return;
+    const dl = [["wards144.geojson", "Wards (GeoJSON)", "ওয়ার্ড (GeoJSON)"], ["boroughs.geojson", "Boroughs (GeoJSON)", "বরো (GeoJSON)"], ["wards144.csv", "Ward list with Census figures (CSV)", "জনগণনা-সহ ওয়ার্ড তালিকা (CSV)"],
+      ["schedule209.json", "209-ward schedule (JSON)", "২০৯ ওয়ার্ডের তালিকা (JSON)"], ["firereach.csv", "Fire Reach by ward (CSV)", "ওয়ার্ড অনুযায়ী দমকলের নাগাল (CSV)"], ["firereach.json", "Fire Reach by ward (JSON)", "ওয়ার্ড অনুযায়ী দমকলের নাগাল (JSON)"]];
+    const bn = L() === "bn";
+    el.innerHTML = (bn ? `<p><b>একটি স্বাধীন, সর্বজনীন মানচিত্র।</b> এটি কলকাতা পুরসভা বা রাজ্য নির্বাচন কমিশনের সরকারি সাইট নয়। আইনি যে কোনও বিষয়ে পুরসভার নিজস্ব নথিই চূড়ান্ত।</p>
+      <h3>তথ্যসূত্র</h3><ul class="dlist">
+      <li><b>১–১৪১ নম্বর ওয়ার্ড:</b> ডেটামিট মিউনিসিপ্যাল স্প্যাশিয়াল ডেটা (CC BY-SA 2.5 IN), পাশের ওয়ার্ডের সীমানা হুবহু মেলানো, কোনও ফাঁক বা ওভারল্যাপ নেই।</li>
+      <li><b>১৪২–১৪৪ (জোকা):</b> আলাদা সীমানার উন্মুক্ত মানচিত্র নেই, তাই একসঙ্গে দেখানো।</li>
+      <li><b>জনসংখ্যা, ঘনত্ব, সাক্ষরতা:</b> ভারতের জনগণনা ২০১১, প্রতিটি ওয়ার্ডের উইকিপিডিয়া পাতায় উদ্ধৃত; ১৪১টি ওয়ার্ডের যোগফল সরকারি মোট ৪৪,৯৬,৬৯৪-এর সঙ্গে মেলে।</li>
+      <li><b>পাড়া, নির্বাচনী কেন্দ্র, থানা, সীমানা:</b> প্রতিটি ওয়ার্ডের উইকিপিডিয়া পাতা।</li>
+      <li><b>রাস্তা, বাড়ি ও জনপরিষেবা:</b> © ওপেনস্ট্রিটম্যাপ অবদানকারীরা (ODbL); যন্ত্রে আঁকা বাড়ি Google Open Buildings ও Microsoft Building Footprints থেকে।</li>
+      <li><b>২০৯ ওয়ার্ডের তালিকা:</b> ১১ সেপ্টেম্বর ২০২৬-এর রাজ্য সরকারের বিজ্ঞপ্তির পাঠ।</li></ul><h3>ডাউনলোড</h3>`
+      : `<p><b>An independent public map.</b> Not an official site of the Kolkata Municipal Corporation or the State Election Commission. For anything legal, the Corporation's own records decide.</p>
+      <h3>Data</h3><ul class="dlist">
+      <li><b>Wards 1–141:</b> DataMeet Municipal Spatial Data (CC BY-SA 2.5 IN), rebuilt so that neighbouring wards share exactly the same edge, with no gaps or overlaps.</li>
+      <li><b>Wards 142–144 (Joka):</b> no open map of their separate lines exists, so they are shown together.</li>
+      <li><b>Population, density, literacy:</b> Census of India 2011, as cited on each ward's Wikipedia page; the 141 wards add up exactly to the official city total of 4,496,694.</li>
+      <li><b>Neighbourhoods, constituencies, police stations, boundaries:</b> each ward's Wikipedia page.</li>
+      <li><b>Streets, buildings, public places:</b> © OpenStreetMap contributors (ODbL); machine-traced buildings from Google Open Buildings (CC BY 4.0) and Microsoft Building Footprints (CDLA Permissive 2.0).</li>
+      <li><b>209-ward schedule:</b> text of the State's notification of 11 September 2026.</li></ul><h3>Download</h3>`)
+      + `<p class="dl">${dl.map(([f, en, b]) => `<a class="btn" href="data/${f}" download>${bn ? b : en}</a>`).join("")}</p>`
+      + `<p class="muted small">${bn ? "কলকাতা ওয়ার্ড ম্যাপ এখন মহানগরের অংশ। ওপেন সোর্স।" : "The Kolkata Ward Map is now part of Mohanagar. Open source."}</p>`;
+  }
+  /* ---------- printable ward sheet: the ward's outline drawn from its own lines, with its neighbours ---------- */
+  function printSheet(w) {
+    const win = window.open("", "_blank"); if (!win) return api.toast(t("popups"));
+    const f = D.byWard[w], p = f.properties, ids = p.joka ? ["142", "143", "144"] : [String(w)];
+    const inf = ids.map((i) => D.info[i]).filter(Boolean), u = (k) => [...new Set(inf.map((x) => x[k]).filter(Boolean))].join("; ");
+    const b0 = D.bbox[w], pad = Math.max(b0[2] - b0[0], b0[3] - b0[1]) * 0.35, b = [b0[0] - pad, b0[1] - pad, b0[2] + pad, b0[3] + pad];
+    const kx = Math.cos(22.55 * Math.PI / 180), Wd = 680, Hd = Math.round(Wd * (b[3] - b[1]) / ((b[2] - b[0]) * kx));
+    const P = (c) => `${((c[0] - b[0]) / (b[2] - b[0]) * Wd).toFixed(1)},${((b[3] - c[1]) / (b[3] - b[1]) * Hd).toFixed(1)}`;
+    const path = (g) => rings(g).map((r) => "M" + r.map(P).join("L") + "Z").join("");
+    const near = D.geo.features.filter((g) => { const x = D.bbox[g.properties.ward]; return g.properties.ward !== w && x[2] > b[0] && x[0] < b[2] && x[3] > b[1] && x[1] < b[3]; });
+    const svg = `<svg viewBox="0 0 ${Wd} ${Hd}" xmlns="http://www.w3.org/2000/svg">${near.map((g) => `<path d="${path(g.geometry)}" fill="#f4efe6" stroke="#bda98a" stroke-width="1"/>`).join("")}
+      <path d="${path(f.geometry)}" fill="#ffd9cc" stroke="#b5401f" stroke-width="3"/>
+      ${near.map((g) => { const c = D.labels.find((d) => d.w === g.properties.ward); return c ? `<text x="${P(c.at).split(",")[0]}" y="${P(c.at).split(",")[1]}" font-size="13" fill="#8a7660" text-anchor="middle">${label(g.properties.ward)}</text>` : ""; }).join("")}</svg>`;
+    const r = D.fire && D.fire.wards[String(w)], v = api.vehicle();
+    const rows = [[t("borough"), p.borough], [t("area"), `${p.area_km2} km²`], ...["neighbourhoods", "assembly", "loksabha", "police"].filter((k) => u(k)).map((k) => [t(k), u(k)]),
+      ...(p.pop ? [[`${t("census")}: ${t("pop")}`, Number(p.pop).toLocaleString("en-IN")], [`${t("pop")} ${t("dens")}`, Number(p.density).toLocaleString("en-IN")], [t("lit"), p.literacy ? p.literacy + "%" : "—"]] : []),
+      ...(r && r[v] ? [[t("fSheet")(api.vlabel(v)), t("fSheetRow")(Number(r[v][0]).toLocaleString("en-IN"), Number(r[v][1]).toLocaleString("en-IN"), r[v][2], r[v][3])], [t("water"), r.water_m != null ? r.water_m + " m" : "—"]] : []),
+      ...((nbrs[w] || []).length ? [[t("nbrs"), nbrs[w].map(label).join(", ")]] : [])];
+    win.document.write(`<!doctype html><html lang="${L()}"><head><meta charset="utf-8"><title>${t("ward")} ${label(w)} · Mohanagar</title>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Noto+Sans+Bengali:wght@400;600&display=swap">
+      <style>@page{size:A4;margin:14mm}body{font:11pt/1.45 system-ui,"Noto Sans Bengali",sans-serif;color:#1d1a17;margin:0}
+      .bar{height:5px;background:linear-gradient(90deg,#ff6a3d 0 60%,#ffb547 60% 75%,#2f5d4a 75%)}.k{display:flex;justify-content:space-between;font-size:8.5pt;letter-spacing:.14em;text-transform:uppercase;color:#6b655d;margin-top:8px}
+      h1{font:700 38pt/1 "Space Grotesk","Noto Sans Bengali",sans-serif;color:#b5401f;margin:6px 0 2px}h1 small{font:600 14pt "Space Grotesk",sans-serif;color:#6b655d}
+      svg{width:100%;height:auto;max-height:110mm;border:1px solid #e3d7c3;border-radius:6px;margin:8px 0;background:#fbf8f2}
+      table{border-collapse:collapse;width:100%}td{border-bottom:1px dotted #cdb894;padding:5px 4px;vertical-align:top}td:first-child{color:#6b655d;width:38%}
+      .f{font-size:8.5pt;color:#6b655d;margin-top:10px;border-top:1px solid #e3d7c3;padding-top:6px}</style></head><body>
+      <div class="bar"></div><div class="k"><span>Mohanagar · ${esc(t("sheetTitle"))}</span><b>${esc(t("kmc"))}</b></div>
+      <h1>${esc(label(w))} <small>${esc(t("ward"))}${areaName(w) ? " · " + esc(areaName(w)) : ""}</small></h1>${svg}
+      <table>${rows.map(([a, c]) => `<tr><td>${esc(a)}</td><td>${esc(c)}</td></tr>`).join("")}</table>
+      ${p.joka ? `<p>${esc(t("joka"))}</p>` : ""}
+      <p class="f">${esc(location.origin + location.pathname)}#ward=${w} · ${new Date().toLocaleDateString("en-IN")}. ${esc(t("sheetFoot"))}</p>
+      <script>window.onload=()=>(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);
+    win.document.close();
+  }
+
   /* ---------- controls ---------- */
+  document.querySelectorAll("#wtabs button").forEach((b) => (b.onclick = () => { showTab(b.dataset.wtab); if (b.dataset.wtab !== "ward") load(); }));
+  $("#q209").addEventListener("input", () => load().then(() => render209($("#q209").value)));
+  $("#wpins").onclick = () => { pinsOn = !pinsOn; store.set("bt-wpins", pinsOn ? "1" : "0"); load().then(() => { sync(); api.draw(); }); api.toast(t(pinsOn ? "pinsOn" : "pinsOff")); };
+  $("#wloc").onclick = () => {
+    if (!navigator.geolocation) return api.toast(t("noLoc"));
+    api.toast(t("locating"));
+    navigator.geolocation.getCurrentPosition((pos) => { const pt = [pos.coords.longitude, pos.coords.latitude];
+      load().then(() => { if (wardAt(pt) != null) { showTab("ward"); goPoint(pt, t("you"), ""); } else { api.toast(t("youOutside")); map.flyTo({ center: pt, zoom: 13 }); } });
+    }, () => api.toast(t("locFail")), { enableHighAccuracy: true, timeout: 12000 });
+  };
   document.querySelectorAll("#wmetric button").forEach((b) => (b.onclick = () => { metric = b.dataset.v; store.set("bt-wmetric", metric); sync(); if (sel == null && !many) card(); api.draw(); }));
   $("#wcols").onclick = () => { colsOn = !colsOn; store.set("bt-wcols", colsOn ? "1" : "0"); if (colsOn) { grow = 0; growT0 = performance.now(); api.kick(); } sync(); api.draw(); };
 
@@ -529,6 +674,7 @@ window.MHWards = (api) => {
     onLang() { $("#q").placeholder = t("ph"); if (!D.geo) return; sync(); card(); },
     onVehicle() { if (!D.fire) return; sync(); card(); },
     tooltip(info) {
+      if (info.layer && info.layer.id === "wpins" && info.object) { const o = info.object; return `${o.name || (t("cat")[o.cat] || o.cat)}\n${t("cat")[o.cat] || o.cat} · ${t("ward")} ${label(norm(o.ward))}`; }
       if (!info.layer || info.layer.id !== "wcols" || !info.object) return null;
       const w = info.object.w, v = value(w), r = ranking().of.get(w);
       return `${t("tip")(label(w), fmtVal(v))}${r ? " · " + t("rankOf")(num(r), num(ranking().list.length)) : ""}${areaName(w) ? "\n" + areaName(w) : ""}`;

@@ -96,7 +96,7 @@ sub-millimetre change. Both use the same written rule: a ray passing within 2 mm
 
 * Only **7 fire stations** are on the open map; the city has more, so drive times are upper limits.
 * Buildings missing from both the open map and the machine-traced sets make a lane look wider than it is; a ward whose
-  streets are thinly mapped can make hose runs look longer than they are (the Kolkata Ward Map flags those wards).
+  streets are thinly mapped can make hose runs look longer than they are (the Wards module flags those wards).
   Parked vehicles, stalls, balconies and overhead wires are not measured.
 * **For planning and preparation only. It is not a safety certificate for any building or lane.**
 
@@ -126,6 +126,26 @@ It shows the effect on reach only, not cost, ownership or what is practical on t
   parks and water bodies, the 2011 Census figures with ranks, neighbourhoods, constituencies, police stations,
   boundaries, neighbouring wards and mapped public places.
 * Ward facts are from each ward's Wikipedia page; wards 142-144 (formed from Joka in 2012) are shown as one area.
+* **Share and print:** share a ward's link, or print a one-page A4 ward sheet (outline with its neighbours, borough,
+  area, civic details, 2011 Census and Fire Reach).
+* **Your location** finds the ward you are standing in; **public-place pins** (schools, hospitals, police stations and
+  more from OpenStreetMap) can be turned on; recent searches are remembered on your device.
+* **New 209 wards:** search the notified Schedule II of 11 September 2026 (Notification No. 1728/UDMA-15011(22)/57/2026-LS-MA
+  SEC) for the roads that bound each new ward. Typing a number from 1 to 209 offers the new ward too.
+* **[Ward Tracer](https://shakhtar-sankur.github.io/Mohanagar/trace/)** (`docs/trace/`): an editor for drawing the 209
+  new wards on real streets. It drafts each ward from the official text, routes along the named roads and checks every
+  named road against the drawn line, plus self-crossings and overlaps. A ward counts only once it is marked verified.
+  Drafts are kept in the browser on your own device.
+* **About & data:** sources, licences and downloads in [`docs/data/`](docs/data/): `wards144.geojson`, `wards144.csv`
+  (all wards with Census figures), `firereach.csv` and `firereach.json` (Fire Reach by ward) and `schedule209.json`.
+* Wards 1-141: DataMeet Municipal Spatial Data (CC BY-SA 2.5 IN), rebuilt into one seamless set so neighbouring wards
+  share exactly the same edge. The 141 wards add up exactly to Kolkata's official 2011 total of 4,496,694.
+* This is an independent public map, not an official site of the Kolkata Municipal Corporation or the State Election
+  Commission; for anything legal the Corporation's own records decide.
+
+The [Kolkata Ward Map](https://github.com/Shakhtar-Sankur/kolkata-ward-map) was a separate site until December 2026; it now
+opens the same ward here, and its old links (`#ward=N`, `/trace/`) keep working. Its build scripts are kept in
+[`tools/wardmap/`](tools/wardmap/).
 
 ## Field check (ground truth)
 
@@ -151,7 +171,7 @@ python3 tools/fire_reach.py           # Fire Reach into data/, viewer files into
 cp data/fire_summary.json data/fire_wards.json data/fire_stations.geojson docs/data/
 python3 tools/fetch_green.py && python3 tools/build_scene.py   # trees, water and hydrants; the 3D scene
 python3 tools/vehicles.py             # three vehicles, nearest water, the street graph for the viewer
-# then, in ../kolkata-ward-map: python3 tools/build_firereach.py
+# Fire Reach by ward for the Wards module's downloads: see tools/wardmap/README.md
 python3 tools/import_wards.py         # ward facts, search index, labels and Fire Reach by ward for the Wards module
 ```
 

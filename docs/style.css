@@ -194,3 +194,15 @@ body[data-mode="night"] .sun{display:none}
 .wi-list small{display:block;color:var(--muted);font-size:11px}
 .wi-rm{border:0;background:rgba(255,255,255,.08);color:#fff;width:24px;height:24px;border-radius:7px;cursor:pointer;font-size:15px;line-height:1}
 .wi-reset{margin-top:8px;padding:6px 10px;font-size:12px}
+
+/* Wards: tabs, 209 schedule, downloads */
+.wtabs{display:flex;gap:4px;margin:0 0 10px;border-bottom:1px solid var(--line)}
+.wtabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 12.5px var(--head);padding:7px 8px;cursor:pointer}
+.wtabs button[aria-selected="true"]{color:#fff;border-bottom-color:var(--fire)}
+.field{display:block;margin:10px 0}.field span{display:block;font-size:12px;color:#c4ccd4;margin-bottom:5px}
+.field input{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font:14px var(--body,inherit)}
+.r209 .res{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:rgba(255,255,255,.03)}
+.r209 h4{margin:0 0 4px;font:700 13px var(--head);color:#ffb8a3}.r209 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px}
+.r209 dt{color:var(--muted);text-transform:capitalize}.r209 dd{margin:0;color:#dfe5ea}.r209 mark{background:rgba(255,181,71,.35);color:#fff;border-radius:3px}
+.dlist{padding-left:18px;font-size:12px;color:#c4ccd4}.dlist li{margin:4px 0}.dl{display:flex;flex-wrap:wrap;gap:6px}.dl .btn{text-decoration:none;color:#e6ebf0;font-size:12px;padding:7px 10px}
+#suggest li.head{font:700 11px var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ward Tracer · Mohanagar</title>
+<meta name="description" content="Trace the 209 notified wards of the Kolkata Municipal Corporation against the official Schedule II text, on real streets.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap">
+<link rel="stylesheet" href="trace.css">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+</head>
+<body>
+<div id="map"></div>
+
+<aside class="side">
+  <header>
+    <a class="back" href="../#wards" title="Back to Mohanagar"><img src="../logo.svg" alt="Mohanagar" width="34" height="34"></a>
+    <div><strong>Ward Tracer</strong><span>209 notified wards · Schedule II, 11 Sept 2026</span></div>
+  </header>
+  <div class="progress"><div id="bar"></div></div>
+  <p id="prog" class="muted small"></p>
+
+  <div class="wardpick">
+    <button id="prev" title="Previous ward (P)">‹</button>
+    <input id="wardno" type="number" min="1" max="209" value="1" aria-label="Ward number">
+    <button id="next" title="Next ward (N)">›</button>
+    <select id="filter" aria-label="Jump to">
+      <option value="">Jump to…</option>
+      <option value="todo">next not verified</option>
+      <option value="strong">next strong draft</option>
+      <option value="check">next draft to check</option>
+    </select>
+  </div>
+
+  <section id="ward"></section>
+
+  <section class="tools2">
+    <h3>Draw</h3>
+    <div class="row">
+      <button id="mode" class="btn" title="L: switch between following streets and a straight line">Follow streets</button>
+      <button id="undo" class="btn" title="Ctrl+Z">Undo</button>
+      <button id="clear" class="btn">Clear</button>
+      <button id="fromDraft" class="btn">Load draft</button>
+    </div>
+    <p class="muted small">Click to add a corner; it snaps to the nearest junction. Click the first corner to close.
+      Drag corners to adjust. Click the line to add a corner there or change that stretch.
+      Hold <kbd>Alt</kbd> while clicking for a free point (for mouza lines).</p>
+  </section>
+
+  <section>
+    <h3>Checks</h3>
+    <ul id="checks" class="checks"></ul>
+    <label class="field">Note<textarea id="note" rows="2" placeholder="What you checked, on the ground or with local knowledge"></textarea></label>
+    <div class="row">
+      <button id="verify" class="btn primary" disabled>Mark verified</button>
+      <button id="unverify" class="btn" hidden>Undo verified</button>
+    </div>
+  </section>
+
+  <section>
+    <h3>Save &amp; share</h3>
+    <div class="row">
+      <button id="export" class="btn">Export GeoJSON</button>
+      <label class="btn file">Import<input id="import" type="file" accept=".geojson,.json" hidden></label>
+    </div>
+    <p class="muted small">Work is saved in this browser automatically. Export to keep a copy or to publish the verified wards.</p>
+  </section>
+
+  <section id="legend" class="legend">
+    <span><i style="background:#2563eb"></i>north</span><span><i style="background:#16a34a"></i>east</span>
+    <span><i style="background:#dc2626"></i>south</span><span><i style="background:#ea580c"></i>west</span>
+  </section>
+</aside>
+
+<div id="loading"><div><b>Loading the street network…</b><span id="loadmsg">133,000 junctions · 171,000 street, rail and canal segments</span></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@turf/turf@7.1.0/turf.min.js"></script>
+<script src="trace.js"></script>
+</body>
+</html>
