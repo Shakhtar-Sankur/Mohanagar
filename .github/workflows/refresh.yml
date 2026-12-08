@@ -87,6 +87,10 @@ jobs:
       - name: 3D scene, vehicles and water
         run: python3 tools/build_scene.py && python3 tools/vehicles.py
 
+      # the ground under each building, read from Abanamon's ten-year radar map under this week's outlines
+      - name: Ground Motion (from Abanamon)
+        run: python3 tools/ground_motion.py
+
       - name: Wards module (Fire Reach by ward) and the data date
         run: |
           python3 tools/snapshot.py

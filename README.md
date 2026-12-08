@@ -197,6 +197,30 @@ The [Kolkata Ward Map](https://github.com/Shakhtar-Sankur/kolkata-ward-map) was 
 opens the same ward here, and its old links (`#ward=N`, `/trace/`) keep working. Its build scripts are kept in
 [`tools/wardmap/`](tools/wardmap/).
 
+## Module 3 · Ground Motion (মাটির নড়াচড়া)
+
+*Is the ground under Kolkata sinking?* Every building is coloured by how fast the ground under it moved up or down
+from 2017 to 2026, compared with the city as a whole: red sinks faster, blue rises, grey moves with the city. Tap a
+building for its rate in mm a year and its ward's median.
+
+| | |
+|---|---|
+| Buildings with a reading | **323,613** of 340,582 (95%) |
+| On ground sinking more than 3 mm a year faster than the city median | **22,499** |
+| The two satellite directions agree | r = 0.86, pixel by pixel |
+
+The numbers come from [Abanamon](https://github.com/Shakhtar-Sankur/Abanamon) (অবনমন), which measures ground motion over
+the city from ten years of Sentinel-1 radar (1,436 interferograms from two orbits after the quality check, ASF HyP3 and MintPy) and splits it
+into up–down and east–west. [`tools/ground_motion.py`](tools/ground_motion.py) reads its vertical map under the
+outlines in the viewer's own building files, so the colours always match this week's buildings: a building's rate
+is the mean of the 40 m radar cells its outline overlaps, from cells reliable in both directions, and it has a
+reading only if at least half of its outline lies on them. Run on the same buildings, it agrees with Abanamon's own
+building table to 0.1 mm a year.
+
+**Limits.** A radar cell is larger than most buildings, so neighbours share a value: it is the ground under and
+around a building, not the building itself. Rates are relative to the city's median, not absolute. It is not a safety
+rating for any building.
+
 ## Field check (ground truth)
 
 **On a phone:** [shakhtar-sankur.github.io/Mohanagar/field/](https://shakhtar-sankur.github.io/Mohanagar/field/) walks you to each
@@ -213,11 +237,13 @@ measured. Then `tools/field_check.py score` reports how close the model is.
 
 The city data is rebuilt every Sunday night by [`.github/workflows/refresh.yml`](.github/workflows/refresh.yml)
 (and whenever the build changes): fresh OpenStreetMap data, the city model, the clear width of every road (on a
-software GPU), Fire Reach, the three vehicles and nearest water, the 3D scene and Fire Reach by ward. The Google,
+software GPU), Fire Reach, the three vehicles and nearest water, the 3D scene, Fire Reach by ward and Ground Motion
+(read from Abanamon under the new outlines). The Google,
 Microsoft and satellite-height data do not change and are kept in the `source-data` release. Before anything is
 published, [`tools/check_refresh.py`](tools/check_refresh.py) checks that the GPU widths still agree with the exact CPU
 re-measurement, that the fire engine gives exactly the same result in both runs, that the number of buildings, narrow
-lanes and roads has not jumped or collapsed since last week, and that every viewer file is there. If any check fails,
+lanes and roads has not jumped or collapsed since last week, that every viewer file is there, and that Ground Motion
+has one value per building with at least 90% of buildings read. If any check fails,
 the site keeps last week's data. The checked data goes to the `data-latest` release, and
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) publishes the viewer with it. The viewer shows the date
 of the OpenStreetMap data it is built from (`docs/data/snapshot.json`).
@@ -239,12 +265,13 @@ python3 tools/vehicles.py             # three vehicles, nearest water, the stree
 python3 tools/snapshot.py             # the date of the OpenStreetMap data, shown in the viewer
 python3 tools/wardmap/build_firereach.py   # Fire Reach by ward
 python3 tools/import_wards.py         # ward facts, search index, labels and Fire Reach by ward for the Wards module
+python3 tools/ground_motion.py        # Ground Motion: Abanamon's vertical map under every building outline
 python3 tools/check_refresh.py OLD_DATA docs/data   # the checks the weekly refresh must pass
 ```
 
 ## Next modules
 
-Crowd flow for Durga Puja lanes · flood and storm surge · ground movement from satellite radar.
+Crowd flow for Durga Puja lanes · flood and storm surge.
 
 ## Data and licence
 
@@ -252,4 +279,5 @@ Map data © OpenStreetMap contributors, ODbL (snapshot 2 December 2026). Machine
 Google Open Buildings v3 and 2.5D Temporal (CC BY 4.0; W. Sirko et al., arXiv:2107.12283 and arXiv:2310.11622) and
 Microsoft Global ML Building Footprints (CDLA Permissive 2.0). Ward boundaries: DataMeet, CC BY-SA. Ward facts:
 Wikipedia (CC BY-SA). Census of India 2011. Place search: Photon by Komoot (OpenStreetMap data). Weather and air quality: Open-Meteo (CC BY 4.0).
-Basemap: OpenFreeMap. Code: MIT, © 2026 Sankur Kundu.
+Ground Motion: contains modified Copernicus Sentinel data 2017–2026 (ESA), processed with ASF HyP3 and MintPy in
+[Abanamon](https://github.com/Shakhtar-Sankur/Abanamon). Basemap: OpenFreeMap. Code: MIT, © 2026 Sankur Kundu.

@@ -316,3 +316,21 @@ i.g{background:var(--g)} i.a{background:var(--a)} i.r{background:var(--r)}
   .toast{bottom:calc(46vh + 20px)}
 }
 @media (prefers-reduced-motion:reduce){.live.on i,.dispatch .pulse,.wi-pick{animation:none}}
+/* Ground Motion */
+body[data-module=ground] .stlabel,body[data-module=ground] #lens{display:none}   /* stations and Realistic / Risk belong to Fire Reach */
+.gintro{margin:.2rem 0 .9rem;color:var(--muted,#667);font-size:13.5px;line-height:1.45}
+.gscale{margin:1rem 0 .3rem}
+.gscale i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#a8231f,#e5484d 25%,#efefef 50%,#257de0 75%,#1a4f9c)}
+body[data-mode=night] .gscale i{background:linear-gradient(90deg,#c4342e,#e5484d 25%,#46484e 50%,#338ced 75%,#60a0f5)}
+.gscale-l{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted,#667);margin-bottom:.6rem}
+.legend i.gnone{background:#b0b4ba}
+body[data-mode=night] .legend i.gnone{background:#1e2026;outline:1px solid #555}
+.gcard{margin:.8rem 0;padding:.8rem .9rem;border-radius:12px;background:color-mix(in srgb,var(--ink,#222) 5%,transparent)}
+.gcard h4{margin:0 0 .35rem;font-size:13px}
+.gcard p{margin:.2rem 0}
+.gval{display:flex;align-items:center;gap:.45rem}
+.gval i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.gval b{font-size:26px;font-variant-numeric:tabular-nums}
+.gval span{color:var(--muted,#667);font-size:12.5px}
+.gstate{font-weight:600;font-size:13.5px}
+.gcard .rows{margin-top:.5rem}

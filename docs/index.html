@@ -41,8 +41,9 @@
   <nav class="modules" aria-label="Modules">
     <button class="mod on" data-m="fire" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.6 5 10a5 5 0 0 1-10 0c0-2.3 1.2-3.7 2.3-4.8.3 1.6 1.1 2.6 2.2 3 .2-2.9-.2-5.4.5-8.2z"/></svg><span data-t="m1">Fire Reach</span></button>
     <button class="mod" data-m="wards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg><span data-t="mw">Wards</span></button>
-    <span class="soonset" tabindex="0"><span class="soonchip" data-t="soonmore">3 more soon</span>
-      <span class="soonpop" role="list"><span role="listitem" data-t="m2">Puja crowds</span><span role="listitem" data-t="m3">Flood &amp; surge</span><span role="listitem" data-t="m4">Ground movement</span></span></span>
+    <button class="mod" data-m="ground"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18M3 19.5h18M12 3v8.5M8.5 8l3.5 3.5L15.5 8"/></svg><span data-t="m4">Ground Motion</span></button>
+    <span class="soonset" tabindex="0"><span class="soonchip" data-t="soonmore">2 more soon</span>
+      <span class="soonpop" role="list"><span role="listitem" data-t="m2">Puja crowds</span><span role="listitem" data-t="m3">Flood &amp; surge</span></span></span>
   </nav>
   <div class="tright"><button id="wx" class="wx" type="button" hidden></button><button id="lang" class="btn lang">বাংলা</button></div>
 </header>
@@ -117,6 +118,28 @@
       <p class="muted small" data-wt="tracerNote"></p>
     </div>
     <div id="wtab-data" class="wcard" hidden></div>
+  </div>
+  <div id="mod-ground" hidden>
+    <p class="eyebrow" data-t="gEyebrow">Module 3 · Ground Motion</p>
+    <h2 data-t="gTitle">Is the ground under Kolkata sinking?</h2>
+    <p class="gintro" data-t="gIntro">Ten years of radar from space, 2017–2026: how fast the ground under each building moves up or down, compared with the city as a whole.</p>
+    <div class="kpis">
+      <div class="kpi"><b id="g1">–</b><span data-t="gk1">buildings with a reading</span></div>
+      <div class="kpi red"><b id="g2">–</b><span data-t="gk2">on ground sinking faster</span></div>
+      <div class="kpi"><b id="g3">–</b><span data-t="gk3">directions agree (r)</span></div>
+    </div>
+    <div class="gscale" aria-hidden="true"><i></i></div>
+    <div class="gscale-l"><span data-t="gSink">−6 sinking</span><span data-t="gCity">0 like the city</span><span data-t="gRise">+6 rising</span></div>
+    <ul class="legend"><li><i class="gnone"></i><span data-t="gNone">No reading (water, trees, ground that changed)</span></li></ul>
+    <section id="gcard" class="gcard"><p data-t="gIdle">Tap any building to see the ground under it.</p></section>
+    <details class="method">
+      <summary data-t="method">Method, checks and limits</summary>
+      <p data-t="gM1"></p>
+      <p data-t="gM2"></p>
+      <p data-t="gM3"></p>
+      <p><a class="wlink" href="https://github.com/Shakhtar-Sankur/Abanamon" target="_blank" rel="noopener" data-t="gLink">Abanamon: the method, code and data →</a></p>
+      <p class="src" data-t="gData"></p>
+    </details>
   </div>
 </aside>
 

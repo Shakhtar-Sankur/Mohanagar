@@ -144,7 +144,18 @@
   const fmt = (x) => num(Number(x).toLocaleString("en-IN"));
 
   const T = {
-    en: { brand: "Mohanagar", sub: "Open digital twin · Kolkata", m1: "Fire Reach", mw: "Wards", wibtn: "What if? Widen a lane", m2: "Puja crowds", m3: "Flood & surge", m4: "Ground movement", soon: "soon",
+    en: { brand: "Mohanagar", sub: "Open digital twin · Kolkata", m1: "Fire Reach", mw: "Wards", wibtn: "What if? Widen a lane", m2: "Puja crowds", m3: "Flood & surge", m4: "Ground Motion", soon: "soon",
+      gEyebrow: "Module 3 · Ground Motion", gTitle: "Is the ground under Kolkata sinking?",
+      gIntro: "Ten years of radar from space, 2017–2026: how fast the ground under each building moves up or down, compared with the city as a whole.",
+      gk1: "buildings with a reading", gk2: "on ground sinking faster", gk3: "directions agree (r)",
+      gSink: "−6 sinking", gCity: "0 like the city", gRise: "+6 rising", gNone: "No reading (water, trees, ground that changed)",
+      gIdle: "Tap any building to see the ground under it.", gHere: "Ground under this building", gUnit: "mm a year",
+      gS: ["Sinking faster than the city", "Sinking a little faster than the city", "Moving about like the city", "Rising compared with the city"],
+      gNo: "No reliable reading here: water, trees, or ground that changed over the ten years.", gWmed: "Ward median", gWshare: "Buildings on ground sinking faster", gWbuild: "Buildings with a reading",
+      gM1: "How: Sentinel-1 radar passes from 2017 to 2026, from two directions (northbound and southbound orbits), turned into ground motion with ASF HyP3 and MintPy, then split into up–down and east–west. The two directions agree (r = 0.86, pixel by pixel).",
+      gM2: "Each building gets the average of the 40 m radar cells under it. A cell is larger than most buildings, so neighbours share a value: this is the ground under and around a building, not the building itself.",
+      gM3: "Rates are relative to the median of the whole city, not absolute, and they are not a safety rating for any building. Sinking faster means more than 3 mm a year below the city median.",
+      gLink: "Abanamon: the method, code and data →", gData: "Contains modified Copernicus Sentinel data 2017–2026 (ESA) · ASF HyP3 · MintPy · Abanamon (MIT)",
       eyebrow: "Module 1 · Fire Reach", title: "Can a fire engine reach every building?",
       idle: "Choose a vehicle, then tap any building. The nearest station sends it along the real streets, avoiding lanes too narrow for it.",
       kb: "buildings in 3D", kn: "lanes too narrow", kh: "need a long hose",
@@ -155,7 +166,7 @@
       water: "Nearest water", wk1: "pond or lake", wk2: "river or canal", wk3: "fire hydrant", wk4: "water tank", wn: "typical distance to water", wmap: "Everything about this ward",
       lim4: "Vehicle widths are typical values, not a particular model: a standard engine about 2.5 m wide needs 3.0 m of clear lane, a small tender about 2.0 m wide needs 2.5 m, and a fire bike needs 1.5 m and may also use footpaths at 8 km/h. Road speeds are the same for all three.",
       lim5: "Water: the nearest mapped pond, lake, tank, river or canal, or one of the 12 fire hydrants and 3 water tanks on the open map for this area, measured in a straight line from the walls. Whether a pump can draw from it is not checked.",
-      method: "Method, checks and limits", day: "Day", night: "Night", soonmore: "3 more soon", fieldlink: "Field check: measure 30 lanes with a tape →", live: "Live", liveOn: "Live: Kolkata's time now, with the real sun and moon. Moves on every minute.", liveOff: "Showing a chosen time. Press to go back to now.",
+      method: "Method, checks and limits", day: "Day", night: "Night", soonmore: "2 more soon", fieldlink: "Field check: measure 30 lanes with a tape →", live: "Live", liveOn: "Live: Kolkata's time now, with the real sun and moon. Moves on every minute.", liveOff: "Showing a chosen time. Press to go back to now.",
       wxc: { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Drizzle", 53: "Drizzle", 55: "Drizzle", 56: "Drizzle", 57: "Drizzle", 61: "Rain", 63: "Rain", 65: "Heavy rain", 66: "Rain", 67: "Rain", 80: "Showers", 81: "Showers", 82: "Heavy showers", 95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm" },
       aqi: ["Good", "Moderate", "Unhealthy for sensitive groups", "Unhealthy", "Very unhealthy", "Hazardous"],
       wxTitle: (w) => `Kolkata now · ${w.temp}°C, feels ${w.feel}°C · humidity ${w.hum}% · wind ${w.wind} km/h` + (w.aqi != null ? ` · air quality ${w.aqi} (US AQI, ${w.aqiTxt}), PM2.5 ${w.pm} µg/m³` : "") + `\nUpdated ${w.at}. Weather and modelled air quality from Open-Meteo, refreshed every 10 minutes. Cloud and fog soften the shadows.\nThe city model (buildings, lanes, Fire Reach) is built from OpenStreetMap data of ${osmDay()}, rebuilt every week.`, real: "Realistic", risk: "Risk",
@@ -169,6 +180,17 @@
       loading: "Loading the street network…", skyline: "Skyline", keys: "W A S D move · Q E turn · R F tilt · Z X up/down",
       nav: { fwd: "Forward", back: "Back", left: "Left", right: "Right", turnL: "Turn left", turnR: "Turn right", tiltU: "Look up", tiltD: "Look down", up: "Rise", down: "Drop", orbit: "Orbit around", north: "Face north" }, ward: "Ward", wb: "buildings", wl: "need 30–90 m of hose", wf: "beyond 90 m", wd: "typical drive", lane: "Lane", clear: "clear" },
     bn: { brand: "মহানগর", sub: "উন্মুক্ত ডিজিটাল টুইন · কলকাতা", m1: "দমকলের নাগাল", mw: "ওয়ার্ড", wibtn: "যদি গলি চওড়া হত?", m2: "পুজোর ভিড়", m3: "বন্যা ও জলোচ্ছ্বাস", m4: "মাটির নড়াচড়া", soon: "শীঘ্রই",
+      gEyebrow: "মডিউল ৩ · মাটির নড়াচড়া", gTitle: "কলকাতার মাটি কি বসে যাচ্ছে?",
+      gIntro: "মহাকাশ থেকে দশ বছরের রাডার, ২০১৭–২০২৬: গোটা শহরের তুলনায় প্রতিটি বাড়ির নীচের মাটি কত দ্রুত ওঠে বা নামে।",
+      gk1: "বাড়ির পাঠ মিলেছে", gk2: "দ্রুত বসা মাটিতে", gk3: "দুই দিকের মিল (r)",
+      gSink: "−৬ বসছে", gCity: "০ শহরের মতো", gRise: "+৬ উঠছে", gNone: "পাঠ নেই (জল, গাছপালা, বদলে যাওয়া জমি)",
+      gIdle: "যেকোনো বাড়িতে চাপুন, তার নীচের মাটির খবর দেখুন।", gHere: "এই বাড়ির নীচের মাটি", gUnit: "মিমি প্রতি বছর",
+      gS: ["শহরের চেয়ে দ্রুত বসছে", "শহরের চেয়ে একটু দ্রুত বসছে", "প্রায় শহরের মতোই নড়ছে", "শহরের তুলনায় উঠছে"],
+      gNo: "এখানে নির্ভরযোগ্য পাঠ নেই: জল, গাছপালা, বা দশ বছরে বদলে যাওয়া জমি।", gWmed: "ওয়ার্ডের মধ্যমা", gWshare: "দ্রুত বসা মাটিতে বাড়ি", gWbuild: "পাঠ মিলেছে এমন বাড়ি",
+      gM1: "পদ্ধতি: ২০১৭ থেকে ২০২৬ পর্যন্ত সেন্টিনেল-১ রাডারের ছবি, দুই দিক থেকে (উত্তরমুখী ও দক্ষিণমুখী কক্ষপথ), ASF HyP3 ও MintPy দিয়ে মাটির নড়াচড়ায় রূপান্তর, তারপর ওঠা-নামা আর পূর্ব-পশ্চিমে ভাগ। দুই দিকের ফল মেলে (r = ০.৮৬, প্রতিটি বিন্দুতে)।",
+      gM2: "প্রতিটি বাড়ি পায় তার নীচের ৪০ মিটার রাডার-ঘরগুলির গড়। একটি ঘর বেশিরভাগ বাড়ির চেয়ে বড়, তাই পাশাপাশি বাড়ির মান এক হয়: এটি বাড়ির নীচের ও চারপাশের মাটির নড়াচড়া, বাড়িটির নিজের নয়।",
+      gM3: "হারগুলি গোটা শহরের মধ্যমার তুলনায়, চূড়ান্ত মাপ নয়, এবং কোনও বাড়ির নিরাপত্তার মাপকাঠি নয়। দ্রুত বসা মানে শহরের মধ্যমার চেয়ে বছরে ৩ মিমি-র বেশি নীচে নামা।",
+      gLink: "অবনমন: পদ্ধতি, কোড ও তথ্য →", gData: "Contains modified Copernicus Sentinel data 2017–2026 (ESA) · ASF HyP3 · MintPy · Abanamon (MIT)",
       eyebrow: "মডিউল ১ · দমকলের নাগাল", title: "দমকলের গাড়ি কি প্রতিটি বাড়িতে পৌঁছোতে পারে?",
       idle: "একটি গাড়ি বেছে নিন, তারপর যে কোনও বাড়িতে ট্যাপ করুন। নিকটতম কেন্দ্র থেকে গাড়িটি আসল রাস্তা ধরে রওনা দেবে, তার পক্ষে খুব সরু গলি এড়িয়ে।",
       kb: "বাড়ি ৩ডি-তে", kn: "খুব সরু গলি", kh: "লম্বা হোস লাগবে",
@@ -179,7 +201,7 @@
       water: "নিকটতম জল", wk1: "পুকুর বা জলাশয়", wk2: "নদী বা খাল", wk3: "ফায়ার হাইড্রেন্ট", wk4: "জলের ট্যাঙ্ক", wn: "জলের সাধারণ দূরত্ব", wmap: "এই ওয়ার্ডের সব তথ্য",
       lim4: "গাড়ির মাপগুলি সাধারণ মান, কোনও নির্দিষ্ট মডেল নয়: প্রায় ২.৫ মিটার চওড়া সাধারণ দমকলের গাড়ির ৩.০ মিটার ফাঁকা গলি লাগে, প্রায় ২.০ মিটার চওড়া ছোট টেন্ডারের ২.৫ মিটার, আর ফায়ার বাইকের ১.৫ মিটার; বাইক ঘণ্টায় ৮ কিমি বেগে ফুটপাথেও চলতে পারে। রাস্তায় তিনটির গতি একই ধরা হয়েছে।",
       lim5: "জল: মানচিত্রে থাকা নিকটতম পুকুর, জলাশয়, ট্যাঙ্ক, নদী বা খাল, অথবা এই এলাকার উন্মুক্ত মানচিত্রে থাকা ১২টি ফায়ার হাইড্রেন্ট ও ৩টি জলের ট্যাঙ্কের একটি, দেওয়াল থেকে সোজা লাইনে মাপা। সেখান থেকে পাম্প জল টানতে পারবে কি না, তা যাচাই করা হয়নি।",
-      method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", soonmore: "আরও ৩টি শীঘ্রই", fieldlink: "মাঠে যাচাই: ফিতে দিয়ে ৩০টি গলি মাপুন →", live: "লাইভ", liveOn: "লাইভ: কলকাতার এখনকার সময়, আসল সূর্য আর চাঁদ সমেত। প্রতি মিনিটে এগোয়।", liveOff: "বেছে নেওয়া সময় দেখানো হচ্ছে। এখনকার সময়ে ফিরতে চাপুন।",
+      method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", soonmore: "আরও ২টি শীঘ্রই", fieldlink: "মাঠে যাচাই: ফিতে দিয়ে ৩০টি গলি মাপুন →", live: "লাইভ", liveOn: "লাইভ: কলকাতার এখনকার সময়, আসল সূর্য আর চাঁদ সমেত। প্রতি মিনিটে এগোয়।", liveOff: "বেছে নেওয়া সময় দেখানো হচ্ছে। এখনকার সময়ে ফিরতে চাপুন।",
       wxc: { 0: "পরিষ্কার আকাশ", 1: "প্রায় পরিষ্কার", 2: "আংশিক মেঘলা", 3: "মেঘলা", 45: "কুয়াশা", 48: "কুয়াশা", 51: "গুঁড়ি গুঁড়ি বৃষ্টি", 53: "গুঁড়ি গুঁড়ি বৃষ্টি", 55: "গুঁড়ি গুঁড়ি বৃষ্টি", 56: "গুঁড়ি গুঁড়ি বৃষ্টি", 57: "গুঁড়ি গুঁড়ি বৃষ্টি", 61: "বৃষ্টি", 63: "বৃষ্টি", 65: "ভারী বৃষ্টি", 66: "বৃষ্টি", 67: "বৃষ্টি", 80: "বৃষ্টি", 81: "বৃষ্টি", 82: "ভারী বৃষ্টি", 95: "বজ্রবিদ্যুৎ সহ বৃষ্টি", 96: "বজ্রবিদ্যুৎ সহ বৃষ্টি", 99: "বজ্রবিদ্যুৎ সহ বৃষ্টি" },
       aqi: ["ভালো", "মাঝারি", "সংবেদনশীলদের জন্য অস্বাস্থ্যকর", "অস্বাস্থ্যকর", "খুব অস্বাস্থ্যকর", "বিপজ্জনক"],
       wxTitle: (w) => `কলকাতা এখন · ${num(w.temp)}°C, অনুভূত ${num(w.feel)}°C · আর্দ্রতা ${num(w.hum)}% · বাতাস ${num(w.wind)} কিমি/ঘণ্টা` + (w.aqi != null ? ` · বাতাসের মান ${num(w.aqi)} (US AQI, ${w.aqiTxt}), PM2.5 ${num(w.pm)} µg/m³` : "") + `\nহালনাগাদ ${num(w.at)}। আবহাওয়া ও মডেল-ভিত্তিক বাতাসের মান: Open-Meteo, প্রতি ১০ মিনিটে নতুন। মেঘ ও কুয়াশায় ছায়া নরম হয়।\nশহরের মডেল (বাড়ি, গলি, দমকলের নাগাল) ${osmDay()}-এর OpenStreetMap থেকে, প্রতি সপ্তাহে নতুন করে তৈরি।`, real: "বাস্তব", risk: "ঝুঁকি",
@@ -198,8 +220,8 @@
   /* ---------- state ---------- */
   let lens = store.get("bt-lens") || "real", tilted = true;
   // Realistic / Risk belongs to Fire Reach; Wards always shows the realistic city
-  const lensNow = () => (module === "wards" ? "real" : lens);
-  const tiltBy = { fire: true, wards: true };   // both open in 3D; in Wards, 3D off gives the flat street map
+  const lensNow = () => (module === "wards" ? "real" : module === "ground" ? "ground" : lens);
+  const tiltBy = { fire: true, wards: true, ground: true };   // both open in 3D; in Wards, 3D off gives the flat street map
   /* ---------- live sky: Kolkata's own clock, the real sun and moon for today's date, live weather ---------- */
   const RAD = Math.PI / 180, IST = 5.5 * 3600e3;
   // low-precision sun and moon (about 1 degree, a few minutes at sunrise and sunset) over Kolkata, 22.57 N 88.36 E
@@ -230,11 +252,12 @@
   let osmStamp = "2026-12-02T15:01:19Z";
   const osmDay = () => new Intl.DateTimeFormat(lang === "bn" ? "bn-IN" : "en-IN", { day: "numeric", month: lang === "bn" ? "long" : "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(osmStamp));
   let mode = autoMode(when), hour = istHour(when);
-  let scenStamp = 0, W = null, X = null, module = store.get("bt-mod") === "wards" ? "wards" : "fire";
+  let scenStamp = 0, W = null, X = null, module = ["wards", "ground"].includes(store.get("bt-mod")) ? store.get("bt-mod") : "fire";
   tilted = tiltBy[module];   // X: the what-if simulator (whatif.js)   // the Wards module (wards.js) and which module is open
   const chunks = [];            // loaded building chunks
   let boroughsGeo = null, lanes = null, stations = null, wardsGeo = null, graph = null, graphLoading = null, trees = null, glints = null;
   let trip = null, sel = null;  // current dispatch, selected building
+  let gm = null, gmInfo = null, gmLoading = null, gmSel = null;   // Ground Motion: values, summary, loading, tapped building
   // the three vehicles, as in tools/vehicles.py: width, clear lane needed, tight below, may use footpaths
   const VEH = { engine: { w: 2.5, need: 3.0, tight: 3.5, foot: false }, tender: { w: 2.0, need: 2.5, tight: 3.0, foot: false }, bike: { w: 0.9, need: 1.5, tight: 2.0, foot: true } };
   let vehicle = VEH[store.get("bt-veh")] ? store.get("bt-veh") : "engine";
@@ -332,6 +355,9 @@
             night: { h: 220, s: .10, l: [.035, .40], text: .3, water: "#0c1b2a", park: [160, .10] } },
     wards: { day: { h: 36, s: .32, l: [.55, .985], text: .55, water: "#9ccbd2", park: [92, .30] },
              night: { h: 232, s: .30, l: [.06, .46], text: .5, water: "#152a4f", park: [165, .22] } },
+    // Ground Motion: a quiet grey base, so the red and blue of the buildings read clearly
+    ground: { day: { h: 40, s: .04, l: [.56, .98], text: .38, water: "#b4c3cf", park: [120, .06] },
+              night: { h: 220, s: .05, l: [.04, .34], text: .3, water: "#0d1824", park: [150, .05] } },
   };
   // Wards: a full street map in the familiar style of everyday map apps; [day, night]
   const G = [
@@ -544,7 +570,8 @@
   function buildingColor(c) {
     let f;
     const S = X && X.scen(c);                         // what-if: the bands after the widened lanes; newly reached buildings in teal
-    if (lensNow() === "risk") { const b = S ? S.band : V(c).band; f = (_, { index }) => [...BAND[b[index]], 255]; }
+    if (lensNow() === "ground") { const g = gmOf(c); f = (_, { index }) => gmColor(g ? g[index] : -128); }
+    else if (lensNow() === "risk") { const b = S ? S.band : V(c).band; f = (_, { index }) => [...BAND[b[index]], 255]; }
     else if (mode === "night") f = (_, { index }) => { const p = PLASTER[c.tone[index]]; return [p[0] * .26 + 14, p[1] * .26 + 16, p[2] * .26 + 24, 255]; };
     else f = (_, { index }) => [...PLASTER[c.tone[index]], 255];
     if (S) { const f0 = f; f = (o, p) => (S.imp[p.index] ? [64, 224, 208, 255] : f0(o, p)); }
@@ -571,7 +598,7 @@
         getElevation: ELEV(c), getFillColor: buildingColor(c), pickable: true, autoHighlight: !(W && W.spot() && module === "wards"),
         extensions: lensNow() === "real" && tilted && detail() ? [WIN[mode]] : [],
         highlightColor: [255, 106, 61, 200], material: { ambient: .55, diffuse: .6, shininess: 18, specularColor: [36, 36, 36] }, visible: city() && !(W && W.hideBuildings()) && !flatMap(),
-        updateTriggers: { getFillColor: [lensNow(), mode, vehicle, spotKey(), X && X.any() && !!c.S, scenStamp] } }));
+        updateTriggers: { getFillColor: [lensNow(), mode, vehicle, spotKey(), X && X.any() && !!c.S, scenStamp, !!gm] } }));
     }
     if (tilted && lensNow() === "real" && map.getZoom() >= 15 && !(W && W.hideBuildings()) && !flatMap()) for (const c of chunks) {
       if (!c || !c.tanks.n) continue;
@@ -597,7 +624,7 @@
       L.push(new SimpleMeshLayer({ id: "trunks", mesh: TREE.trunk, getColor: mode === "night" ? [40, 32, 26] : [110, 82, 58], ...common }));
       L.push(new SimpleMeshLayer({ id: "crowns", mesh: TREE.crown, getColor: leaf, updateTriggers: { getColor: mode }, ...common }));
     }
-    let lanesV = (W && W.hideBuildings()) || flatMap() ? null : laneData();
+    let lanesV = (W && W.hideBuildings()) || flatMap() || module === "ground" ? null : laneData();
     const sp = W && W.spot();
     if (lanesV && X && X.any()) lanesV = lanesV.filter((d) => !X.changed(d));   // widened lanes are drawn by the simulator
     if (lanesV && sp) {                                // in focus, only the chosen wards' lanes glow
@@ -616,12 +643,12 @@
     }
     if (W) L.push(...W.layers(now));
     if (X && module === "fire") L.push(...X.layers());
-    if (stations) {
+    if (stations && module !== "ground") {
       L.push(new ScatterplotLayer({ id: "st-halo", data: stations, getPosition: (d) => d.c, getRadius: 22, radiusUnits: "pixels", getFillColor: (d) => (d.listed ? [244, 176, 65, 55] : [255, 106, 61, 55]), parameters: { depthTest: false }, shadowEnabled: false }));
       L.push(new ScatterplotLayer({ id: "st", data: stations, getPosition: (d) => d.c, getRadius: 7, radiusUnits: "pixels", getFillColor: (d) => (d.listed ? [244, 176, 65] : [255, 106, 61]), stroked: true,
         getLineColor: [255, 255, 255], lineWidthMinPixels: 2.5, parameters: { depthTest: false }, shadowEnabled: false }));
     }
-    if (data.veh && street()) {
+    if (data.veh && street() && module !== "ground") {
       L.push(new ScatterplotLayer({ id: "hydrants", data: data.veh.water.points, getPosition: (d) => [d[0], d[1]], getRadius: 4, radiusUnits: "pixels",
         getFillColor: (d) => d[2] === 3 ? [70, 170, 255] : [40, 120, 230], stroked: true, getLineColor: [255, 255, 255], lineWidthMinPixels: 1.5, parameters: { depthTest: false }, shadowEnabled: false }));
     }
@@ -795,6 +822,10 @@
       if (info && info.layer.id === "wcols") { W.open(info.object.w); return; }
       if (info && /^b\d+$/.test(info.layer.id)) { const w = chunks[+info.layer.id.slice(1)].ward[info.index]; if (w < 65535) W.open(w, { fly: false }); return; }
       const w = W.wardAt([e.lngLat.lng, e.lngLat.lat]); if (w != null) W.open(w, { fly: false });
+      return;
+    }
+    if (module === "ground") {                        // Ground Motion: a tap shows the ground under the building
+      if (info && /^b\d+$/.test(info.layer.id)) gmCard(chunks[+info.layer.id.slice(1)], info.index);
       return;
     }
     if (X && X.active()) {                            // what-if: a tap near a red or amber lane chooses it
@@ -972,7 +1003,7 @@
     document.querySelectorAll("[data-t]").forEach((el) => { const v = t(el.dataset.t); if (typeof v === "string") el.textContent = v.replace("{osm}", osmDay()); });
     $("#lang").textContent = lang === "bn" ? "EN" : "বাংলা";
     document.querySelectorAll("#nav button[data-a]").forEach((b) => { const l = t("nav")[b.dataset.a] + (b.dataset.k ? ` (${b.dataset.k})` : ""); b.title = l; b.setAttribute("aria-label", l); });
-    syncControls();
+    syncControls(); renderGround();
     const v = VEH[vehicle];
     $("#l0").textContent = t("l0")(num(v.need.toFixed(1))); $("#l1").textContent = t("l1")(num(v.need.toFixed(1)), num(v.tight.toFixed(1)));
     $("#vnote").textContent = t("vnote")(num(v.w.toFixed(1)), num(v.need.toFixed(1)), v.foot);
@@ -987,11 +1018,52 @@
     if (sel && trip) renderDispatch(sel.c, sel.i, trip);
   }
 
-  /* ---------- modules: Fire Reach and Wards ---------- */
+  /* ---------- Ground Motion: the ground under each building, from Abanamon (tools/ground_motion.py) ---------- */
+  function loadGround() {
+    if (gmLoading) return gmLoading;
+    gmLoading = Promise.all([gunzip("data/ground.bin.gz"), json("ground.json")]).then(([buf, info]) => {
+      gm = new Int8Array(buf); gmInfo = info; renderGround(); draw();
+    }).catch(() => { gmLoading = null; });
+    return gmLoading;
+  }
+  // a chunk's values: the chunks are stored one after another in docs/data/buildings.json order
+  function gmOf(c) {
+    if (!gm) return null;
+    if (!c.gm) { let o = 0; for (let k = 0; k < c.k; k++) o += data.index.chunks[k].n; c.gm = gm.subarray(o, o + c.n); }
+    return c.gm;
+  }
+  // diverging: red sinks, blue rises, grey moves with the city; tenths of a mm/yr, clipped at 6 mm/yr
+  const GM_DAY = [[168, 35, 31], [229, 72, 77], [239, 239, 239], [37, 125, 224], [26, 79, 156]];
+  const GM_NIGHT = [[196, 52, 46], [229, 72, 77], [70, 72, 78], [51, 140, 237], [96, 160, 245]];
+  function gmColor(v) {
+    if (v === -128) return mode === "night" ? [30, 32, 38, 255] : [176, 180, 186, 255];
+    const P = mode === "night" ? GM_NIGHT : GM_DAY, x = Math.max(-1, Math.min(1, v / 60)) * 2 + 2, i = Math.min(3, Math.floor(x)), f = x - i;
+    return [0, 1, 2].map((j) => P[i][j] + (P[i + 1][j] - P[i][j]) * f).concat(255);
+  }
+  const gmSigned = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + num(Math.abs(v).toFixed(1));
+  function renderGround() {
+    if (!gmInfo) return;
+    $("#g1").textContent = fmt(gmInfo.with_reading); $("#g2").textContent = fmt(gmInfo.sinking); $("#g3").textContent = num(gmInfo.asc_dsc_r.toFixed(2));
+    if (gmSel) gmCard(gmSel.c, gmSel.i);
+  }
+  function gmCard(c, i) {
+    gmSel = { c, i };
+    const el = $("#gcard"), g = gmOf(c), v = g ? g[i] : -128, w = c.ward[i], W_ = gmInfo && gmInfo.wards[String(w)];
+    const wardRows = W_ ? `<div><span>${t("gWmed")} · ${t("ward")} ${num(w)}</span><b>${gmSigned(W_[0])} ${t("gUnit")}</b></div>
+      <div><span>${t("gWshare")}</span><b>${num(Math.round(W_[1] * 100))}%</b></div>` : "";
+    if (v === -128) { el.innerHTML = `<h4>${t("gHere")}</h4><p class="muted">${t("gNo")}</p><div class="rows">${wardRows}</div>`; return; }
+    const r = v / 10, s = r < -3 ? 0 : r < -1 ? 1 : r <= 1 ? 2 : 3, col = gmColor(v);
+    el.innerHTML = `<h4>${t("gHere")}</h4>
+      <p class="gval"><i style="background:rgb(${col[0]},${col[1]},${col[2]})"></i><b>${gmSigned(r)}</b> <span>${t("gUnit")}</span></p>
+      <p class="gstate">${t("gS")[s]}</p><div class="rows">${wardRows}</div>`;
+  }
+
+  /* ---------- modules: Fire Reach, Wards and Ground Motion ---------- */
   function setModule(m) {
     if (m === module && W) { W.activate(m === "wards"); return; }
     module = m; store.set("bt-mod", m);
-    $("#mod-fire").hidden = m !== "fire"; $("#mod-wards").hidden = m !== "wards";
+    $("#mod-fire").hidden = m !== "fire"; $("#mod-wards").hidden = m !== "wards"; $("#mod-ground").hidden = m !== "ground";
+    if (m === "ground") loadGround();
     document.querySelectorAll(".modules .mod[data-m]").forEach((b) => { const on = b.dataset.m === m; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
     if (W) W.activate(m === "wards");
     if (innerWidth <= 860) $("#panel").classList.remove("min");
@@ -1011,7 +1083,8 @@
   });
   window.btWhatIf = { X, lanes: () => lanes, chunks: () => chunks };   // handles for scripted checks, like btMap
   document.querySelectorAll(".modules .mod[data-m]").forEach((b) => (b.onclick = () => setModule(b.dataset.m)));
-  $("#mod-fire").hidden = module !== "fire"; $("#mod-wards").hidden = module !== "wards";
+  $("#mod-fire").hidden = module !== "fire"; $("#mod-wards").hidden = module !== "wards"; $("#mod-ground").hidden = module !== "ground";
+  if (module === "ground") loadGround();
   document.querySelectorAll(".modules .mod[data-m]").forEach((b) => b.classList.toggle("on", b.dataset.m === module));
   addEventListener("keydown", (e) => { if (e.key === "Escape" && module === "wards" && !(e.target.closest && e.target.closest("input"))) W.clear(); });
 

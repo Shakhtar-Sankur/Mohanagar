@@ -45,13 +45,21 @@ for vk in ("tender", "bike"):
 # 4. every file the viewer reads is there and not empty
 need = ["buildings.json", "fire_summary.json", "verify.json", "vehicles.json", "fire_stations.geojson", "wards.geojson",
         "graph.bin.gz", "lanes.geojson.gz", "trees.bin.gz", "glints.geojson.gz", "scene.json", "ward_fire.json",
-        "firereach.json", "firereach.csv", "snapshot.json"]
+        "firereach.json", "firereach.csv", "snapshot.json", "ground.bin.gz", "ground.json"]
 chunks = load(new_dir, "buildings.json")
 files = need + [f + ".gz" for c in chunks["chunks"] for f in (c["file"], c["file"].replace("b", "v", 1))]   # buildings and their per-vehicle files
 missing = [f for f in files if not os.path.exists(os.path.join(new_dir, f)) or os.path.getsize(os.path.join(new_dir, f)) < 20]
 check(not missing, "all viewer files present" + (f" (missing or empty: {missing})" if missing else f" ({len(files)} files)"))
 
-# 5. the OpenStreetMap data is not older than what the site serves now
+# 5. Ground Motion has one value per building, in the same order, and most buildings have a reading
+import gzip   # noqa: E402
+if os.path.exists(os.path.join(new_dir, "ground.bin.gz")):
+    g = gzip.open(os.path.join(new_dir, "ground.bin.gz")).read(); nb = sum(c["n"] for c in chunks["chunks"])
+    check(len(g) == nb, f"ground motion: one value per building ({len(g):,} for {nb:,})")
+    share = sum(1 for x in g if x != 0x80) / max(nb, 1)
+    check(share >= 0.9, f"ground motion: at least 90% of buildings have a reading ({share * 100:.1f}%)")
+
+# 6. the OpenStreetMap data is not older than what the site serves now
 so, sn = load(prev_dir, "snapshot.json")["osm"] if os.path.exists(os.path.join(prev_dir, "snapshot.json")) else "", load(new_dir, "snapshot.json")["osm"]
 check(sn >= so, f"OpenStreetMap data {sn} is not older than {so or 'the previous data'}")
 
