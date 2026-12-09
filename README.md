@@ -221,6 +221,30 @@ building table to 0.1 mm a year.
 around a building, not the building itself. Rates are relative to the city's median, not absolute. It is not a safety
 rating for any building.
 
+## Module 4 · Flood (বন্যা) · in development
+
+*Where did the September 2025 rain stand?* Every building is coloured by the deepest water at its door in the storm
+of 22–23 September 2025, the heaviest rain in Kolkata since 1988, rebuilt from KMC's own rain gauges (195–332 mm):
+pale is dry, deeper blue is deeper water. Tap a building for the depth, the hours with more than 10 cm of water and
+its ward's share of buildings with water over 30 cm.
+
+| | |
+|---|---|
+| Buildings with a reading | **338,839** of 340,698 |
+| With water over 30 cm at the door | **109,645** (over 50 cm: 74,747) |
+| Wet for more than 6 hours | **119,399** |
+
+The numbers come from [Surakkha](https://github.com/Shakhtar-Sankur/Surakkha) (সুরক্ষা), an open flood model of the
+city on 20 m cells: rain on the real ground (the Copernicus elevation map with buildings removed and corrected with
+NASA ICESat-2 laser heights), flowing between the building outlines, filling the canals and leaving into the Hooghly
+only while the tide is lower. [`tools/flood.py`](tools/flood.py) reads Surakkha's map around the outlines in the
+viewer's own building files: a building shows the deepest water in any land cell within 10 m of its walls.
+
+**Limits.** Surakkha was tested against the places reported flooded that night by a check fixed in advance: central
+Kolkata is found (ranks 67–90, where chance gives 50), the south-east is not (Bansdroni 23, Bijoygarh 28), because the
+drains are assumed to take 6 mm of rain an hour everywhere until KMC's figures are known. The viewer says so. A 20 m
+cell is larger than a lane, and the value is the street at the door, not the inside. It is not a forecast or a warning.
+
 ## Field check (ground truth)
 
 **On a phone:** [shakhtar-sankur.github.io/Mohanagar/field/](https://shakhtar-sankur.github.io/Mohanagar/field/) walks you to each
@@ -237,13 +261,13 @@ measured. Then `tools/field_check.py score` reports how close the model is.
 
 The city data is rebuilt every Sunday night by [`.github/workflows/refresh.yml`](.github/workflows/refresh.yml)
 (and whenever the build changes): fresh OpenStreetMap data, the city model, the clear width of every road (on a
-software GPU), Fire Reach, the three vehicles and nearest water, the 3D scene, Fire Reach by ward and Ground Motion
-(read from Abanamon under the new outlines). The Google,
+software GPU), Fire Reach, the three vehicles and nearest water, the 3D scene, Fire Reach by ward, Ground Motion
+(read from Abanamon under the new outlines) and Flood (read from Surakkha around them). The Google,
 Microsoft and satellite-height data do not change and are kept in the `source-data` release. Before anything is
 published, [`tools/check_refresh.py`](tools/check_refresh.py) checks that the GPU widths still agree with the exact CPU
 re-measurement, that the fire engine gives exactly the same result in both runs, that the number of buildings, narrow
 lanes and roads has not jumped or collapsed since last week, that every viewer file is there, and that Ground Motion
-has one value per building with at least 90% of buildings read. If any check fails,
+and Flood have one value per building with at least 90% of buildings read. If any check fails,
 the site keeps last week's data. The checked data goes to the `data-latest` release, and
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) publishes the viewer with it. The viewer shows the date
 of the OpenStreetMap data it is built from (`docs/data/snapshot.json`).
@@ -266,12 +290,13 @@ python3 tools/snapshot.py             # the date of the OpenStreetMap data, show
 python3 tools/wardmap/build_firereach.py   # Fire Reach by ward
 python3 tools/import_wards.py         # ward facts, search index, labels and Fire Reach by ward for the Wards module
 python3 tools/ground_motion.py        # Ground Motion: Abanamon's vertical map under every building outline
+python3 tools/flood.py                # Flood: Surakkha's September 2025 map around every building outline
 python3 tools/check_refresh.py OLD_DATA docs/data   # the checks the weekly refresh must pass
 ```
 
 ## Next modules
 
-Crowd flow for Durga Puja lanes · flood and storm surge.
+Crowd flow for Durga Puja lanes · Flood with KMC's drainage figures, and storm surge.
 
 ## Data and licence
 
@@ -280,4 +305,5 @@ Google Open Buildings v3 and 2.5D Temporal (CC BY 4.0; W. Sirko et al., arXiv:21
 Microsoft Global ML Building Footprints (CDLA Permissive 2.0). Ward boundaries: DataMeet, CC BY-SA. Ward facts:
 Wikipedia (CC BY-SA). Census of India 2011. Place search: Photon by Komoot (OpenStreetMap data). Weather and air quality: Open-Meteo (CC BY 4.0).
 Ground Motion: contains modified Copernicus Sentinel data 2017–2026 (ESA), processed with ASF HyP3 and MintPy in
-[Abanamon](https://github.com/Shakhtar-Sankur/Abanamon). Basemap: OpenFreeMap. Code: MIT, © 2026 Sankur Kundu.
+[Abanamon](https://github.com/Shakhtar-Sankur/Abanamon). Flood: Copernicus GLO-30 DEM (DLR, Airbus, ESA), NASA ICESat-2 ATL08,
+via [Surakkha](https://github.com/Shakhtar-Sankur/Surakkha). Basemap: OpenFreeMap. Code: MIT, © 2026 Sankur Kundu.

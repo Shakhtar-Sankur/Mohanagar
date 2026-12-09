@@ -91,6 +91,10 @@ jobs:
       - name: Ground Motion (from Abanamon)
         run: python3 tools/ground_motion.py
 
+      # the water at each building in the storm of September 2025, read from Surakkha's flood map around this week's outlines
+      - name: Flood (from Surakkha)
+        run: python3 tools/flood.py
+
       - name: Wards module (Fire Reach by ward) and the data date
         run: |
           python3 tools/snapshot.py

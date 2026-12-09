@@ -334,3 +334,10 @@ body[data-mode=night] .legend i.gnone{background:#1e2026;outline:1px solid #555}
 .gval span{color:var(--muted,#667);font-size:12.5px}
 .gstate{font-weight:600;font-size:13.5px}
 .gcard .rows{margin-top:.5rem}
+
+/* Flood */
+body[data-module=flood] .stlabel,body[data-module=flood] #lens{display:none}   /* stations and Realistic / Risk belong to Fire Reach */
+.fscale{margin:1rem 0 .3rem}
+.fscale i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#ece9e2,#c6dbef 25%,#6baed6 50%,#2171b5 75%,#08306b)}
+body[data-mode=night] .fscale i{background:linear-gradient(90deg,#3a3c42,#345c8c 25%,#3c82c8 50%,#5aaaf0 75%,#aad7ff)}
+.fwarn{margin:.6rem 0;padding:.6rem .75rem;border-radius:10px;font-size:12.5px;line-height:1.45;background:color-mix(in srgb,#e8a33d 16%,transparent);border:1px solid color-mix(in srgb,#e8a33d 45%,transparent)}

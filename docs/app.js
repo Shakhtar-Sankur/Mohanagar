@@ -144,7 +144,19 @@
   const fmt = (x) => num(Number(x).toLocaleString("en-IN"));
 
   const T = {
-    en: { brand: "Mohanagar", sub: "Open digital twin · Kolkata", m1: "Fire Reach", mw: "Wards", wibtn: "What if? Widen a lane", m2: "Puja crowds", m3: "Flood & surge", m4: "Ground Motion", soon: "soon",
+    en: { brand: "Mohanagar", sub: "Open digital twin · Kolkata", m1: "Fire Reach", mw: "Wards", wibtn: "What if? Widen a lane", m2: "Puja crowds", m3: "Flood", m4: "Ground Motion", soon: "soon",
+      fEyebrow: "Module 4 · Flood · in development", fTitle: "Where did the September 2025 rain stand?",
+      fIntro: "The storm of 22–23 September 2025, rebuilt from KMC's own rain gauges (195–332 mm): the deepest water the model finds at each building's door.",
+      fk1: "buildings with water over 30 cm", fk2: "over 50 cm", fk3: "wet for more than 6 hours",
+      fDry: "dry", fMid: "30 cm", fDeep: "1 m and more", fNone: "No reading (only river, canal or pond around it)",
+      fWarn: "In development: it finds central Kolkata's flooding, but not yet the south-east's (Bansdroni, Bijoygarh, Jadavpur), where water stood for three days. It assumes the drains take 6 mm an hour everywhere until KMC's figures are known. Not a forecast or a warning.",
+      fIdle: "Tap any building to see the water at its door.", fHere: "Water at this building's door", fUnit: "cm deepest", fHours: "Hours above 10 cm", fh: "h",
+      fS: ["Dry or a little water", "Ankle-deep", "Knee-deep", "Waist-deep or more"],
+      fNo: "No reading here: only river, canal or pond around this building.", fWshare: "Buildings in this ward with water over 30 cm", fWmed: "Ward median",
+      fM1: "How: 1.8 million cells of 20 m. Rain from KMC's gauges falls on the real ground (a Copernicus elevation map with buildings removed and corrected with NASA ICESat-2 laser heights), flows through the lanes between the building outlines, soaks into parks, fills the canals, and leaves into the Hooghly only while the tide is lower. Every litre of rain is accounted for.",
+      fM2: "Tested by a check fixed before the first result was seen: for ten places reported flooded, the mean rank is 61, where chance gives 50. Central places score 67–90; Bansdroni and Bijoygarh score 23 and 28.",
+      fM3: "Each building shows the deepest water in any 20 m cell within 10 m of its walls, so it describes the street at its door, not the inside. A 20 m cell is larger than a lane. For planning and preparation only.",
+      fLink: "Surakkha: the method, code and test →", fData: "Copernicus GLO-30 DEM (DLR, Airbus, ESA) · NASA ICESat-2 ATL08 · KMC rain gauges · Surakkha (MIT)",
       gEyebrow: "Module 3 · Ground Motion", gTitle: "Is the ground under Kolkata sinking?",
       gIntro: "Ten years of radar from space, 2017–2026: how fast the ground under each building moves up or down, compared with the city as a whole.",
       gk1: "buildings with a reading", gk2: "on ground sinking faster", gk3: "directions agree (r)",
@@ -166,7 +178,7 @@
       water: "Nearest water", wk1: "pond or lake", wk2: "river or canal", wk3: "fire hydrant", wk4: "water tank", wn: "typical distance to water", wmap: "Everything about this ward",
       lim4: "Vehicle widths are typical values, not a particular model: a standard engine about 2.5 m wide needs 3.0 m of clear lane, a small tender about 2.0 m wide needs 2.5 m, and a fire bike needs 1.5 m and may also use footpaths at 8 km/h. Road speeds are the same for all three.",
       lim5: "Water: the nearest mapped pond, lake, tank, river or canal, or one of the 12 fire hydrants and 3 water tanks on the open map for this area, measured in a straight line from the walls. Whether a pump can draw from it is not checked.",
-      method: "Method, checks and limits", day: "Day", night: "Night", soonmore: "2 more soon", fieldlink: "Field check: measure 30 lanes with a tape →", live: "Live", liveOn: "Live: Kolkata's time now, with the real sun and moon. Moves on every minute.", liveOff: "Showing a chosen time. Press to go back to now.",
+      method: "Method, checks and limits", day: "Day", night: "Night", soonmore: "1 more soon", fieldlink: "Field check: measure 30 lanes with a tape →", live: "Live", liveOn: "Live: Kolkata's time now, with the real sun and moon. Moves on every minute.", liveOff: "Showing a chosen time. Press to go back to now.",
       wxc: { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Drizzle", 53: "Drizzle", 55: "Drizzle", 56: "Drizzle", 57: "Drizzle", 61: "Rain", 63: "Rain", 65: "Heavy rain", 66: "Rain", 67: "Rain", 80: "Showers", 81: "Showers", 82: "Heavy showers", 95: "Thunderstorm", 96: "Thunderstorm", 99: "Thunderstorm" },
       aqi: ["Good", "Moderate", "Unhealthy for sensitive groups", "Unhealthy", "Very unhealthy", "Hazardous"],
       wxTitle: (w) => `Kolkata now · ${w.temp}°C, feels ${w.feel}°C · humidity ${w.hum}% · wind ${w.wind} km/h` + (w.aqi != null ? ` · air quality ${w.aqi} (US AQI, ${w.aqiTxt}), PM2.5 ${w.pm} µg/m³` : "") + `\nUpdated ${w.at}. Weather and modelled air quality from Open-Meteo, refreshed every 10 minutes. Cloud and fog soften the shadows.\nThe city model (buildings, lanes, Fire Reach) is built from OpenStreetMap data of ${osmDay()}, rebuilt every week.`, real: "Realistic", risk: "Risk",
@@ -179,7 +191,19 @@
       hUnknown: "not known (3 floors shown)", hMapped: "mapped", hSat: "satellite estimate", outline: "Outline", srcs: ["OpenStreetMap", "Google (machine-traced)", "Microsoft (machine-traced)"], s0: "Reaches within 30 m", s1: "Long hose run needed", s2: "Beyond 90 m of hose", noRoute: "No drivable route found",
       loading: "Loading the street network…", skyline: "Skyline", keys: "W A S D move · Q E turn · R F tilt · Z X up/down",
       nav: { fwd: "Forward", back: "Back", left: "Left", right: "Right", turnL: "Turn left", turnR: "Turn right", tiltU: "Look up", tiltD: "Look down", up: "Rise", down: "Drop", orbit: "Orbit around", north: "Face north" }, ward: "Ward", wb: "buildings", wl: "need 30–90 m of hose", wf: "beyond 90 m", wd: "typical drive", lane: "Lane", clear: "clear" },
-    bn: { brand: "মহানগর", sub: "উন্মুক্ত ডিজিটাল টুইন · কলকাতা", m1: "দমকলের নাগাল", mw: "ওয়ার্ড", wibtn: "যদি গলি চওড়া হত?", m2: "পুজোর ভিড়", m3: "বন্যা ও জলোচ্ছ্বাস", m4: "মাটির নড়াচড়া", soon: "শীঘ্রই",
+    bn: { brand: "মহানগর", sub: "উন্মুক্ত ডিজিটাল টুইন · কলকাতা", m1: "দমকলের নাগাল", mw: "ওয়ার্ড", wibtn: "যদি গলি চওড়া হত?", m2: "পুজোর ভিড়", m3: "বন্যা", m4: "মাটির নড়াচড়া", soon: "শীঘ্রই",
+      fEyebrow: "মডিউল ৪ · বন্যা · তৈরি হচ্ছে", fTitle: "সেপ্টেম্বর ২০২৫-এর বৃষ্টির জল কোথায় দাঁড়িয়েছিল?",
+      fIntro: "২২–২৩ সেপ্টেম্বর ২০২৫-এর ঝড়, কলকাতা পুরসভার নিজস্ব বৃষ্টিমাপক যন্ত্রের মাপ (১৯৫–৩৩২ মিমি) থেকে আবার তৈরি: প্রতিটি বাড়ির দরজায় মডেলে সবচেয়ে গভীর জল।",
+      fk1: "বাড়ির সামনে ৩০ সেমি-র বেশি জল", fk2: "৫০ সেমি-র বেশি", fk3: "৬ ঘণ্টার বেশি জলমগ্ন",
+      fDry: "শুকনো", fMid: "৩০ সেমি", fDeep: "১ মিটার বা বেশি", fNone: "পাঠ নেই (চারপাশে শুধু নদী, খাল বা পুকুর)",
+      fWarn: "তৈরি হচ্ছে: মধ্য কলকাতার জল জমা ধরা পড়ে, কিন্তু দক্ষিণ-পূর্বের (বাঁশদ্রোণী, বিজয়গড়, যাদবপুর) এখনও নয়, যেখানে তিন দিন জল দাঁড়িয়ে ছিল। পুরসভার তথ্য না পাওয়া পর্যন্ত ধরা হয়েছে নিকাশি সব জায়গায় ঘণ্টায় ৬ মিমি জল নেয়। এটি পূর্বাভাস বা সতর্কবার্তা নয়।",
+      fIdle: "যেকোনো বাড়িতে চাপুন, তার দরজার সামনের জল দেখুন।", fHere: "এই বাড়ির দরজার সামনের জল", fUnit: "সেমি সবচেয়ে গভীর", fHours: "১০ সেমি-র বেশি জল ছিল", fh: "ঘণ্টা",
+      fS: ["শুকনো বা সামান্য জল", "গোড়ালি-ডোবা", "হাঁটু-ডোবা", "কোমর-ডোবা বা বেশি"],
+      fNo: "এখানে পাঠ নেই: এই বাড়ির চারপাশে শুধু নদী, খাল বা পুকুর।", fWshare: "এই ওয়ার্ডে ৩০ সেমি-র বেশি জলে বাড়ি", fWmed: "ওয়ার্ডের মধ্যমা",
+      fM1: "পদ্ধতি: ২০ মিটারের ১৮ লক্ষ ঘর। পুরসভার বৃষ্টিমাপকের বৃষ্টি পড়ে আসল মাটিতে (কোপার্নিকাস উচ্চতা মানচিত্র, বাড়ি সরিয়ে আর নাসার ICESat-2 লেজার উচ্চতা দিয়ে সংশোধিত), বাড়িগুলির মাঝের গলি দিয়ে বয়ে যায়, পার্কে শুষে নেয়, খাল ভরায়, আর জোয়ার নামলে তবেই হুগলিতে যায়। প্রতিটি লিটার বৃষ্টির হিসাব মেলে।",
+      fM2: "যাচাই, প্রথম ফল দেখার আগেই ঠিক করা: জল জমার খবর পাওয়া দশটি জায়গার গড় স্থান ৬১, যেখানে আন্দাজে মিলত ৫০। মধ্য কলকাতার জায়গাগুলি ৬৭–৯০; বাঁশদ্রোণী আর বিজয়গড় ২৩ ও ২৮।",
+      fM3: "প্রতিটি বাড়ি দেখায় তার দেওয়াল থেকে ১০ মিটারের মধ্যে যেকোনো ২০ মিটার ঘরের সবচেয়ে গভীর জল, অর্থাৎ দরজার সামনের রাস্তা, বাড়ির ভেতর নয়। ২০ মিটারের ঘর একটি গলির চেয়ে বড়। শুধু পরিকল্পনা ও প্রস্তুতির জন্য।",
+      fLink: "সুরক্ষা: পদ্ধতি, কোড ও যাচাই →", fData: "Copernicus GLO-30 DEM (DLR, Airbus, ESA) · NASA ICESat-2 ATL08 · KMC rain gauges · Surakkha (MIT)",
       gEyebrow: "মডিউল ৩ · মাটির নড়াচড়া", gTitle: "কলকাতার মাটি কি বসে যাচ্ছে?",
       gIntro: "মহাকাশ থেকে দশ বছরের রাডার, ২০১৭–২০২৬: গোটা শহরের তুলনায় প্রতিটি বাড়ির নীচের মাটি কত দ্রুত ওঠে বা নামে।",
       gk1: "বাড়ির পাঠ মিলেছে", gk2: "দ্রুত বসা মাটিতে", gk3: "দুই দিকের মিল (r)",
@@ -201,7 +225,7 @@
       water: "নিকটতম জল", wk1: "পুকুর বা জলাশয়", wk2: "নদী বা খাল", wk3: "ফায়ার হাইড্রেন্ট", wk4: "জলের ট্যাঙ্ক", wn: "জলের সাধারণ দূরত্ব", wmap: "এই ওয়ার্ডের সব তথ্য",
       lim4: "গাড়ির মাপগুলি সাধারণ মান, কোনও নির্দিষ্ট মডেল নয়: প্রায় ২.৫ মিটার চওড়া সাধারণ দমকলের গাড়ির ৩.০ মিটার ফাঁকা গলি লাগে, প্রায় ২.০ মিটার চওড়া ছোট টেন্ডারের ২.৫ মিটার, আর ফায়ার বাইকের ১.৫ মিটার; বাইক ঘণ্টায় ৮ কিমি বেগে ফুটপাথেও চলতে পারে। রাস্তায় তিনটির গতি একই ধরা হয়েছে।",
       lim5: "জল: মানচিত্রে থাকা নিকটতম পুকুর, জলাশয়, ট্যাঙ্ক, নদী বা খাল, অথবা এই এলাকার উন্মুক্ত মানচিত্রে থাকা ১২টি ফায়ার হাইড্রেন্ট ও ৩টি জলের ট্যাঙ্কের একটি, দেওয়াল থেকে সোজা লাইনে মাপা। সেখান থেকে পাম্প জল টানতে পারবে কি না, তা যাচাই করা হয়নি।",
-      method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", soonmore: "আরও ২টি শীঘ্রই", fieldlink: "মাঠে যাচাই: ফিতে দিয়ে ৩০টি গলি মাপুন →", live: "লাইভ", liveOn: "লাইভ: কলকাতার এখনকার সময়, আসল সূর্য আর চাঁদ সমেত। প্রতি মিনিটে এগোয়।", liveOff: "বেছে নেওয়া সময় দেখানো হচ্ছে। এখনকার সময়ে ফিরতে চাপুন।",
+      method: "পদ্ধতি, যাচাই ও সীমাবদ্ধতা", day: "দিন", night: "রাত", soonmore: "আরও ১টি শীঘ্রই", fieldlink: "মাঠে যাচাই: ফিতে দিয়ে ৩০টি গলি মাপুন →", live: "লাইভ", liveOn: "লাইভ: কলকাতার এখনকার সময়, আসল সূর্য আর চাঁদ সমেত। প্রতি মিনিটে এগোয়।", liveOff: "বেছে নেওয়া সময় দেখানো হচ্ছে। এখনকার সময়ে ফিরতে চাপুন।",
       wxc: { 0: "পরিষ্কার আকাশ", 1: "প্রায় পরিষ্কার", 2: "আংশিক মেঘলা", 3: "মেঘলা", 45: "কুয়াশা", 48: "কুয়াশা", 51: "গুঁড়ি গুঁড়ি বৃষ্টি", 53: "গুঁড়ি গুঁড়ি বৃষ্টি", 55: "গুঁড়ি গুঁড়ি বৃষ্টি", 56: "গুঁড়ি গুঁড়ি বৃষ্টি", 57: "গুঁড়ি গুঁড়ি বৃষ্টি", 61: "বৃষ্টি", 63: "বৃষ্টি", 65: "ভারী বৃষ্টি", 66: "বৃষ্টি", 67: "বৃষ্টি", 80: "বৃষ্টি", 81: "বৃষ্টি", 82: "ভারী বৃষ্টি", 95: "বজ্রবিদ্যুৎ সহ বৃষ্টি", 96: "বজ্রবিদ্যুৎ সহ বৃষ্টি", 99: "বজ্রবিদ্যুৎ সহ বৃষ্টি" },
       aqi: ["ভালো", "মাঝারি", "সংবেদনশীলদের জন্য অস্বাস্থ্যকর", "অস্বাস্থ্যকর", "খুব অস্বাস্থ্যকর", "বিপজ্জনক"],
       wxTitle: (w) => `কলকাতা এখন · ${num(w.temp)}°C, অনুভূত ${num(w.feel)}°C · আর্দ্রতা ${num(w.hum)}% · বাতাস ${num(w.wind)} কিমি/ঘণ্টা` + (w.aqi != null ? ` · বাতাসের মান ${num(w.aqi)} (US AQI, ${w.aqiTxt}), PM2.5 ${num(w.pm)} µg/m³` : "") + `\nহালনাগাদ ${num(w.at)}। আবহাওয়া ও মডেল-ভিত্তিক বাতাসের মান: Open-Meteo, প্রতি ১০ মিনিটে নতুন। মেঘ ও কুয়াশায় ছায়া নরম হয়।\nশহরের মডেল (বাড়ি, গলি, দমকলের নাগাল) ${osmDay()}-এর OpenStreetMap থেকে, প্রতি সপ্তাহে নতুন করে তৈরি।`, real: "বাস্তব", risk: "ঝুঁকি",
@@ -220,8 +244,8 @@
   /* ---------- state ---------- */
   let lens = store.get("bt-lens") || "real", tilted = true;
   // Realistic / Risk belongs to Fire Reach; Wards always shows the realistic city
-  const lensNow = () => (module === "wards" ? "real" : module === "ground" ? "ground" : lens);
-  const tiltBy = { fire: true, wards: true, ground: true };   // both open in 3D; in Wards, 3D off gives the flat street map
+  const lensNow = () => (module === "wards" ? "real" : module === "ground" ? "ground" : module === "flood" ? "flood" : lens);
+  const tiltBy = { fire: true, wards: true, ground: true, flood: true };   // both open in 3D; in Wards, 3D off gives the flat street map
   /* ---------- live sky: Kolkata's own clock, the real sun and moon for today's date, live weather ---------- */
   const RAD = Math.PI / 180, IST = 5.5 * 3600e3;
   // low-precision sun and moon (about 1 degree, a few minutes at sunrise and sunset) over Kolkata, 22.57 N 88.36 E
@@ -252,12 +276,13 @@
   let osmStamp = "2026-12-02T15:01:19Z";
   const osmDay = () => new Intl.DateTimeFormat(lang === "bn" ? "bn-IN" : "en-IN", { day: "numeric", month: lang === "bn" ? "long" : "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(osmStamp));
   let mode = autoMode(when), hour = istHour(when);
-  let scenStamp = 0, W = null, X = null, module = ["wards", "ground"].includes(store.get("bt-mod")) ? store.get("bt-mod") : "fire";
+  let scenStamp = 0, W = null, X = null, module = ["wards", "ground", "flood"].includes(store.get("bt-mod")) ? store.get("bt-mod") : "fire";
   tilted = tiltBy[module];   // X: the what-if simulator (whatif.js)   // the Wards module (wards.js) and which module is open
   const chunks = [];            // loaded building chunks
   let boroughsGeo = null, lanes = null, stations = null, wardsGeo = null, graph = null, graphLoading = null, trees = null, glints = null;
   let trip = null, sel = null;  // current dispatch, selected building
   let gm = null, gmInfo = null, gmLoading = null, gmSel = null;   // Ground Motion: values, summary, loading, tapped building
+  let fl = null, flInfo = null, flLoading = null, flSel = null;   // Flood: depths and hours, summary, loading, tapped building
   // the three vehicles, as in tools/vehicles.py: width, clear lane needed, tight below, may use footpaths
   const VEH = { engine: { w: 2.5, need: 3.0, tight: 3.5, foot: false }, tender: { w: 2.0, need: 2.5, tight: 3.0, foot: false }, bike: { w: 0.9, need: 1.5, tight: 2.0, foot: true } };
   let vehicle = VEH[store.get("bt-veh")] ? store.get("bt-veh") : "engine";
@@ -358,6 +383,9 @@
     // Ground Motion: a quiet grey base, so the red and blue of the buildings read clearly
     ground: { day: { h: 40, s: .04, l: [.56, .98], text: .38, water: "#b4c3cf", park: [120, .06] },
               night: { h: 220, s: .05, l: [.04, .34], text: .3, water: "#0d1824", park: [150, .05] } },
+    // Flood: a warm, quiet base, so the blues of the water read clearly
+    flood: { day: { h: 35, s: .05, l: [.58, .98], text: .38, water: "#8fb0cc", park: [110, .06] },
+             night: { h: 225, s: .06, l: [.04, .34], text: .3, water: "#0e2033", park: [150, .05] } },
   };
   // Wards: a full street map in the familiar style of everyday map apps; [day, night]
   const G = [
@@ -571,6 +599,7 @@
     let f;
     const S = X && X.scen(c);                         // what-if: the bands after the widened lanes; newly reached buildings in teal
     if (lensNow() === "ground") { const g = gmOf(c); f = (_, { index }) => gmColor(g ? g[index] : -128); }
+    else if (lensNow() === "flood") { const g = flOf(c); f = (_, { index }) => flColor(g ? g.d[index] : 255); }
     else if (lensNow() === "risk") { const b = S ? S.band : V(c).band; f = (_, { index }) => [...BAND[b[index]], 255]; }
     else if (mode === "night") f = (_, { index }) => { const p = PLASTER[c.tone[index]]; return [p[0] * .26 + 14, p[1] * .26 + 16, p[2] * .26 + 24, 255]; };
     else f = (_, { index }) => [...PLASTER[c.tone[index]], 255];
@@ -598,7 +627,7 @@
         getElevation: ELEV(c), getFillColor: buildingColor(c), pickable: true, autoHighlight: !(W && W.spot() && module === "wards"),
         extensions: lensNow() === "real" && tilted && detail() ? [WIN[mode]] : [],
         highlightColor: [255, 106, 61, 200], material: { ambient: .55, diffuse: .6, shininess: 18, specularColor: [36, 36, 36] }, visible: city() && !(W && W.hideBuildings()) && !flatMap(),
-        updateTriggers: { getFillColor: [lensNow(), mode, vehicle, spotKey(), X && X.any() && !!c.S, scenStamp, !!gm] } }));
+        updateTriggers: { getFillColor: [lensNow(), mode, vehicle, spotKey(), X && X.any() && !!c.S, scenStamp, !!gm, !!fl] } }));
     }
     if (tilted && lensNow() === "real" && map.getZoom() >= 15 && !(W && W.hideBuildings()) && !flatMap()) for (const c of chunks) {
       if (!c || !c.tanks.n) continue;
@@ -624,7 +653,7 @@
       L.push(new SimpleMeshLayer({ id: "trunks", mesh: TREE.trunk, getColor: mode === "night" ? [40, 32, 26] : [110, 82, 58], ...common }));
       L.push(new SimpleMeshLayer({ id: "crowns", mesh: TREE.crown, getColor: leaf, updateTriggers: { getColor: mode }, ...common }));
     }
-    let lanesV = (W && W.hideBuildings()) || flatMap() || module === "ground" ? null : laneData();
+    let lanesV = (W && W.hideBuildings()) || flatMap() || module === "ground" || module === "flood" ? null : laneData();
     const sp = W && W.spot();
     if (lanesV && X && X.any()) lanesV = lanesV.filter((d) => !X.changed(d));   // widened lanes are drawn by the simulator
     if (lanesV && sp) {                                // in focus, only the chosen wards' lanes glow
@@ -643,12 +672,12 @@
     }
     if (W) L.push(...W.layers(now));
     if (X && module === "fire") L.push(...X.layers());
-    if (stations && module !== "ground") {
+    if (stations && module !== "ground" && module !== "flood") {
       L.push(new ScatterplotLayer({ id: "st-halo", data: stations, getPosition: (d) => d.c, getRadius: 22, radiusUnits: "pixels", getFillColor: (d) => (d.listed ? [244, 176, 65, 55] : [255, 106, 61, 55]), parameters: { depthTest: false }, shadowEnabled: false }));
       L.push(new ScatterplotLayer({ id: "st", data: stations, getPosition: (d) => d.c, getRadius: 7, radiusUnits: "pixels", getFillColor: (d) => (d.listed ? [244, 176, 65] : [255, 106, 61]), stroked: true,
         getLineColor: [255, 255, 255], lineWidthMinPixels: 2.5, parameters: { depthTest: false }, shadowEnabled: false }));
     }
-    if (data.veh && street() && module !== "ground") {
+    if (data.veh && street() && module !== "ground" && module !== "flood") {
       L.push(new ScatterplotLayer({ id: "hydrants", data: data.veh.water.points, getPosition: (d) => [d[0], d[1]], getRadius: 4, radiusUnits: "pixels",
         getFillColor: (d) => d[2] === 3 ? [70, 170, 255] : [40, 120, 230], stroked: true, getLineColor: [255, 255, 255], lineWidthMinPixels: 1.5, parameters: { depthTest: false }, shadowEnabled: false }));
     }
@@ -828,6 +857,10 @@
       if (info && /^b\d+$/.test(info.layer.id)) gmCard(chunks[+info.layer.id.slice(1)], info.index);
       return;
     }
+    if (module === "flood") {                         // Flood: a tap shows the water at the building's door
+      if (info && /^b\d+$/.test(info.layer.id)) flCard(chunks[+info.layer.id.slice(1)], info.index);
+      return;
+    }
     if (X && X.active()) {                            // what-if: a tap near a red or amber lane chooses it
       const ln = overlay.pickObject({ x: e.point.x, y: e.point.y, radius: 10, layerIds: ["lanes"] });
       if (ln && ln.object) { X.choose(ln.object); return; }
@@ -1003,7 +1036,7 @@
     document.querySelectorAll("[data-t]").forEach((el) => { const v = t(el.dataset.t); if (typeof v === "string") el.textContent = v.replace("{osm}", osmDay()); });
     $("#lang").textContent = lang === "bn" ? "EN" : "বাংলা";
     document.querySelectorAll("#nav button[data-a]").forEach((b) => { const l = t("nav")[b.dataset.a] + (b.dataset.k ? ` (${b.dataset.k})` : ""); b.title = l; b.setAttribute("aria-label", l); });
-    syncControls(); renderGround();
+    syncControls(); renderGround(); renderFlood();
     const v = VEH[vehicle];
     $("#l0").textContent = t("l0")(num(v.need.toFixed(1))); $("#l1").textContent = t("l1")(num(v.need.toFixed(1)), num(v.tight.toFixed(1)));
     $("#vnote").textContent = t("vnote")(num(v.w.toFixed(1)), num(v.need.toFixed(1)), v.foot);
@@ -1058,12 +1091,53 @@
       <p class="gstate">${t("gS")[s]}</p><div class="rows">${wardRows}</div>`;
   }
 
-  /* ---------- modules: Fire Reach, Wards and Ground Motion ---------- */
+  /* ---------- Flood: the water at each building in September 2025, from Surakkha (tools/flood.py) ---------- */
+  function loadFlood() {
+    if (flLoading) return flLoading;
+    flLoading = Promise.all([gunzip("data/flood.bin.gz"), json("flood.json")]).then(([buf, info]) => {
+      const a = new Uint8Array(buf), n = a.length >> 1; fl = { d: a.subarray(0, n), h: a.subarray(n) }; flInfo = info; renderFlood(); draw();
+    }).catch(() => { flLoading = null; });
+    return flLoading;
+  }
+  function flOf(c) {
+    if (!fl) return null;
+    if (!c.fl) { let o = 0; for (let k = 0; k < c.k; k++) o += data.index.chunks[k].n; c.fl = { d: fl.d.subarray(o, o + c.n), h: fl.h.subarray(o, o + c.n) }; }
+    return c.fl;
+  }
+  // sequential blues: dry buildings stay pale; 2 cm steps, full colour at 1 m
+  const FL_DAY = [[236, 233, 226], [198, 219, 239], [107, 174, 214], [33, 113, 181], [8, 48, 107]];
+  const FL_NIGHT = [[58, 60, 66], [52, 92, 140], [60, 130, 200], [90, 170, 240], [170, 215, 255]];
+  function flColor(v) {
+    if (v === 255) return mode === "night" ? [30, 32, 38, 255] : [176, 180, 186, 255];
+    const cm = v * 2, P = mode === "night" ? FL_NIGHT : FL_DAY;
+    const x = cm < 10 ? 0 : Math.min(4, 1 + (cm - 10) / 30), i = Math.min(3, Math.floor(x)), f = x - i;
+    return [0, 1, 2].map((j) => P[i][j] + (P[i + 1][j] - P[i][j]) * f).concat(255);
+  }
+  function renderFlood() {
+    if (!flInfo) return;
+    $("#f1").textContent = fmt(flInfo.over_30cm); $("#f2").textContent = fmt(flInfo.over_50cm); $("#f3").textContent = fmt(flInfo.wet_over_6h);
+    if (flSel) flCard(flSel.c, flSel.i);
+  }
+  function flCard(c, i) {
+    flSel = { c, i };
+    const el = $("#fcard"), g = flOf(c), v = g ? g.d[i] : 255, w = c.ward[i], W_ = flInfo && flInfo.wards[String(w)];
+    const wardRows = W_ ? `<div><span>${t("fWshare")} · ${t("ward")} ${num(w)}</span><b>${num(Math.round(W_[0] * 100))}%</b></div>
+      <div><span>${t("fWmed")}</span><b>${num(W_[1])} cm</b></div>` : "";
+    if (v === 255) { el.innerHTML = `<h4>${t("fHere")}</h4><p class="muted">${t("fNo")}</p><div class="rows">${wardRows}</div>`; return; }
+    const cm = v * 2, hrs = g.h[i] / 5, s = cm < 10 ? 0 : cm < 30 ? 1 : cm < 60 ? 2 : 3, col = flColor(v);
+    el.innerHTML = `<h4>${t("fHere")}</h4>
+      <p class="gval"><i style="background:rgb(${col[0]},${col[1]},${col[2]})"></i><b>${num(cm)}</b> <span>${t("fUnit")}</span></p>
+      <p class="gstate">${t("fS")[s]}</p>
+      <div class="rows"><div><span>${t("fHours")}</span><b>${num(hrs.toFixed(1))} ${t("fh")}</b></div>${wardRows}</div>`;
+  }
+
+  /* ---------- modules: Fire Reach, Wards, Ground Motion and Flood ---------- */
   function setModule(m) {
     if (m === module && W) { W.activate(m === "wards"); return; }
     module = m; store.set("bt-mod", m);
-    $("#mod-fire").hidden = m !== "fire"; $("#mod-wards").hidden = m !== "wards"; $("#mod-ground").hidden = m !== "ground";
+    $("#mod-fire").hidden = m !== "fire"; $("#mod-wards").hidden = m !== "wards"; $("#mod-ground").hidden = m !== "ground"; $("#mod-flood").hidden = m !== "flood";
     if (m === "ground") loadGround();
+    if (m === "flood") loadFlood();
     document.querySelectorAll(".modules .mod[data-m]").forEach((b) => { const on = b.dataset.m === m; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
     if (W) W.activate(m === "wards");
     if (innerWidth <= 860) $("#panel").classList.remove("min");
@@ -1083,8 +1157,9 @@
   });
   window.btWhatIf = { X, lanes: () => lanes, chunks: () => chunks };   // handles for scripted checks, like btMap
   document.querySelectorAll(".modules .mod[data-m]").forEach((b) => (b.onclick = () => setModule(b.dataset.m)));
-  $("#mod-fire").hidden = module !== "fire"; $("#mod-wards").hidden = module !== "wards"; $("#mod-ground").hidden = module !== "ground";
+  $("#mod-fire").hidden = module !== "fire"; $("#mod-wards").hidden = module !== "wards"; $("#mod-ground").hidden = module !== "ground"; $("#mod-flood").hidden = module !== "flood";
   if (module === "ground") loadGround();
+  if (module === "flood") loadFlood();
   document.querySelectorAll(".modules .mod[data-m]").forEach((b) => b.classList.toggle("on", b.dataset.m === module));
   addEventListener("keydown", (e) => { if (e.key === "Escape" && module === "wards" && !(e.target.closest && e.target.closest("input"))) W.clear(); });
 

@@ -42,8 +42,9 @@
     <button class="mod on" data-m="fire" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.6 5 10a5 5 0 0 1-10 0c0-2.3 1.2-3.7 2.3-4.8.3 1.6 1.1 2.6 2.2 3 .2-2.9-.2-5.4.5-8.2z"/></svg><span data-t="m1">Fire Reach</span></button>
     <button class="mod" data-m="wards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></svg><span data-t="mw">Wards</span></button>
     <button class="mod" data-m="ground"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18M3 19.5h18M12 3v8.5M8.5 8l3.5 3.5L15.5 8"/></svg><span data-t="m4">Ground Motion</span></button>
-    <span class="soonset" tabindex="0"><span class="soonchip" data-t="soonmore">2 more soon</span>
-      <span class="soonpop" role="list"><span role="listitem" data-t="m2">Puja crowds</span><span role="listitem" data-t="m3">Flood &amp; surge</span></span></span>
+    <button class="mod" data-m="flood"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2.8 3.6 5.5 6.9 5.5 10a5.5 5.5 0 0 1-11 0C6.5 9.9 9.2 6.6 12 3zM3 20.5c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1 1.5 1 3 1"/></svg><span data-t="m3">Flood</span></button>
+    <span class="soonset" tabindex="0"><span class="soonchip" data-t="soonmore">1 more soon</span>
+      <span class="soonpop" role="list"><span role="listitem" data-t="m2">Puja crowds</span></span></span>
   </nav>
   <div class="tright"><button id="wx" class="wx" type="button" hidden></button><button id="lang" class="btn lang">বাংলা</button></div>
 </header>
@@ -139,6 +140,29 @@
       <p data-t="gM3"></p>
       <p><a class="wlink" href="https://github.com/Shakhtar-Sankur/Abanamon" target="_blank" rel="noopener" data-t="gLink">Abanamon: the method, code and data →</a></p>
       <p class="src" data-t="gData"></p>
+    </details>
+  </div>
+  <div id="mod-flood" hidden>
+    <p class="eyebrow" data-t="fEyebrow">Module 4 · Flood · in development</p>
+    <h2 data-t="fTitle">Where did the September 2025 rain stand?</h2>
+    <p class="gintro" data-t="fIntro"></p>
+    <div class="kpis">
+      <div class="kpi"><b id="f1">–</b><span data-t="fk1">buildings with water over 30 cm</span></div>
+      <div class="kpi"><b id="f2">–</b><span data-t="fk2">over 50 cm</span></div>
+      <div class="kpi"><b id="f3">–</b><span data-t="fk3">wet for more than 6 hours</span></div>
+    </div>
+    <div class="fscale" aria-hidden="true"><i></i></div>
+    <div class="gscale-l"><span data-t="fDry">dry</span><span data-t="fMid">30 cm</span><span data-t="fDeep">1 m and more</span></div>
+    <ul class="legend"><li><i class="gnone"></i><span data-t="fNone">No reading (only river, canal or pond around it)</span></li></ul>
+    <p class="fwarn" data-t="fWarn"></p>
+    <section id="fcard" class="gcard"><p data-t="fIdle">Tap any building to see the water at its door.</p></section>
+    <details class="method">
+      <summary data-t="method">Method, checks and limits</summary>
+      <p data-t="fM1"></p>
+      <p data-t="fM2"></p>
+      <p data-t="fM3"></p>
+      <p><a class="wlink" href="https://github.com/Shakhtar-Sankur/Surakkha" target="_blank" rel="noopener" data-t="fLink">Surakkha: the method, code and test →</a></p>
+      <p class="src" data-t="fData"></p>
     </details>
   </div>
 </aside>
