@@ -48,9 +48,13 @@ keep = contains_xy(zone, ox, oy)
 ox, oy, tx, ty, rid = ox[keep], oy[keep], tx[keep], ty[keep], rid[keep]
 n = len(ox); print("sample points", n, flush=True)
 
-# points that fall inside a mapped building (a road under an arch, or a mapping overlap): not measured
-pi, _ = btree.query(points(ox, oy), predicate="within")
-inside = np.zeros(n, bool); inside[pi] = True
+# points that fall inside a mapped building (a road under an arch, or a mapping overlap), or on its outline (within
+# 1 cm: a road drawn along a wall): not measured. A ray that starts on a wall finds it at "0 m" in 32-bit numbers and
+# "just behind" in 64-bit ones, so the two methods would disagree by the whole width of the lane.
+P = points(ox, oy)
+pi, _ = btree.query(P, predicate="within")
+pe, _ = btree.query(P, predicate="dwithin", distance=0.01)
+inside = np.zeros(n, bool); inside[pi] = True; inside[pe] = True
 
 rays = np.empty((2 * n, 4))
 rays[0::2] = np.column_stack([ox, oy, -ty, tx])   # left
